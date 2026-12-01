@@ -208,6 +208,57 @@ describe("MicroStar Operations Workspace", () => {
     expect(await screen.findByText("No inventory rows match the selected filters.")).toBeInTheDocument();
   });
 
+  it("warns before a fulfillment-reducing draft override", async () => {
+    const { fireEvent } = require("@testing-library/react");
+    jest.spyOn(api, "fetchOrderDetail").mockResolvedValue({
+      order: {
+        allocation_id: "A1", order_id: "ORD-008116", destination_customer_id: "CUST-0090",
+        destination_brewer: "Brewer 0090", region: "East", keg_size: "50L",
+        ordered_date: "2026-11-01", needed_by: "2026-11-20", ordered_units: 320,
+        fulfilled_units: 0, pending_units: 320, allocated_units: 320, uncovered_units: 0,
+        source_hub: "MF Depot", source_customer_id: "CUST-0101", distributor: "East Dist",
+        carrier: "Deccan Freight", distance_km: 368, transit_days: 1, freight_cost_inr: 190624,
+        on_time_feasible: "Y", planning_status: "Fully covered", status: "Fully covered",
+        explanation: "ok", dest_lat: 13.0, dest_lng: 77.5, dest_city: "B", dest_state: "KA",
+        src_lat: 15.1, src_lng: 76.9, src_city: "Ballari", src_state: "KA",
+        src_role: "Maintenance Facility", dist_lat: null, dist_lng: null, dist_role: "Distributor",
+        reconciled: true, distributor_mode: "coordinator", why_this_plan: "x",
+        timeline: [{ label: "Needed by", date: "2026-11-20", basis: "observed" }],
+      },
+      run: MOCK_RUN, disclosures: MOCK_DISCLOSURES,
+    });
+    jest.spyOn(api, "fetchOrderAlternatives").mockResolvedValue({
+      order_id: "ORD-008116", incomplete_evidence: false,
+      alternatives: [{ evidence_id: "EV-2", order_id: "ORD-008116", candidate_route_id: 5,
+        source_customer_id: "CUST-0402", source_name: "West Brewer Beta", source_role: "Brewer",
+        carrier_name: "Deccan Freight", distance_km: 1015, freight_cost_inr: 225330,
+        transit_days: 3, slack_days: 2, is_selected: 0, selected: false, rejection_reason: "alt" }],
+      run: MOCK_RUN, disclosures: MOCK_DISCLOSURES,
+    });
+    jest.spyOn(api, "fetchOrderCounterfactual").mockResolvedValue({
+      order_id: "ORD-008116", candidate_route_id: 5, target_source_id: "CUST-0402",
+      target_source_name: "West Brewer Beta", carrier_name: "Deccan Freight",
+      is_solver_reoptimization: true, solver_status: "OPTIMAL_OVER_CANDIDATES",
+      baseline_kegs: 3675, scenario_kegs: 3475, kegs_delta: -200,
+      baseline_freight_inr: 2445450, scenario_freight_inr: 2596632, freight_delta_inr: 151182,
+      baseline_uncovered: 2, scenario_uncovered: 2, uncovered_delta: 0,
+      affected_orders: [{ order_id: "ORD-008116", is_focus_order: true, allocated_delta_kegs: -200 }],
+      conclusion: "Forcing West Brewer Beta changes covered kegs by -200.",
+      run: MOCK_RUN, disclosures: MOCK_DISCLOSURES,
+    });
+    jest.spyOn(api, "proposeOrderOverride").mockResolvedValue({
+      ok: true, forced_qty: 120, target_source_name: "West Brewer Beta", kegs_delta: -200,
+      uncovered_delta: 0, freight_delta_inr: 151182, affected_orders_total: 3,
+    });
+
+    renderWithProviders(<OrderDetailPage />);
+    const cfBtn = await screen.findByText("Check network impact");
+    fireEvent.click(cfBtn);
+    const tryBtn = await screen.findByText("Try another option (Draft Override)");
+    fireEvent.click(tryBtn);
+    expect(await screen.findByText(/this choice reduces fulfillment/i)).toBeInTheDocument();
+  });
+
   it("passes the pinned run_id from the URL to the exceptions fetch", async () => {
     const spy = jest.spyOn(api, "fetchOperationsExceptions").mockResolvedValue({
       data: [],
