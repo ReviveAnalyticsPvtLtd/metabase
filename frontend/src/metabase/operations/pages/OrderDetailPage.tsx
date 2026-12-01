@@ -731,6 +731,11 @@ export function OrderDetailPage() {
                     ? t`Draft Override Re-Solved (Active Plan Unchanged): ${overrideDraft.forced_qty} kegs from ${overrideDraft.target_source_name}, plan freight delta ${overrideDraft.freight_delta_inr != null && overrideDraft.freight_delta_inr >= 0 ? "+" : ""}₹${Number(overrideDraft.freight_delta_inr || 0).toLocaleString()}, ${overrideDraft.affected_orders_total ?? 0} order(s) affected.`
                     : t`Draft Override Blocked: ${overrideDraft.error}`}
                 </Text>
+                {overrideDraft.ok && (overrideDraft.kegs_delta != null && overrideDraft.kegs_delta < 0 || overrideDraft.uncovered_delta != null && overrideDraft.uncovered_delta > 0) && (
+                  <Text size="xs" fw={700} mt="xs" c="error">
+                    {t`Warning: this choice reduces fulfillment — plan kegs delta ${(overrideDraft.kegs_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.kegs_delta ?? 0}, uncovered orders delta ${(overrideDraft.uncovered_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.uncovered_delta ?? 0}. Review affected orders before relying on it. This is a draft scenario; the active plan is unchanged.`}
+                  </Text>
+                )}
               </Box>
             )}
             {counterfactual.affected_orders.length > 0 && (

@@ -44,14 +44,14 @@ ORDER BY CustomerType, Region, CustomerName
         "name": "Fulfillment plan — deadline and cost",
         "display": "table",
         "sql": """
-SELECT a.AllocationId, a.OrderId, o.OrderedDate, o.NeededByDate,
-       a.DestinationCustomerName, a.SourceCustomerName,
-       a.DistributorCustomerName, a.SizeCode, a.QuantityAllocated,
-       a.RoadDistanceKm, a.CarrierName, a.EstimatedTransportCostINR,
-       a.DeliveryFeasibleFlag, a.AllocationStatus
-FROM FulfillmentAllocation a
-JOIN KegOrder o ON o.OrderId = a.OrderId
-ORDER BY o.NeededByDate, a.DeliveryFeasibleFlag, a.EstimatedTransportCostINR DESC
+SELECT a.allocation_id, a.order_id, o.OrderedDate, o.NeededByDate,
+       a.destination_brewer, a.source_hub, a.distributor, a.keg_size, a.allocated_units,
+       a.distance_km, a.carrier, a.freight_cost_inr,
+       a.on_time_feasible, a.planning_status
+FROM nubrix_poc_allocations a
+JOIN KegOrder o ON o.OrderId = a.order_id
+WHERE a.is_active_run = 1
+ORDER BY o.NeededByDate, a.on_time_feasible, a.freight_cost_inr DESC
 LIMIT 1000
 """,
         "settings": {},
@@ -89,14 +89,15 @@ ORDER BY Region, SizeCode
         "name": "Carrier cost and deadline status",
         "display": "table",
         "sql": """
-SELECT CarrierName, DeliveryFeasibleFlag,
+SELECT carrier, on_time_feasible,
        COUNT(*) AS AllocationCount,
-       SUM(QuantityAllocated) AS KegsAllocated,
-       ROUND(SUM(EstimatedTransportCostINR), 2) AS EstimatedCostINR,
-       ROUND(AVG(RoadDistanceKm), 1) AS AvgRoadDistanceKm
-FROM FulfillmentAllocation
-GROUP BY CarrierName, DeliveryFeasibleFlag
-ORDER BY CarrierName, DeliveryFeasibleFlag
+       SUM(allocated_units) AS KegsAllocated,
+       ROUND(SUM(freight_cost_inr), 2) AS EstimatedCostINR,
+       ROUND(AVG(distance_km), 1) AS AvgRoadDistanceKm
+FROM nubrix_poc_allocations
+WHERE is_active_run = 1
+GROUP BY carrier, on_time_feasible
+ORDER BY carrier, on_time_feasible
 """,
         "settings": {},
         "position": {"row": 21, "col": 0, "size_x": 24, "size_y": 8},
