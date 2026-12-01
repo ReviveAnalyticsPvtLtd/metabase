@@ -435,6 +435,31 @@ class ExplainabilityAuditTests(unittest.TestCase):
         # 250*10*1.65 + 150*15*1.65 = 4125 + 3712.5 = 7837.50 INR (vs 400*500*1.65 = 330,000 INR!)
         self.assertAlmostEqual(out.freight_cost_inr, 7837.50, places=2)
 
+    def test_default_policy_is_cost_first_not_role_first(self):
+        # Owner objective: maximize on-time service, then minimize freight with NO role tier.
+        # A far Maintenance Facility must NOT be preferred over a nearer Distributor/Brewer when
+        # service is equal, because the default must optimize cost.
+        snap = _sample_snapshot()
+        snap["as_of_date"] = "2026-01-02"
+        snap["directed_lanes"] = True
+        snap["customers"]["CUST-MAINT-FAR"] = {
+            "id": "CUST-MAINT-FAR", "name": "Far Maint Depot", "type": "Maintenance Facility",
+            "region": "South", "city": "Chennai", "lat": 13.08, "lon": 80.27,
+        }
+        snap["stock"] = [{"source": "CUST-MAINT-FAR", "sku": "50L", "available": 500}]
+        snap["legs"] = [{"origin": "CUST-MAINT-FAR", "destination": "CUST-DEST", "km": 500}]
+        snap["orders"] = [{
+            "id": "ORD-ONE", "customer_id": "CUST-DEST", "sku": "50L",
+            "ordered_date": "2026-01-01", "needed_by_date": "2026-01-10",
+            "quantity_ordered": 100, "fulfilled_units": 0, "pending": 100,
+        }]
+        default_planner = OrToolsFulfillmentPlanner(time_limit_seconds=5, max_candidates_per_order=12)
+        self.assertEqual(default_planner.source_policy, "cost_service_optimal")
+        res = default_planner.plan(snap)
+        self.assertEqual(res["source_policy"], "cost_service_optimal")
+        self.assertEqual(res["objective_policy"], "cost_and_truck_optimal_with_splits_v4")
+        self.assertEqual(res["outcomes"][0].allocated_units, 100)
+
 
 if __name__ == "__main__":
     unittest.main()

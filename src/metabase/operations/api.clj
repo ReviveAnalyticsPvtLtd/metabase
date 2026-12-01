@@ -137,7 +137,7 @@
                       (when-let [s (:provenance_json row)]
                         (json/parse-string (str s) true))
                       (catch Exception _ nil))
-             policy (or (:source_policy prov) "service_first_fallback")]
+             policy (or (:source_policy prov) "cost_service_optimal")]
          {:run_id                   (:run_id row)
           :created_at               (:created_at row)
           :as_of_date               (:as_of_date row)
@@ -458,20 +458,27 @@
                                  LIMIT 1"
                                 [pinned order-id])))
           checks      (when (pos? proposed)
-                        (cond-> []
-                          (nil? sel-ev)
-                          (conj "No persisted selected candidate row found in evidence.")
-                          (and sel-ev (:selected_candidate_id row)
-                               (not= (long (:selected_candidate_id row))
-                                     (long (:candidate_route_id sel-ev))))
-                          (conj "Selected candidate ID mismatch between allocation and evidence.")
-                          (and sel-ev (not= (:source_customer_id row) (:source_customer_id sel-ev)))
-                          (conj "Source customer ID mismatch between allocation and evidence.")
-                          (and sel-ev (not= (:carrier row) (:carrier_name sel-ev)))
-                          (conj "Carrier mismatch between allocation and evidence.")
-                          (and sel-ev (:candidate_quantity sel-ev)
-                               (not= proposed (long (:candidate_quantity sel-ev))))
-                          (conj "Quantity mismatch between allocation and selected candidate evidence.")))
+                        (let [line-sum (reduce + 0 (map (fn [l] (long (or (:allocated_units l) 0)))
+                                                        (run-native-query
+                                                         "SELECT allocated_units FROM nubrix_poc_allocation_lines
+                                                          WHERE run_id = ? AND order_id = ?"
+                                                         [pinned order-id])))]
+                          (cond-> []
+                            (nil? sel-ev)
+                            (conj "No persisted selected candidate row found in evidence.")
+                            (and sel-ev (:selected_candidate_id row)
+                                 (not= (long (:selected_candidate_id row))
+                                       (long (:candidate_route_id sel-ev))))
+                            (conj "Selected candidate ID mismatch between allocation and evidence.")
+                            (and sel-ev (not= (:source_customer_id row) (:source_customer_id sel-ev)))
+                            (conj "Source customer ID mismatch between allocation and evidence.")
+                            (and sel-ev (not= (:carrier row) (:carrier_name sel-ev)))
+                            (conj "Carrier mismatch between allocation and evidence.")
+                            ;; For split orders the order total spans several lines; compare the
+                            ;; order total to the SUM of its allocation lines, not to one split line's
+                            ;; candidate quantity (which caused a false-positive on every split).
+                            (not= proposed line-sum)
+                            (conj "Quantity mismatch between allocation total and its allocation lines."))))
           overdue-as-of? (let [nb (some-> (:needed_by row) str (subs 0 10))
                                aod (some-> (:as_of_date run) str (subs 0 10))]
                            (and nb aod (neg? (compare nb aod))))
@@ -700,7 +707,7 @@
                   ["--mode" "counterfactual"
                    "--run-id" pinned
                    "--horizon" (str (:horizon_orders run))
-                   "--source-policy" (str (or (:source_policy run) "service_first_fallback"))
+                   "--source-policy" (str (or (:source_policy run) "cost_service_optimal"))
                    "--order-id" order-id
                    "--source-customer-id" (str (:source_customer_id cand))
                    "--carrier" (str (:carrier_name cand))
@@ -761,7 +768,7 @@
         args   (cond-> ["--mode" "override"
                         "--run-id" pinned
                         "--horizon" (str (:horizon_orders run))
-                        "--source-policy" (str (or (:source_policy run) "service_first_fallback"))
+                        "--source-policy" (str (or (:source_policy run) "cost_service_optimal"))
                         "--order-id" order-id
                         "--source-customer-id" source_customer_id
                         "--carrier" carrier
@@ -898,7 +905,7 @@
            (fn [r]
              (let [prov   (try (when-let [s (:provenance_json r)] (json/parse-string (str s) true)) (catch Exception _ nil))
                    policy (or (:source_policy prov)
-                              (if (truthy-flag? (:is_active r)) "service_first_fallback" "unrestricted_nearest"))
+                              (if (truthy-flag? (:is_active r)) "cost_service_optimal" "unrestricted_nearest"))
                    roles  (run-native-query
                            "SELECT COALESCE(c.CustomerType, 'Unallocated') AS source_role,
                                    COUNT(*) AS orders_count,
@@ -949,7 +956,7 @@
         args   (cond-> ["--mode" "scenario"
                         "--run-id" pinned
                         "--horizon" (str (:horizon_orders run))
-                        "--source-policy" (str (or (:source_policy run) "service_first_fallback"))
+                        "--source-policy" (str (or (:source_policy run) "cost_service_optimal"))
                         "--scenario-type" scenario_type
                         "--time-limit" "25"]
                  disabled_carrier    (into ["--disabled-carrier" disabled_carrier])

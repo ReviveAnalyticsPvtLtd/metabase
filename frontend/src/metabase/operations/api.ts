@@ -94,9 +94,11 @@ export function fetchOperationsExceptions(params: {
   region?: string;
   q?: string;
   sort?: string;
+  runId?: string;
 } = {}): Promise<OrdersListResponse> {
+  const { runId, ...rest } = params;
   return fetchJson<OrdersListResponse>(
-    `/api/operations/exceptions${buildQuery(params)}`,
+    `/api/operations/exceptions${buildQuery({ ...rest, run_id: runId })}`,
   );
 }
 

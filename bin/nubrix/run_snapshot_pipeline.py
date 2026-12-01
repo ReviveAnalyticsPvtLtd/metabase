@@ -111,14 +111,15 @@ def main() -> int:
     parser.add_argument(
         "--source-policy",
         type=str,
-        default="service_first_fallback",
+        default="cost_service_optimal",
         choices=["cost_service_optimal", "service_first_fallback", "depot_first", "unrestricted_nearest", "approved_peer_brewer"],
         help=(
-            "Source eligibility policy (default: service_first_fallback). "
-            "service_first_fallback maximizes on-time service, then prefers Maintenance Facility > "
-            "Distributor > Brewer, then minimizes modeled freight, splitting across tiers when one "
-            "tier cannot cover demand. depot_first hard-excludes Brewers and is retained only for "
-            "comparison runs."
+            "Source eligibility policy (default: cost_service_optimal). "
+            "cost_service_optimal maximizes on-time service (coverage first, then earliest-due), "
+            "then minimizes modeled freight with NO source-role tier, so the cheapest qualifying "
+            "source wins and Brewers stay eligible. service_first_fallback additionally prefers "
+            "Maintenance Facility > Distributor > Brewer before freight and is retained only for "
+            "comparison runs. depot_first hard-excludes Brewers."
         ),
     )
     parser.add_argument(

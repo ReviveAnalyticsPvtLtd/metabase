@@ -163,7 +163,7 @@ class OrToolsFulfillmentPlanner:
         self,
         time_limit_seconds: int = 15,
         max_candidates_per_order: int = 20,
-        source_policy: str = "service_first_fallback",
+        source_policy: str = "cost_service_optimal",
         default_truck_capacity: int = MAX_TRUCK_CAPACITY_KEGS,
     ):
         self.time_limit_seconds = time_limit_seconds
@@ -203,7 +203,7 @@ class OrToolsFulfillmentPlanner:
         directed_lanes = bool(snapshot.get("directed_lanes", False))
         distributor_mode = str(snapshot.get("distributor_mode", "coordinator"))
         handling_days = int(snapshot.get("distributor_handling_days", 0) or 0)
-        source_policy = str(snapshot.get("source_policy", self.source_policy) or "service_first_fallback")
+        source_policy = str(snapshot.get("source_policy", self.source_policy) or "cost_service_optimal")
         vehicles = list(snapshot.get("vehicles") or [])
         # Fulfillment is mandatory, so partial allocation across eligible sources is the default
         # and stays enabled when a dedicated fleet is modelled: a vehicle interval is optional on
@@ -909,6 +909,14 @@ class OrToolsFulfillmentPlanner:
                         f"Source {src_cid} had {avail_qty} {sku} kegs; {used_by_others} committed to "
                         f"{sample_comp}{suffix}, leaving {rem_qty} kegs (needed {cand_qty})."
                     )
+                elif chosen_cand and cand_qty < chosen_qty:
+                    # Coverage is the first objective: a smaller feasible option loses on service
+                    # before freight is ever compared, so this must be reported as coverage, not cost.
+                    ev["reason_code"] = "LOWER_COVERAGE_QUANTITY"
+                    ev["reason"] = (
+                        f"Feasible for {cand_qty} kegs, but the selected source covers more of this order "
+                        f"({chosen_qty} kegs); service coverage is prioritized before freight cost."
+                    )
                 elif chosen_cand and chosen_freight is not None and float(ev.get("freight_cost_inr", 0)) > chosen_freight:
                     ev["reason_code"] = "HIGHER_MODELED_FREIGHT"
                     ev["reason"] = (
@@ -937,9 +945,6 @@ class OrToolsFulfillmentPlanner:
                             f"Not selected in an incomplete search ({len(competing)} competing orders on "
                             f"{ev.get('source_name') or src_cid}, {rem_qty} {sku} kegs remaining)."
                         )
-                elif chosen_cand and cand_qty < chosen_qty:
-                    ev["reason_code"] = "LOWER_COVERAGE_QUANTITY"
-                    ev["reason"] = f"Selected option covers more demand ({chosen_qty} vs {cand_qty} kegs)."
                 elif chosen_cand:
                     ev["reason_code"] = "GLOBAL_OBJECTIVE_TRADEOFF"
                     ev["reason"] = (

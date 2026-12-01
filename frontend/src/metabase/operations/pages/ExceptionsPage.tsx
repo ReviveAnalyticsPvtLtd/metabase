@@ -16,6 +16,7 @@ export function ExceptionsPage() {
   const q = searchParams.get("q") || "";
   const region = searchParams.get("region") || "";
   const sort = searchParams.get("sort") || "severity";
+  const runId = searchParams.get("run_id") || undefined;
   const offset = Math.max(0, Number(searchParams.get("offset") || "0") || 0);
   const limit = 50;
 
@@ -39,6 +40,7 @@ export function ExceptionsPage() {
       region: region || undefined,
       q: q || undefined,
       sort: sort || undefined,
+      runId,
     })
       .then((res) => {
         if (!cancelled) {
@@ -55,7 +57,7 @@ export function ExceptionsPage() {
     return () => {
       cancelled = true;
     };
-  }, [q, region, sort, offset, reloadTick]);
+  }, [q, region, sort, offset, reloadTick, runId]);
 
   const updateParam = useCallback(
     (key: string, val: string) => {
@@ -201,7 +203,10 @@ export function ExceptionsPage() {
                       <Button
                         size="xs"
                         variant="default"
-                        onClick={() => navigate(`/operations/orders/${encodeURIComponent(row.order_id)}`)}
+                        onClick={() => navigate(
+                          `/operations/orders/${encodeURIComponent(row.order_id)}` +
+                          (data?.run?.run_id ? `?run_id=${encodeURIComponent(data.run.run_id)}` : ""),
+                        )}
                       >
                         {t`Open order`}
                       </Button>

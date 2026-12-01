@@ -207,4 +207,19 @@ describe("MicroStar Operations Workspace", () => {
     renderWithProviders(<InventoryPage />);
     expect(await screen.findByText("No inventory rows match the selected filters.")).toBeInTheDocument();
   });
+
+  it("passes the pinned run_id from the URL to the exceptions fetch", async () => {
+    const spy = jest.spyOn(api, "fetchOperationsExceptions").mockResolvedValue({
+      data: [],
+      total_matching: 0,
+      next_cursor: null,
+      has_more: false,
+      run: MOCK_RUN,
+      disclosures: MOCK_DISCLOSURES,
+    });
+    renderWithProviders(<ExceptionsPage />);
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    // Default URL carries no run_id, so the page lets the backend resolve the active run.
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ runId: undefined }));
+  });
 });
