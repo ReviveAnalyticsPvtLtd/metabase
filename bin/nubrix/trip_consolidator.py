@@ -23,6 +23,33 @@ from domain_contract import (
 )
 
 
+def _basis_is(value: Any, *expected: str) -> bool:
+    normalized = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
+    return normalized in expected
+
+
+def _has_verified_consolidation_terms(carrier: Dict[str, Any]) -> bool:
+    """A shared trip needs explicit capacity and an explicit keg-km price basis."""
+    try:
+        max_load = int(carrier.get("max_load", 0) or 0)
+        rate = float(carrier.get("rate_inr", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return (
+        max_load > 0
+        and math.isfinite(rate)
+        and rate >= 0
+        and (
+            bool(carrier.get("per_trip_capacity_verified"))
+            or _basis_is(carrier.get("capacity_basis"), "per_trip", "per_vehicle_trip")
+        )
+        and (
+            bool(carrier.get("per_keg_km_rate_verified"))
+            or _basis_is(carrier.get("rate_basis"), "per_keg_km", "inr_per_keg_km")
+        )
+    )
+
+
 def _haversine_km_approx(c1: Dict[str, Any], c2: Dict[str, Any]) -> float:
     try:
         lat1, lon1 = float(c1.get("lat", 0) or 0), float(c1.get("lon", 0) or 0)
@@ -177,9 +204,12 @@ def consolidate_trips_cpsat(
     """
     customers = snapshot.get("customers", {})
     carriers = snapshot.get("carriers", {})
+    # Consolidation may reassign a shipment to a different carrier, so its own
+    # eligibility check cannot rely on the allocation-stage carrier. Never turn a
+    # bare max_load or rate field into a shared-trip promise.
     carrier_list = sorted(
-        [c for c in carriers.values() if int(c.get("max_load", 0) or 0) > 0],
-        key=lambda c: (float(c.get("rate_inr", 2.0)), -int(c.get("max_load", 0) or 0)),
+        [c for c in carriers.values() if _has_verified_consolidation_terms(c)],
+        key=lambda c: (float(c["rate_inr"]), -int(c["max_load"])),
     )
     if not carrier_list:
         return [], {}
@@ -300,6 +330,9 @@ def consolidate_trips_cpsat(
                 )
                 if ev is not None:
                     _add_trip_candidate(src_id, src_name, src_role, ev, car)
+
+        if max_stops_per_trip < 2:
+            continue
 
         # 2. Cluster lines at this source by proximity & delivery window to build 2..max_stops multi-order trips
         sorted_src_orders = sorted(

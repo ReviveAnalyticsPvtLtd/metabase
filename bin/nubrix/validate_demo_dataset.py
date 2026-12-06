@@ -68,6 +68,12 @@ def main():
     check(dist == 4, f"expected 4 distributors got {dist}", errs)
     check(brew == 8, f"expected 8 brewers got {brew}", errs)
     check(len(carriers) == 3, f"expected 3 carriers got {len(carriers)}", errs)
+    for region in ("North", "South", "East", "West"):
+        region_customers = [c for c in cust.values() if c["Region"] == region]
+        region_brewers = sum(c["CustomerType"] == "Brewer" for c in region_customers)
+        region_distributors = sum(c["CustomerType"] == "Distributor" for c in region_customers)
+        check(region_brewers == 2, f"{region}: expected 2 breweries, got {region_brewers}", errs)
+        check(region_distributors == 1, f"{region}: expected 1 distributor, got {region_distributors}", errs)
 
     # 4 geographic sanity
     for c in cust.values():
@@ -89,7 +95,8 @@ def main():
     }
     snap_carriers = {
         c["CarrierId"]: {"id": c["CarrierId"], "name": c["CarrierName"],
-                         "rate_inr": float(c["CostPerKegKmINR"]), "max_load": int(c["MaxLoadKegs"])}
+                         "rate_inr": float(c["CostPerKegKmINR"]), "max_load": int(c["MaxLoadKegs"]),
+                         **({"rate_basis": "per_keg_km"} if c.get("SyntheticRateFlag") == "Y" else {})}
         for c in D["dimCarrier"]
     }
     stock = [{
@@ -118,7 +125,6 @@ def main():
         "customers": snap_customers, "carriers": snap_carriers, "stock": stock,
         "orders": o_snap, "legs": legs, "lanes": [], "vehicles": [],
         "carrier_truck_limits": {c["name"]: 220 for c in snap_carriers.values()},
-        "default_truck_capacity": 544,
         "provenance": {"is_historical_simulation": True, "planning_as_of": D["as_of"]},
     }
     v = validate_snapshot(snapshot)
@@ -132,16 +138,19 @@ def main():
     print("\nRunning NearestSourceBaselinePlanner...")
     base_res = NearestSourceBaselinePlanner().plan(snapshot)
     print(f"  baseline: pending={base_res['total_pending_kegs']} on_time={base_res['total_on_time_kegs']} "
-          f"freight=INR {base_res['total_freight_cost_inr']:,.2f} full/partial/uncovered="
+          f"full/partial/uncovered="
           f"{base_res['fully_covered']}/{base_res['partially_covered']}/{base_res['uncovered']}")
 
     print("Running OrToolsFulfillmentPlanner (CP-SAT)...")
     planner = OrToolsFulfillmentPlanner(time_limit_seconds=20, max_candidates_per_order=24,
-                                        source_policy="cost_service_optimal", default_truck_capacity=544)
+                                        source_policy="cost_service_optimal")
     res = planner.plan(snapshot)
     print(f"  solver_status={res['solver_status']}")
+    unquoted = any(not line.get("rate_basis_verified", False)
+                   for outcome in res["outcomes"] for line in outcome.allocation_lines)
+    freight_display = "unquoted" if unquoted else f"INR {res['total_freight_cost_inr']:,.2f}"
     print(f"  pending={res['total_pending_kegs']} on_time={res['total_on_time_kegs']} "
-          f"freight=INR {res['total_freight_cost_inr']:,.2f} full/partial/uncovered="
+          f"freight={freight_display} full/partial/uncovered="
           f"{res['fully_covered']}/{res['partially_covered']}/{res['uncovered']}")
     print(f"  policy={res.get('source_policy')} objective={res.get('objective_policy')} split={res.get('split_policy')}")
     print(f"  planning_mode={res.get('planning_mode')}")
@@ -172,7 +181,14 @@ def main():
         for e in errs[:20]:
             print("  -", e)
         return 1
-    print("\nFEASIBLE + RECONCILED: replacement payload is safe to load.")
+    unquoted = any(
+        not line.get("rate_basis_verified", False)
+        for outcome in res["outcomes"] for line in outcome.allocation_lines
+    )
+    if unquoted:
+        print("\nNOT READY TO PUBLISH: carrier freight is unquoted; zero-valued placeholders are not free transport.")
+        return 1
+    print("\nFEASIBLE + RECONCILED: synthetic modeled freight basis is present; these are not carrier quotes.")
     return 0
 
 if __name__ == "__main__":

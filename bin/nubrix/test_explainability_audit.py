@@ -58,7 +58,7 @@ def _sample_snapshot():
             },
         },
         "carriers": {
-            "CAR-1": {"id": "CAR-1", "name": "EastWest Transport", "rate_inr": 1.65, "max_load": 500},
+            "CAR-1": {"id": "CAR-1", "name": "EastWest Transport", "rate_inr": 1.65, "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip"},
         },
         "stock": [
             {"source": "CUST-NEAR", "sku": "50L", "available": 30, "as_of_date": "2026-06-30"},
@@ -270,7 +270,7 @@ class ExplainabilityAuditTests(unittest.TestCase):
                 {"source": "CUST-0279", "sku": "50L", "available": 160},
                 {"source": "CUST-0376", "sku": "50L", "available": 2740},
             ],
-            "carriers": {"CAR-4": {"id": "CAR-4", "name": "EastWest Transport", "rate_inr": 1.65, "max_load": 600}},
+            "carriers": {"CAR-4": {"id": "CAR-4", "name": "EastWest Transport", "rate_inr": 1.65, "rate_basis": "per_keg_km", "max_load": 600, "capacity_basis": "per_trip"}},
             "legs": [
                 {"origin": "CUST-0279", "destination": "CUST-DEST", "km": 4},
                 {"origin": "CUST-0376", "destination": "CUST-DEST", "km": 100},
@@ -342,7 +342,7 @@ class ExplainabilityAuditTests(unittest.TestCase):
         # Two orders going to nearby Brewer corridors with a 1-truck cap on cheap carrier
         snap["carrier_truck_limits"] = {"EastWest Transport": 1, "Deccan Freight": 2}
         snap["carriers"]["CAR-02"] = {
-            "id": "CAR-02", "name": "Deccan Freight", "rate_inr": 2.50, "rate_paise": 250, "max_load": 500
+            "id": "CAR-02", "name": "Deccan Freight", "rate_inr": 2.50, "rate_paise": 250, "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip"
         }
         snap["customers"]["CUST-DEST2"] = {
             "id": "CUST-DEST2", "name": "Dest Brewer 2", "type": "Brewer",
@@ -396,6 +396,11 @@ class ExplainabilityAuditTests(unittest.TestCase):
         self.assertEqual(charged["trips_total"], 1)
         self.assertEqual(charged["total_freight_cost_inr"], 3475)
         self.assertEqual(sum(s["allocated_freight_inr"] for s in charged["trips"][0]["stops"]), 3475)
+        snap["max_stops_per_trip"] = 1
+        single_stop = planner.plan(snap)
+        self.assertEqual(single_stop["total_on_time_kegs"], charged["total_on_time_kegs"])
+        self.assertEqual(single_stop["trips_total"], 2)
+        self.assertTrue(all(trip["stop_count"] == 1 for trip in single_stop["trips"]))
 
     def test_cost_service_optimal_splits_nearby_when_cheaper_than_far_depot(self):
         snap = _sample_snapshot()
@@ -457,8 +462,68 @@ class ExplainabilityAuditTests(unittest.TestCase):
         self.assertEqual(default_planner.source_policy, "cost_service_optimal")
         res = default_planner.plan(snap)
         self.assertEqual(res["source_policy"], "cost_service_optimal")
-        self.assertEqual(res["objective_policy"], "cost_and_truck_optimal_with_splits_v4")
+        self.assertEqual(res["objective_policy"], "on_time_then_modeled_freight_v5")
         self.assertEqual(res["outcomes"][0].allocated_units, 100)
+
+    def test_cost_policy_prefers_cheaper_later_order_over_earlier_expensive_order(self):
+        # Coverage is equal either way (one 100-keg order can be served), so the second
+        # objective must be modeled freight. The earlier-due order is deliberately far
+        # away; a legacy urgency stage would pick it and pay much more.
+        snap = {
+            "as_of_date": "2026-07-01",
+            "directed_lanes": True,
+            "distributor_mode": "coordinator",
+            "customers": {
+                "CUST-SRC": {
+                    "id": "CUST-SRC", "name": "Shared Source", "type": "Brewer",
+                    "region": "North", "city": "Source", "lat": 30.7, "lon": 76.7,
+                },
+                "CUST-EARLY": {
+                    "id": "CUST-EARLY", "name": "Early Brewer", "type": "Brewer",
+                    "region": "North", "city": "Early", "lat": 30.8, "lon": 76.8,
+                },
+                "CUST-LATE": {
+                    "id": "CUST-LATE", "name": "Later Brewer", "type": "Brewer",
+                    "region": "North", "city": "Later", "lat": 30.9, "lon": 76.9,
+                },
+            },
+            "carriers": {
+                "CAR-1": {
+                    "id": "CAR-1", "name": "EastWest Transport", "rate_inr": 1.65,
+                    "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip",
+                },
+            },
+            "stock": [{"source": "CUST-SRC", "sku": "50L", "available": 100}],
+            "orders": [
+                {
+                    "id": "ORD-EARLY", "customer_id": "CUST-EARLY", "sku": "50L",
+                    "ordered_date": "2026-07-01", "needed_by_date": "2026-07-03",
+                    "quantity_ordered": 100, "fulfilled_units": 0, "pending": 100,
+                },
+                {
+                    "id": "ORD-LATE", "customer_id": "CUST-LATE", "sku": "50L",
+                    "ordered_date": "2026-07-01", "needed_by_date": "2026-07-20",
+                    "quantity_ordered": 100, "fulfilled_units": 0, "pending": 100,
+                },
+            ],
+            "legs": [
+                {"origin": "CUST-SRC", "destination": "CUST-EARLY", "km": 500},
+                {"origin": "CUST-SRC", "destination": "CUST-LATE", "km": 10},
+            ],
+            "vehicles": [],
+        }
+        res = OrToolsFulfillmentPlanner(
+            time_limit_seconds=10, max_candidates_per_order=12,
+            source_policy="cost_service_optimal",
+        ).plan(snap)
+        self.assertEqual(res["total_on_time_kegs"], 100)
+        allocated = {
+            outcome.order_id: outcome.allocated_units
+            for outcome in res["outcomes"]
+            if outcome.allocated_units > 0
+        }
+        self.assertEqual(allocated, {"ORD-LATE": 100})
+        self.assertAlmostEqual(res["total_freight_cost_inr"], 1650.0, places=2)
 
 
 if __name__ == "__main__":

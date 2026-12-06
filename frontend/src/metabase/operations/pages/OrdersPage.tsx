@@ -14,6 +14,7 @@ import {
   Title,
 } from "metabase/ui";
 
+import styles from "../OperationsWorkspace.module.css";
 import { fetchOperationsOrders } from "../api";
 import {
   FulfillmentMap,
@@ -21,6 +22,7 @@ import {
   type MapMarkerSpec,
 } from "../components/FulfillmentMap";
 import { OpsCopilotPanel } from "../components/OpsCopilotPanel";
+import { SelectedOrderPanel } from "../components/SelectedOrderPanel";
 import { SimulationBanner } from "../components/SimulationBanner";
 import { StatusBadge } from "../components/StatusBadge";
 import type { OrderQueueItem, OrdersListResponse } from "../types";
@@ -42,6 +44,13 @@ function statusColor(status: string): string {
   return "#DC2626";
 }
 
+function formatFreight(value: number | null | undefined): string {
+  if (value == null || value <= 0) {
+    return t`Not quoted`;
+  }
+  return `₹${Number(value).toLocaleString()}`;
+}
+
 export function OrdersPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,7 +67,9 @@ export function OrdersPage() {
   const [cursorHistory, setCursorHistory] = useState<string[]>([]);
   const [searchInput, setSearchInput] = useState(q);
   const [data, setData] = useState<OrdersListResponse | null>(null);
-  const [selectedOrder, setSelectedOrder] = useState<OrderQueueItem | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderQueueItem | null>(
+    null,
+  );
   const [showMap, setShowMap] = useState(true);
   const [showCopilot, setShowCopilot] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -103,25 +114,38 @@ export function OrdersPage() {
           const matchFromUrl = selectedIdParam
             ? res.data.find((o) => o.order_id === selectedIdParam)
             : undefined;
-          setSelectedOrder((prev) =>
-            matchFromUrl ||
-            (prev && res.data.find((o) => o.order_id === prev.order_id)) ||
-            res.data[0] ||
-            null,
+          setSelectedOrder(
+            (prev) =>
+              matchFromUrl ||
+              (prev && res.data.find((o) => o.order_id === prev.order_id)) ||
+              res.data[0] ||
+              null,
           );
           setLoading(false);
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t`Unable to load orders.`);
+          setError(
+            err instanceof Error ? err.message : t`Unable to load orders.`,
+          );
           setLoading(false);
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [q, status, region, kegSize, exceptionsOnly, cursor, runId, reloadTick, selectedIdParam]);
+  }, [
+    q,
+    status,
+    region,
+    kegSize,
+    exceptionsOnly,
+    cursor,
+    runId,
+    reloadTick,
+    selectedIdParam,
+  ]);
 
   const updateFilter = useCallback(
     (key: string, value: string | boolean) => {
@@ -141,8 +165,12 @@ export function OrdersPage() {
   const clearAllFilters = useCallback(() => {
     setCursorHistory([]);
     setSearchInput("");
-    setSearchParams(new URLSearchParams());
-  }, [setSearchParams]);
+    const next = new URLSearchParams();
+    if (runId) {
+      next.set("run_id", runId);
+    }
+    setSearchParams(next);
+  }, [runId, setSearchParams]);
 
   const goToNextPage = useCallback(() => {
     if (!data?.next_cursor) {
@@ -179,60 +207,21 @@ export function OrdersPage() {
     const markers: MapMarkerSpec[] = [];
     const lines: MapLineSpec[] = [];
 
-    // Aggregate orders by region so the overview map never overlaps 50 destination pins
-    const byRegion = new Map<
-      string,
-      { latSum: number; lngSum: number; coordCnt: number; orders: number; uncoveredKegs: number }
-    >();
     for (const row of rows) {
-      const reg = row.region || "Other";
-      const cur = byRegion.get(reg) || {
-        latSum: 0,
-        lngSum: 0,
-        coordCnt: 0,
-        orders: 0,
-        uncoveredKegs: 0,
-      };
-      cur.orders += 1;
-      cur.uncoveredKegs += Number(row.uncovered_units || 0);
-      if (row.dest_lat != null && row.dest_lng != null) {
-        cur.latSum += Number(row.dest_lat);
-        cur.lngSum += Number(row.dest_lng);
-        cur.coordCnt += 1;
-      }
-      byRegion.set(reg, cur);
-    }
-
-    for (const [reg, agg] of byRegion.entries()) {
-      if (agg.coordCnt === 0) {
+      if (row.dest_lat == null || row.dest_lng == null) {
         continue;
       }
       markers.push({
-        id: `region-${reg}`,
-        lat: agg.latSum / agg.coordCnt,
-        lng: agg.lngSum / agg.coordCnt,
-        label: `${reg} Region (${agg.orders} orders)`,
-        badgeText: agg.uncoveredKegs > 0 ? `${agg.uncoveredKegs.toLocaleString()} uncovered` : "Covered",
-        sublabel: `Click to filter by ${reg} region`,
-        color: agg.uncoveredKegs > 0 ? "#D97706" : "#16A34A",
-        radius: 9,
-        selected: region === reg,
-        onClick: () => updateFilter("region", region === reg ? "" : reg),
-      });
-    }
-
-    // Reveal individual source & destination pins ONLY for the selected order
-    if (selectedOrder && selectedOrder.dest_lat != null && selectedOrder.dest_lng != null) {
-      markers.push({
-        id: `sel-dest-${selectedOrder.order_id}`,
-        lat: Number(selectedOrder.dest_lat),
-        lng: Number(selectedOrder.dest_lng),
-        label: `Destination: ${selectedOrder.order_id} · ${selectedOrder.destination_brewer}`,
-        badgeText: selectedOrder.status,
-        sublabel: `${selectedOrder.keg_size} · Pending ${selectedOrder.pending_units} · Proposed ${selectedOrder.allocated_units}`,
-        color: statusColor(selectedOrder.status),
-        radius: 10,
-        selected: true,
+        id: `order-${row.order_id}`,
+        lat: Number(row.dest_lat),
+        lng: Number(row.dest_lng),
+        label: `${row.order_id} · ${row.destination_brewer}`,
+        badgeText: row.status,
+        sublabel: t`${row.region} · Pending ${row.pending_units} · Proposed ${row.allocated_units}`,
+        color: statusColor(row.status),
+        radius: row.order_id === selectedOrder?.order_id ? 10 : 7,
+        selected: row.order_id === selectedOrder?.order_id,
+        onClick: () => selectOrder(row),
       });
     }
 
@@ -270,40 +259,43 @@ export function OrdersPage() {
     }
 
     return { mapMarkers: markers, mapLines: lines };
-  }, [data, selectedOrder, region, updateFilter]);
+  }, [data, selectedOrder, selectOrder]);
 
   return (
-    <Box p="lg" maw={1560} mx="auto">
-      <Flex justify="space-between" align="center" mb="sm" wrap="wrap" gap="sm">
-        <div>
-          <Title order={2}>{t`Order Fulfillment Workspace`}</Title>
-          <Text size="sm" c="text-secondary">
-            {t`Select an order on the map or queue to preview its modeled source route, or open full evidence & trade-offs.`}
+    <Box className={styles.page}>
+      <section className={styles.masthead}>
+        <div className={styles.mastheadContent}>
+          <Text className={styles.kicker}>{t`Planning queue`}</Text>
+          <Title
+            order={1}
+            className={styles.title}
+          >{t`Order fulfillment`}</Title>
+          <Text size="sm" c="text-secondary" mt="xs">
+            {t`Inspect a proposed source-to-brewer journey, then open the order evidence before making a planning decision.`}
           </Text>
           {data?.run?.horizon_truncated &&
             (data.run.orders_outside_horizon ?? 0) > 0 && (
-              <Text size="xs" c="text-secondary" mt={4}>
-                {t`Coverage shown covers ${data.run.horizon_orders.toLocaleString()} of ${data.run.total_open_orders.toLocaleString()} open orders. ${(data.run.orders_outside_horizon ?? 0).toLocaleString()} orders fall outside this plan's horizon and are not covered by it.`}
+              <Text size="xs" c="text-secondary" mt="sm">
+                {t`This snapshot covers ${data.run.horizon_orders.toLocaleString()} of ${data.run.total_open_orders.toLocaleString()} open orders. ${(data.run.orders_outside_horizon ?? 0).toLocaleString()} orders fall outside this plan's horizon.`}
               </Text>
             )}
         </div>
-        <Group gap="xs">
+        <Group className={styles.mastheadActions} gap="xs">
           <Button variant="default" onClick={() => setShowMap((v) => !v)}>
-            {showMap ? t`Hide Map` : t`Show Map`}
+            {showMap ? t`Hide network view` : t`Show network view`}
           </Button>
           <Button variant="default" onClick={() => setShowCopilot((v) => !v)}>
-            {showCopilot ? t`Hide Plan Explanation` : t`Plan Explanation`}
-          </Button>
-          <Button variant="default" onClick={() => navigate("/operations/scenarios")}>
-            {t`Scenario Lab`}
+            {showCopilot ? t`Hide plan explanation` : t`Plan explanation`}
           </Button>
           <Button
             variant="default"
-            style={{
-              backgroundColor: "#FCE8E6",
-              color: "#C5221F",
-              borderColor: "#FAD2CF",
-            }}
+            onClick={() => navigate("/operations/scenarios")}
+          >
+            {t`Scenario lab`}
+          </Button>
+          <Button
+            color="error"
+            variant="light"
             onClick={() => navigate("/operations/exceptions")}
           >
             {data?.run?.orders_uncovered != null
@@ -311,14 +303,22 @@ export function OrdersPage() {
               : t`Exceptions`}
           </Button>
         </Group>
-      </Flex>
+      </section>
 
-      <SimulationBanner run={data?.run} disclosures={data?.disclosures} />
+      <Box mt="md">
+        <SimulationBanner run={data?.run} disclosures={data?.disclosures} />
+      </Box>
 
-      {showCopilot && <OpsCopilotPanel compact />}
+      {showCopilot && (
+        <OpsCopilotPanel
+          key={data?.run.run_id ?? runId}
+          runId={data?.run.run_id ?? runId}
+          compact
+        />
+      )}
 
       <form onSubmit={handleSearchSubmit}>
-        <Flex gap="sm" mb="md" wrap="wrap" align="flex-end">
+        <Flex className={styles.filterBar} mb="md" wrap="wrap">
           <TextInput
             label={t`Search order or Brewer`}
             placeholder={t`e.g. ORD-000663 or Bhubaneswar`}
@@ -360,19 +360,29 @@ export function OrdersPage() {
           <Checkbox
             label={t`Needs attention only`}
             checked={exceptionsOnly}
-            onChange={(e) => updateFilter("exceptions_only", e.currentTarget.checked)}
+            onChange={(e) =>
+              updateFilter("exceptions_only", e.currentTarget.checked)
+            }
             mb={6}
           />
         </Flex>
       </form>
 
       {error && (
-        <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}>
+        <Box
+          p="md"
+          mb="md"
+          style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}
+        >
           <Flex justify="space-between" align="center" gap="sm" wrap="wrap">
             <Text c="error" fw={600}>
               {error}
             </Text>
-            <Button size="xs" variant="default" onClick={() => setReloadTick((v) => v + 1)}>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => setReloadTick((v) => v + 1)}
+            >
               {t`Retry`}
             </Button>
           </Flex>
@@ -386,7 +396,13 @@ export function OrdersPage() {
           </Text>
         </Box>
       ) : !data || data.data.length === 0 ? (
-        <Box p="xl" style={{ border: "1px dashed var(--mb-color-border)", borderRadius: 8 }}>
+        <Box
+          p="xl"
+          style={{
+            border: "1px dashed var(--mb-color-border)",
+            borderRadius: 8,
+          }}
+        >
           <Flex justify="space-between" align="center" gap="sm" wrap="wrap">
             <Text size="sm" c="text-secondary">
               {t`No orders match the selected filters in the current planning horizon.`}
@@ -395,7 +411,11 @@ export function OrdersPage() {
               <Button size="xs" variant="default" onClick={clearAllFilters}>
                 {t`Clear filters`}
               </Button>
-              <Button size="xs" variant="subtle" onClick={() => setReloadTick((v) => v + 1)}>
+              <Button
+                size="xs"
+                variant="subtle"
+                onClick={() => setReloadTick((v) => v + 1)}
+              >
                 {t`Retry`}
               </Button>
             </Group>
@@ -410,8 +430,8 @@ export function OrdersPage() {
                 lines={mapLines}
                 height={340}
                 fitKey={selectedOrder?.order_id || `orders-${region || "all"}`}
-                title={t`Regional Order Summary & Selected Route Preview`}
-                subtitle={t`Regional clusters summarize page orders; individual pins show the selected order only (schematic distance, not road GPS).`}
+                title={t`Orders and proposed journey`}
+                subtitle={t`Pins show orders on this page. Select an order to inspect its schematic connection; lines are not road GPS routes.`}
                 legendItems={[
                   { label: t`Selected Source Hub`, color: "#2563EB" },
                   { label: t`Fully covered`, color: "#16A34A" },
@@ -434,27 +454,45 @@ export function OrdersPage() {
                   }}
                 >
                   <Group gap="sm" wrap="wrap">
-                    <Text fw={700} size="sm">{selectedOrder.order_id}</Text>
+                    <Text fw={700} size="sm">
+                      {selectedOrder.order_id}
+                    </Text>
                     <StatusBadge status={selectedOrder.status} />
                     <Text size="sm">
                       {selectedOrder.allocated_units > 0
-                        ? t`${selectedOrder.source_hub} (${selectedOrder.src_role || "Hub"}) → ${selectedOrder.destination_brewer} · ${selectedOrder.allocated_units} ${selectedOrder.keg_size} kegs · ₹${Number(selectedOrder.freight_cost_inr).toLocaleString()}`
+                        ? t`${selectedOrder.source_hub} (${selectedOrder.src_role || "Hub"}) → ${selectedOrder.destination_brewer} · ${selectedOrder.allocated_units} ${selectedOrder.keg_size} kegs · ${formatFreight(selectedOrder.freight_cost_inr)}`
                         : t`${selectedOrder.destination_brewer} · ${selectedOrder.uncovered_units} ${selectedOrder.keg_size} kegs uncovered`}
                     </Text>
                   </Group>
                   <Button
                     size="xs"
                     variant="filled"
-                    onClick={() => navigate(orderDetailUrl(selectedOrder.order_id, data?.run.run_id))}
+                    onClick={() =>
+                      navigate(
+                        orderDetailUrl(
+                          selectedOrder.order_id,
+                          data?.run.run_id,
+                        ),
+                      )
+                    }
                   >
-                    {t`Open order →`}
+                    {t`Open order`}
                   </Button>
                 </Flex>
               )}
             </Box>
           )}
 
-          <Flex justify="space-between" align="center" mb="xs" wrap="wrap" gap="xs">
+          {selectedOrder && (
+            <Box mb="md">
+              <SelectedOrderPanel
+                order={selectedOrder}
+                runId={data.run.run_id}
+                onOpenOrder={() => navigate(orderDetailUrl(selectedOrder.order_id, data.run.run_id))}
+              />
+            </Box>
+          )}
+          <div className={styles.queueHeader}>
             <Text size="xs" c="text-secondary">
               {(() => {
                 const start = cursorHistory.length * 50 + 1;
@@ -465,23 +503,36 @@ export function OrdersPage() {
             <Text size="xs" c="text-secondary">
               {t`Sorted: Fulfilled first (Fully covered → Partial → Needs attention)`}
             </Text>
-          </Flex>
-          <Box style={{ overflowX: "auto", border: "1px solid var(--mb-color-border)", borderRadius: 8 }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+          </div>
+          <Box className={styles.tableSurface}>
+            <table className={styles.dataTable}>
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--mb-color-border)", textAlign: "left" }}>
+                <tr
+                  style={{
+                    borderBottom: "1px solid var(--mb-color-border)",
+                    textAlign: "left",
+                  }}
+                >
                   <th style={{ padding: "8px 10px" }}>{t`Order ID`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Brewer`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Region`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Size`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Needed by`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Pending`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Proposed`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Uncovered`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Pending`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Proposed`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Uncovered`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Status`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Source Hub`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Carrier`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Est. Freight`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Est. Freight`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Action`}</th>
                 </tr>
               </thead>
@@ -492,30 +543,46 @@ export function OrdersPage() {
                     <tr
                       key={row.allocation_id}
                       onClick={() => selectOrder(row)}
-                      style={{
-                        cursor: "pointer",
-                        borderBottom: "1px solid var(--mb-color-border)",
-                        backgroundColor: isSel ? "rgba(37, 99, 235, 0.06)" : undefined,
-                      }}
+                      className={`${styles.selectableRow} ${isSel ? styles.selectedRow : ""}`}
                     >
-                      <td style={{ padding: "8px 10px", fontWeight: 600 }}>{row.order_id}</td>
-                      <td style={{ padding: "8px 10px" }}>{row.destination_brewer}</td>
+                      <td style={{ padding: "8px 10px", fontWeight: 600 }}>
+                        {row.order_id}
+                      </td>
+                      <td style={{ padding: "8px 10px" }}>
+                        {row.destination_brewer}
+                      </td>
                       <td style={{ padding: "8px 10px" }}>{row.region}</td>
                       <td style={{ padding: "8px 10px" }}>{row.keg_size}</td>
-                      <td style={{ padding: "8px 10px" }}>{String(row.needed_by).slice(0, 10)}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "right" }}>{row.pending_units.toLocaleString()}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "right" }}>{row.allocated_units.toLocaleString()}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "right", fontWeight: row.uncovered_units > 0 ? 700 : 400 }}>
+                      <td style={{ padding: "8px 10px" }}>
+                        {String(row.needed_by).slice(0, 10)}
+                      </td>
+                      <td style={{ padding: "8px 10px", textAlign: "right" }}>
+                        {row.pending_units.toLocaleString()}
+                      </td>
+                      <td style={{ padding: "8px 10px", textAlign: "right" }}>
+                        {row.allocated_units.toLocaleString()}
+                      </td>
+                      <td
+                        style={{
+                          padding: "8px 10px",
+                          textAlign: "right",
+                          fontWeight: row.uncovered_units > 0 ? 700 : 400,
+                        }}
+                      >
                         {row.uncovered_units.toLocaleString()}
                       </td>
                       <td style={{ padding: "8px 10px" }}>
                         <StatusBadge status={row.status} />
                       </td>
-                      <td style={{ padding: "8px 10px" }}>{row.allocated_units > 0 ? row.source_hub : "—"}</td>
-                      <td style={{ padding: "8px 10px" }}>{row.allocated_units > 0 ? row.carrier : "—"}</td>
+                      <td style={{ padding: "8px 10px" }}>
+                        {row.allocated_units > 0 ? row.source_hub : "—"}
+                      </td>
+                      <td style={{ padding: "8px 10px" }}>
+                        {row.allocated_units > 0 ? row.carrier : "—"}
+                      </td>
                       <td style={{ padding: "8px 10px", textAlign: "right" }}>
                         {row.allocated_units > 0
-                          ? `₹${Number(row.freight_cost_inr).toLocaleString()}`
+                          ? formatFreight(row.freight_cost_inr)
                           : "—"}
                       </td>
                       <td style={{ padding: "8px 10px" }}>
@@ -524,7 +591,9 @@ export function OrdersPage() {
                           variant="default"
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigate(orderDetailUrl(row.order_id, data?.run.run_id));
+                            navigate(
+                              orderDetailUrl(row.order_id, data?.run.run_id),
+                            );
                           }}
                         >
                           {t`Open order`}

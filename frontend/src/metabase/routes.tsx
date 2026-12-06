@@ -171,6 +171,7 @@ const operationsPage =
   (
     name:
       | "OrdersPage"
+      | "ControlTowerPage"
       | "OrderDetailPage"
       | "ExceptionsPage"
       | "InventoryPage"
@@ -329,7 +330,7 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
 
               {
                 path: "operations/overview",
-                element: <Navigate to="/dashboard/23" replace />,
+                lazy: operationsPage("ControlTowerPage"),
               },
               {
                 path: "operations/orders",

@@ -275,6 +275,7 @@ class PocStorageManager:
         allocations: List[Dict[str, Any]],
         evidence_list: Optional[List[Dict[str, Any]]] = None,
         set_active: bool = True,
+        snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Atomically persist plan results and switch the active pointer if validated."""
         # 1. Independent invariant checks
@@ -289,6 +290,14 @@ class PocStorageManager:
             if int(alloc["pending_units"]) != expected_pending:
                 raise ValueError(f"Pending quantity mismatch for {alloc['order_id']}: {alloc['pending_units']} != {expected_pending}")
             lines = alloc.get("allocation_lines") or []
+            # The current schema stores freight as a required number and has no
+            # quote-status column. Never persist an unquoted amount as zero.
+            if alloc["allocated_units"] > 0 and (
+                not lines or any(line.get("rate_basis_verified") is not True for line in lines)
+            ):
+                raise ValueError(
+                    f"Cannot publish order {alloc['order_id']}: freight is unquoted or its rate basis is unverified"
+                )
             if lines and sum(int(line["allocated_units"]) for line in lines) != int(alloc["allocated_units"]):
                 raise ValueError(f"Shipment lines do not reconcile for {alloc['order_id']}")
             expected_status = (
@@ -304,6 +313,7 @@ class PocStorageManager:
         fully_covered = sum(1 for a in allocations if a["planning_status"] == "Fully covered")
         partially_covered = sum(1 for a in allocations if a["planning_status"] == "Partially covered")
         uncovered = sum(1 for a in allocations if a["planning_status"] == "No allocation")
+        snapshot_hash = None
 
         conn = self._get_connection()
         try:
@@ -475,6 +485,9 @@ class PocStorageManager:
                     ]
                     cursor.executemany(evid_sql, evid_data)
 
+                if snapshot is not None:
+                    snapshot_hash = self._insert_snapshot(cursor, run_id, snapshot, now_dt)
+
                 # If set_active, update pointer and reset other runs' is_active flag
                 if set_active:
                     cursor.execute("UPDATE nubrix_poc_runs SET is_active = 0 WHERE run_id != %s", (run_id,))
@@ -496,31 +509,31 @@ class PocStorageManager:
             "orders_count": len(allocations),
             "allocated_kegs": total_allocated,
             "total_freight_inr": total_freight,
+            "snapshot_hash": snapshot_hash,
         }
 
-    def save_snapshot(self, run_id: str, snapshot: Dict[str, Any]) -> str:
-        """Persist compressed immutable snapshot JSON and SHA-256 hash for a published run."""
+    @staticmethod
+    def _insert_snapshot(cursor, run_id: str, snapshot: Dict[str, Any], created_at: str) -> str:
         payload = json.dumps(snapshot, sort_keys=True, separators=(",", ":"))
         snap_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         compressed = "zlib+b64:" + base64.b64encode(zlib.compress(payload.encode("utf-8"), level=6)).decode("ascii")
+        cursor.execute(
+            """INSERT INTO nubrix_poc_snapshots (run_id, snapshot_hash, snapshot_json, created_at)
+               VALUES (%s, %s, %s, %s)""",
+            (run_id, snap_hash, compressed, created_at),
+        )
+        cursor.execute("UPDATE nubrix_poc_runs SET snapshot_hash = %s WHERE run_id = %s", (snap_hash, run_id))
+        return snap_hash
+
+    def save_snapshot(self, run_id: str, snapshot: Dict[str, Any]) -> str:
+        """Attach a snapshot to an existing run that does not already have one."""
         now_dt = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         conn = self._get_connection()
         try:
             with conn.cursor() as cursor:
-                cursor.execute(
-                    """
-                    INSERT INTO nubrix_poc_snapshots (run_id, snapshot_hash, snapshot_json, created_at)
-                    VALUES (%s, %s, %s, %s)
-                    ON DUPLICATE KEY UPDATE snapshot_hash = VALUES(snapshot_hash), snapshot_json = VALUES(snapshot_json)
-                    """,
-                    (run_id, snap_hash, compressed, now_dt),
-                )
-                cursor.execute(
-                    "UPDATE nubrix_poc_runs SET snapshot_hash = %s WHERE run_id = %s",
-                    (snap_hash, run_id),
-                )
+                snapshot_hash = self._insert_snapshot(cursor, run_id, snapshot, now_dt)
             conn.commit()
-            return snap_hash
+            return snapshot_hash
         finally:
             conn.close()
 

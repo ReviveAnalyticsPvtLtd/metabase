@@ -3,7 +3,6 @@
   (:require
    [cheshire.core :as json]
    [clojure.java.io :as io]
-   [clojure.java.shell :as shell]
    [clojure.string :as str]
    [metabase.api.common :as api]
    [metabase.api.macros :as api.macros]
@@ -13,6 +12,7 @@
    [metabase.util.log :as log]
    [toucan2.core :as t2])
   (:import
+   (java.lang ProcessBuilder$Redirect)
    (java.nio.charset StandardCharsets)
    (java.util Base64)
    (java.util.concurrent Semaphore)))
@@ -76,15 +76,26 @@
                              "RAILWAY_USER"     (str (or (:user details) "root"))
                              "RAILWAY_PASSWORD" (str (or (:password details) ""))
                              "RAILWAY_DATABASE" (str (or (:dbname details) (:db details) "railway"))})
-          res        (apply shell/sh python-bin script (concat cli-args [:env env-map]))]
-      (when-not (zero? (:exit res))
-        (log/warnf "What-if solver failed (exit=%d): %s" (:exit res) (:err res))
-        (throw (ex-info "Solver re-optimization failed" {:status-code 500})))
+          builder    (ProcessBuilder. ^java.util.List (into [python-bin script] cli-args))
+          _          (.putAll (.environment builder) env-map)
+          _          (.redirectError builder ProcessBuilder$Redirect/DISCARD)
+          process    (.start builder)]
       (try
-        (json/parse-string (str/trim (:out res)) true)
-        (catch Exception e
-          (log/warnf "Invalid solver JSON output: %s" (.getMessage e))
-          (throw (ex-info "Invalid solver response" {:status-code 500})))))
+        (let [output (future
+                       (with-open [stream (.getInputStream process)]
+                         (slurp stream :encoding "UTF-8")))]
+          (when-not (.waitFor process 120 java.util.concurrent.TimeUnit/SECONDS)
+            (throw (ex-info "Scenario solver exceeded its time limit" {:status-code 504})))
+          (when-not (zero? (.exitValue process))
+            (log/warnf "What-if solver failed (exit=%d)" (.exitValue process))
+            (throw (ex-info "Solver re-optimization failed" {:status-code 500})))
+          (try
+            (json/parse-string (str/trim @output) true)
+            (catch Exception e
+              (throw (ex-info "Invalid solver response" {:status-code 500} e)))))
+        (finally
+          (when (.isAlive process)
+            (.destroyForcibly process)))))
     (finally
       (.release solver-semaphore))))
 
@@ -306,6 +317,7 @@
                                            COALESCE(SUM(fulfilled_units), 0) AS fulfilled_units,
                                            COALESCE(SUM(pending_units), 0) AS pending_units,
                                            COALESCE(SUM(allocated_units), 0) AS proposed_units,
+                                           COALESCE(SUM(proposed_on_time_units), 0) AS on_time_units,
                                            COALESCE(SUM(uncovered_units), 0) AS uncovered_units,
                                            COALESCE(SUM(CASE WHEN uncovered_units > 0 OR on_time_feasible = 'N' THEN 1 ELSE 0 END), 0) AS attention_orders,
                                            COALESCE(ROUND(SUM(freight_cost_inr), 0), 0) AS estimated_freight_inr
@@ -320,9 +332,25 @@
                              WHERE run_id = ? AND (uncovered_units > 0 OR on_time_feasible = 'N')
                              ORDER BY uncovered_units DESC, needed_by ASC
                              LIMIT 10"
+                            [pinned]))
+             regions-fut (future
+                           (run-native-query
+                            "SELECT region,
+                                    COUNT(*) AS orders,
+                                    COALESCE(SUM(pending_units), 0) AS pending_units,
+                                    COALESCE(SUM(allocated_units), 0) AS proposed_units,
+                                    COALESCE(SUM(uncovered_units), 0) AS uncovered_units,
+                                    COALESCE(SUM(CASE WHEN uncovered_units > 0 OR on_time_feasible = 'N' THEN 1 ELSE 0 END), 0) AS attention_orders,
+                                    COALESCE(ROUND(SUM(freight_cost_inr), 0), 0) AS modeled_freight_inr
+                             FROM nubrix_poc_allocations
+                             WHERE run_id = ?
+                             GROUP BY region
+                             ORDER BY FIELD(region, 'North', 'South', 'East', 'West'), region"
                             [pinned]))]
          {:run            run
           :kpis           @kpi-fut
+          :regions        (vec @regions-fut)
+          :modeled_savings_inr (get-in run [:diagnostic :provenance :freight_comparison :modeled_savings_inr])
           :top_exceptions (mapv #(assoc % :status (normalize-status %)) @top-exc-fut)
           :disclosures    standard-disclosures})))))
 
@@ -550,7 +578,7 @@
           stop-cnt     (long (or (:stop_count trip-row) 0))
           trip-msg     (cond
                          (and trip-row (> stop-cnt 1))
-                         (format "Consolidated %d-stop trip (%s) carrying %d of %d keg capacity (%.1f%% utilization) via %s."
+                         (format "Proposed consolidated %d-stop journey (%s) carrying %d of %d kegs of modeled carrier capacity (%.1f%% modeled utilization) via %s. Not a dispatch or booking."
                                  stop-cnt (:trip_code trip-row)
                                  (long (or (:total_kegs trip-row) 0))
                                  (long (or (:carrier_max_load_kegs trip-row) 0))
@@ -558,7 +586,7 @@
                                  (:carrier_name trip-row))
 
                          trip-row
-                         (format "Direct 1-stop dispatch (%s) carrying %d of %d keg capacity via %s."
+                         (format "Proposed direct 1-stop journey (%s) carrying %d of %d kegs of modeled carrier capacity via %s. Not a dispatch or booking."
                                  (:trip_code trip-row)
                                  (long (or (:total_kegs trip-row) 0))
                                  (long (or (:carrier_max_load_kegs trip-row) 0))
@@ -886,7 +914,7 @@
 
 #_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
 (api.macros/defendpoint :get "/scenarios/compare"
-  "Compare active Depot-First run against preserved Unrestricted nearest-source benchmark."
+  "Return active plan, its same-input freight comparison, and historical benchmark context."
   [_route-params _query-params _body _req]
   (check-operations-access!)
   (cached-fetch
@@ -929,7 +957,8 @@
                 :uncovered_kegs           (max 0 (- (long (or (:kegs_ordered r) 0))
                                                     (long (or (:kegs_allocated r) 0))))
                 :total_freight_inr        (double (or (:total_freight_inr r) 0.0))
-                :source_role_breakdown    roles}))
+                :source_role_breakdown    roles
+                :freight_comparison       (:freight_comparison prov)}))
            parsed (mapv summarize-run runs)
            active (or (first (filter :is_active parsed)) (first parsed))
            bench  (first (filter #(and (= "unrestricted_nearest" (:source_policy %))
@@ -943,15 +972,16 @@
 (api.macros/defendpoint :post "/scenarios/run"
   "Run a solver-backed what-if re-optimization over a copied immutable snapshot."
   [_route-params _query-params
-   {:keys [scenario_type disabled_carrier stock_pct deadline_days_delta]}
+   {:keys [scenario_type disabled_carrier stock_pct deadline_days_delta run_id]}
    :- [:map {:closed true}
        [:scenario_type :string]
+       [:run_id {:optional true} [:maybe :string]]
        [:disabled_carrier {:optional true} [:maybe :string]]
        [:stock_pct {:optional true} [:maybe number?]]
        [:deadline_days_delta {:optional true} [:maybe int?]]]
    _req]
   (let [db     (check-operations-access!)
-        run    (resolve-pinned-run nil)
+        run    (resolve-pinned-run run_id)
         pinned (:run_id run)
         args   (cond-> ["--mode" "scenario"
                         "--run-id" pinned
@@ -1020,12 +1050,13 @@
 (api.macros/defendpoint :post "/assistant"
   "Deterministic local Operations summary (external LLM transmission disabled pending explicit owner approval)."
   [_route-params _query-params
-   {:keys [question order_id]} :- [:map {:closed true}
+   {:keys [question order_id run_id]} :- [:map {:closed true}
                                    [:question :string]
+                                   [:run_id {:optional true} [:maybe :string]]
                                    [:order_id {:optional true} [:maybe :string]]]
    _req]
   (check-operations-access!)
-  (let [run       (resolve-pinned-run nil)
+  (let [run       (resolve-pinned-run run_id)
         pinned    (:run_id run)
         order-row (when (seq order_id)
                     (first (run-native-query

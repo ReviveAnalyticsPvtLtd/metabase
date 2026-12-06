@@ -26,7 +26,7 @@ class FulfillmentPlannerTest(unittest.TestCase):
                 {"source": "DEPOT-02", "sku": "50L", "available": 200},
             ],
             "carriers": {
-                "CAR-01": {"id": "CAR-01", "name": "SwiftHaul", "rate_inr": 2.0, "max_load": 500},
+                "CAR-01": {"id": "CAR-01", "name": "SwiftHaul", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip"},
             },
             "distances": [
                 {"origin": "DEPOT-01", "destination": "CUST-0001", "km": 50},
@@ -160,10 +160,162 @@ class FulfillmentPlannerTest(unittest.TestCase):
         base_res = NearestSourceBaselinePlanner().plan(snapshot)
         self.assertEqual(base_res["allocated_kegs"], 0)
 
+    def test_unverified_carrier_terms_do_not_fabricate_capacity_cost_or_trips(self):
+        snapshot = self.base_snapshot()
+        snapshot["carriers"] = {
+            "CAR-UNVERIFIED": {"id": "CAR-UNVERIFIED", "name": "Carrier-arranged", "rate_inr": 2.0, "max_load": 544},
+        }
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["consolidate_trips"] = True
+        snapshot["carrier_truck_limits"] = {"Carrier-arranged": 1}
+
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+        outcome = result["outcomes"][0]
+        line = outcome.allocation_lines[0]
+
+        self.assertEqual(outcome.allocated_units, 100)
+        self.assertEqual(len(outcome.allocation_lines), 1)
+        self.assertFalse(line["per_trip_capacity_verified"])
+        self.assertFalse(line["rate_basis_verified"])
+        self.assertIsNone(line["trip_code"])
+        self.assertEqual(result["trips_total"], 0)
+        self.assertFalse(result["freight_basis_complete"])
+        self.assertIn("Freight quote required", outcome.explanation)
+        self.assertTrue(any("Trip consolidation was skipped" in d for d in result["transport_disclosures"]))
+        self.assertTrue(any("Dispatch limits were not modelled" in d for d in result["transport_disclosures"]))
+
+    def test_consolidation_never_reassigns_to_unverified_carrier(self):
+        snapshot = self.base_snapshot()
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["consolidate_trips"] = True
+        snapshot["carriers"] = {
+            "CAR-VERIFIED": {
+                "id": "CAR-VERIFIED", "name": "VerifiedHaul", "rate_inr": 2.0,
+                "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip",
+            },
+            "CAR-UNVERIFIED": {
+                "id": "CAR-UNVERIFIED", "name": "UnverifiedBargain", "rate_inr": 0.01,
+                "max_load": 500,
+            },
+        }
+        snapshot["forced_assignment"] = {
+            "ORD-01": {"source_customer_id": "DEPOT-01", "carrier": "VerifiedHaul"}
+        }
+
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+
+        self.assertEqual(result["trips_total"], 1)
+        self.assertEqual(result["trips"][0]["carrier_name"], "VerifiedHaul")
+        self.assertEqual(result["outcomes"][0].carrier, "VerifiedHaul")
+
+    def test_unverified_regional_rate_is_not_used_as_a_quote(self):
+        snapshot = self.base_snapshot()
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["carriers"]["CAR-01"]["rate_by_region"] = {"West": 0.01}
+
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+        outcome = result["outcomes"][0]
+
+        self.assertEqual(outcome.freight_cost_inr, 10_000.0)
+        self.assertTrue(outcome.allocation_lines[0]["rate_basis_verified"])
+
+    def test_snapshot_validator_rejects_unattested_regional_rate(self):
+        from snapshot_validator import validate_snapshot
+
+        snapshot = self.base_snapshot()
+        snapshot["carriers"]["CAR-01"]["rate_by_region"] = {"West": 0.01}
+
+        validation = validate_snapshot(snapshot)
+
+        self.assertFalse(validation.ok)
+        self.assertTrue(any("CAR-01/West" in error for error in validation.errors))
+
+    def test_unquoted_candidate_is_not_labelled_cheaper_after_incomplete_freight_solve(self):
+        snapshot = self.base_snapshot()
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["carriers"] = {
+            "CAR-QUOTED": {
+                "id": "CAR-QUOTED", "name": "QuotedHaul", "rate_inr": 2.0,
+                "rate_basis": "per_keg_km", "max_load": 500, "capacity_basis": "per_trip",
+            },
+            "CAR-UNQUOTED": {"id": "CAR-UNQUOTED", "name": "UnquotedHaul", "max_load": 500},
+        }
+        snapshot["forced_assignment"] = {
+            "ORD-01": {"source_customer_id": "DEPOT-01", "carrier": "QuotedHaul"}
+        }
+
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+        unquoted = next(e for e in result["outcomes"][0].evidence if e.get("carrier_name") == "UnquotedHaul")
+
+        self.assertFalse(unquoted["rate_basis_verified"])
+        self.assertNotEqual(unquoted["reason_code"], "SEARCH_INCOMPLETE_CHEAPER_OPTION_UNAVAILABLE")
+        self.assertNotIn("cheaper under the model", unquoted.get("reason", "").lower())
+
+    def test_consolidation_defers_dispatch_cap_until_shared_trip_solve(self):
+        snapshot = self.base_snapshot()
+        snapshot["customers"]["CUST-0002"]["lat"] = 18.5
+        snapshot["customers"]["CUST-0002"]["lon"] = 73.8
+        snapshot["customers"]["CUST-0001"]["lat"] = 19.0
+        snapshot["customers"]["CUST-0001"]["lon"] = 72.8
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 60}]
+        snapshot["orders"] = [
+            {**snapshot["orders"][0], "pending": 30, "quantity_ordered": 30},
+            {**snapshot["orders"][1], "pending": 30, "quantity_ordered": 30},
+        ]
+        snapshot["distances"] = [
+            {"origin": "DEPOT-01", "destination": "CUST-0001", "km": 10},
+            {"origin": "DEPOT-01", "destination": "CUST-0002", "km": 10},
+            {"origin": "CUST-0001", "destination": "CUST-0002", "km": 1},
+        ]
+        snapshot["carriers"] = {
+            "CAR-SMALL": {
+                "id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0,
+                "rate_basis": "per_keg_km", "max_load": 60, "capacity_basis": "per_trip",
+            },
+        }
+        snapshot["carrier_truck_limits"] = {"MiniVan": 1}
+        snapshot["consolidate_trips"] = True
+
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+
+        self.assertEqual(result["total_allocated_kegs"], 60)
+        self.assertEqual(result["trips_total"], 1)
+        self.assertEqual(result["trips"][0]["stop_count"], 2)
+        self.assertTrue(any("trip-consolidation solve" in d for d in result["transport_disclosures"]))
+
+    def test_baseline_declares_noncomparable_constraints(self):
+        snapshot = self.base_snapshot()
+        snapshot["consolidate_trips"] = True
+
+        baseline = NearestSourceBaselinePlanner().plan(snapshot)
+
+        self.assertFalse(baseline["comparison_eligible"])
+        self.assertIn("shared-trip consolidation is enabled", baseline["comparison_blockers"])
+
+    def test_missing_carrier_records_use_arranged_transport_not_default_544_truck(self):
+        snapshot = self.base_snapshot()
+        snapshot["carriers"] = {}
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 600}]
+        snapshot["orders"][0]["pending"] = 600
+        snapshot["orders"][0]["quantity_ordered"] = 600
+
+        outcome = OrToolsFulfillmentPlanner().plan(snapshot)["outcomes"][0]
+
+        self.assertEqual(outcome.allocated_units, 600)
+        self.assertEqual(len(outcome.allocation_lines), 1)
+        self.assertEqual(outcome.carrier, "Carrier-arranged transport")
+        self.assertFalse(outcome.allocation_lines[0]["per_trip_capacity_verified"])
+        self.assertIn("Freight quote required", outcome.explanation)
+
     def test_carrier_max_load_caps_allocation(self):
         snapshot = self.base_snapshot()
         snapshot["carriers"] = {
-            "CAR-SMALL": {"id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0, "max_load": 60},
+            "CAR-SMALL": {"id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 60, "capacity_basis": "per_trip"},
         }
         snapshot["orders"] = [snapshot["orders"][0]]
         res = OrToolsFulfillmentPlanner().plan(snapshot)
@@ -175,13 +327,57 @@ class FulfillmentPlannerTest(unittest.TestCase):
         for line in outcome.allocation_lines:
             self.assertLessEqual(line["allocated_units"], 60)
 
-        # A single capped source cannot cover the order, and the shortfall is reported honestly.
+        # The carrier can make repeated trips from the same source.
         snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
         single = OrToolsFulfillmentPlanner().plan(snapshot)
         single_outcome = single["outcomes"][0]
-        self.assertEqual(single_outcome.allocated_units, 60)
-        self.assertEqual(single_outcome.uncovered_units, 40)
-        self.assertEqual(single_outcome.planning_status, "Partially covered")
+        self.assertEqual(single_outcome.allocated_units, 100)
+        self.assertEqual(single_outcome.uncovered_units, 0)
+        self.assertEqual(single_outcome.planning_status, "Fully covered")
+
+    def test_available_carrier_can_make_repeated_trips_from_one_source(self):
+        # Carrier capacity is per trip, not a limit on the whole order.
+        snapshot = self.base_snapshot()
+        snapshot["carriers"] = {
+            "CAR-SMALL": {"id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 60, "capacity_basis": "per_trip"},
+        }
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        outcome = OrToolsFulfillmentPlanner().plan(snapshot)["outcomes"][0]
+
+        self.assertEqual(outcome.allocated_units, 100)
+        self.assertEqual(outcome.uncovered_units, 0)
+        self.assertEqual(sum(line["allocated_units"] for line in outcome.allocation_lines), 100)
+        self.assertTrue(all(line["allocated_units"] <= 60 for line in outcome.allocation_lines))
+
+    def test_repeated_trip_consolidation_reconciles(self):
+        snapshot = self.base_snapshot()
+        snapshot["carriers"] = {
+            "CAR-SMALL": {"id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 60, "capacity_basis": "per_trip"},
+        }
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["consolidate_trips"] = True
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+        self.assertEqual(result["total_allocated_kegs"], 100)
+        self.assertEqual(len(result["trips"]), 2)
+        self.assertEqual(sum(t["total_kegs"] for t in result["trips"]), 100)
+
+    def test_repeated_trips_respect_explicit_dispatch_limit(self):
+        snapshot = self.base_snapshot()
+        snapshot["carriers"] = {
+            "CAR-SMALL": {"id": "CAR-SMALL", "name": "MiniVan", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 60, "capacity_basis": "per_trip"},
+        }
+        snapshot["orders"] = [snapshot["orders"][0]]
+        snapshot["stock"] = [{"source": "DEPOT-01", "sku": "50L", "available": 100}]
+        snapshot["carrier_truck_limits"] = {"MiniVan": 1}
+        outcome = OrToolsFulfillmentPlanner().plan(snapshot)["outcomes"][0]
+        self.assertEqual(outcome.allocated_units, 60)
+        self.assertEqual(outcome.uncovered_units, 40)
+        snapshot["consolidate_trips"] = True
+        result = OrToolsFulfillmentPlanner().plan(snapshot)
+        self.assertEqual(result["total_allocated_kegs"], 60)
+        self.assertEqual(len(result["trips"]), 1)
 
     def test_partial_allocation_avoids_stranding_shared_stock(self):
         snapshot = self.base_snapshot()

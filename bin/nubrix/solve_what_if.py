@@ -78,6 +78,20 @@ def _load_snapshot(args: argparse.Namespace) -> Tuple[Dict[str, Any], Optional[s
     return snap, hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def _replay_planner(snapshot, source_policy, time_limit):
+    provenance = snapshot.get("provenance", {})
+    return OrToolsFulfillmentPlanner(
+        time_limit_seconds=time_limit,
+        max_candidates_per_order=int(provenance.get("max_candidates_per_order") or 12),
+        source_policy=source_policy,
+        default_truck_capacity=(
+            int(snapshot["default_truck_capacity"])
+            if snapshot.get("default_truck_capacity")
+            else None
+        ),
+    )
+
+
 def _copy_mutable_snapshot(snap: Dict[str, Any]) -> Dict[str, Any]:
     """Copy only mutable collections (orders/stock/carriers) while sharing immutable legs/customers."""
     out = dict(snap)
@@ -146,11 +160,7 @@ def _solve_forced_order(
     target_qty: Optional[int],
     time_limit: int,
 ) -> Dict[str, Any]:
-    base_planner = OrToolsFulfillmentPlanner(
-        time_limit_seconds=time_limit,
-        max_candidates_per_order=12,
-        source_policy=base_policy,
-    )
+    base_planner = _replay_planner(base_snap, base_policy, time_limit)
     base_res = base_planner.plan(_copy_mutable_snapshot(base_snap))
 
     target_order = next((o for o in base_snap["orders"] if o["id"] == order_id), None)
@@ -194,11 +204,7 @@ def _solve_forced_order(
             "quantity": target_qty,
         }
     }
-    forced_planner = OrToolsFulfillmentPlanner(
-        time_limit_seconds=time_limit,
-        max_candidates_per_order=12,
-        source_policy=base_policy,
-    )
+    forced_planner = base_planner
     try:
         alt_res = forced_planner.plan(forced_snap)
     except InvariantValidationError as exc:
@@ -248,11 +254,7 @@ def _solve_scenario(
     base_policy: str,
     args: argparse.Namespace,
 ) -> Dict[str, Any]:
-    base_planner = OrToolsFulfillmentPlanner(
-        time_limit_seconds=args.time_limit,
-        max_candidates_per_order=12,
-        source_policy=base_policy,
-    )
+    base_planner = _replay_planner(base_snap, base_policy, args.time_limit)
     base_res = base_planner.plan(_copy_mutable_snapshot(base_snap))
 
     scen_snap = _copy_mutable_snapshot(base_snap)
@@ -297,11 +299,8 @@ def _solve_scenario(
     else:
         return {"ok": False, "error": f"Unsupported scenario_type: {args.scenario_type}"}
 
-    scen_planner = OrToolsFulfillmentPlanner(
-        time_limit_seconds=args.time_limit,
-        max_candidates_per_order=12,
-        source_policy=scen_policy,
-    )
+    scen_snap["source_policy"] = scen_policy
+    scen_planner = _replay_planner(base_snap, scen_policy, args.time_limit)
     scen_res = scen_planner.plan(scen_snap)
     affected = _diff_outcomes(base_res, scen_res)
     customers = base_snap.get("customers", {})

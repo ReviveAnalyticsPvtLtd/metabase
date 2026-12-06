@@ -21,6 +21,7 @@ from adapters import RailwayWarehouseAdapter
 from fulfillment_planner import NearestSourceBaselinePlanner, OrToolsFulfillmentPlanner
 from grounded_ai import GroundedAssistant
 from poc_storage import PocStorageManager
+from roi_model import compare_modeled_freight
 from snapshot_validator import validate_snapshot
 
 
@@ -115,8 +116,8 @@ def main() -> int:
         choices=["cost_service_optimal", "service_first_fallback", "depot_first", "unrestricted_nearest", "approved_peer_brewer"],
         help=(
             "Source eligibility policy (default: cost_service_optimal). "
-            "cost_service_optimal maximizes on-time service (coverage first, then earliest-due), "
-            "then minimizes modeled freight with NO source-role tier, so the cheapest qualifying "
+            "cost_service_optimal maximizes on-time coverage first, then minimizes modeled "
+            "freight with NO source-role tier and no urgency stage, so the cheapest qualifying "
             "source wins and Brewers stay eligible. service_first_fallback additionally prefers "
             "Maintenance Facility > Distributor > Brewer before freight and is retained only for "
             "comparison runs. depot_first hard-excludes Brewers."
@@ -132,14 +133,15 @@ def main() -> int:
     parser.add_argument(
         "--carrier-truck-cap",
         type=int,
-        default=220,
-        help="Synthetic max truck dispatches per carrier across horizon (0 = uncapped, default: 220)",
+        default=0,
+        help="Optional max dispatches per carrier across horizon (0 = uncapped, default: 0)",
     )
     parser.add_argument(
         "--default-truck-capacity",
         type=int,
-        default=544,
-        help="Default carrier truck capacity in kegs when a carrier record does not specify one.",
+        default=0,
+        help="Deprecated and unused. Capacity must come from an explicit, carrier-confirmed "
+        "per-trip basis; 0 means no default is applied.",
     )
     parser.add_argument(
         "--max-stops-per-trip",
@@ -161,6 +163,9 @@ def main() -> int:
     if not args.publish:
         print("MODE: DRY-RUN (read-only extraction & optimization; pass --publish to write nubrix_poc_* tables)")
     t0 = time.time()
+    if args.supplement_lanes and not args.publish:
+        parser.error("--supplement-lanes writes derived lanes and requires --publish")
+
     railway_params = get_railway_params()
 
     if args.supplement_lanes:
@@ -178,6 +183,9 @@ def main() -> int:
     snapshot["directed_lanes"] = True
     snapshot["consolidate_trips"] = not args.no_consolidate_trips
     snapshot["max_stops_per_trip"] = max(1, args.max_stops_per_trip)
+    # Persist the active policy in the immutable planning snapshot so diagnostic
+    # baselines can truthfully determine whether their constraints are comparable.
+    snapshot["source_policy"] = args.source_policy
     if args.carrier_truck_cap and args.carrier_truck_cap > 0:
         snapshot["carrier_truck_limits"] = {
             c["name"]: int(args.carrier_truck_cap)
@@ -208,21 +216,33 @@ def main() -> int:
         f"{len(snapshot['carriers'])} carriers."
     )
 
-    # 2. Run Nearest-Source Baseline (identical constraints, denominators & cost basis)
+    # 2. Run the nearest-source diagnostic. It is a valid comparison only when
+    # its simplified greedy constraints match the active planning configuration.
     print("\n[2/5] Running NearestSourceBaselinePlanner...")
     t_base = time.time()
     baseline_planner = NearestSourceBaselinePlanner()
     baseline_result = baseline_planner.plan(snapshot)
     base_time = time.time() - t_base
-    base_on_time_kegs = baseline_result["total_on_time_kegs"]
-    base_cost_per_keg = (baseline_result["total_freight_cost_inr"] / base_on_time_kegs) if base_on_time_kegs else 0.0
-    print(
-        f"Baseline ({base_time:.2f}s): "
-        f"Pending={baseline_result['total_pending_kegs']} kegs | "
-        f"On-time kegs={base_on_time_kegs} | "
-        f"Full={baseline_result['fully_covered']}, Partial={baseline_result['partially_covered']}, Uncovered={baseline_result['uncovered']} | "
-        f"Freight=INR {baseline_result['total_freight_cost_inr']:,.2f} (INR {base_cost_per_keg:,.2f}/on-time keg)"
-    )
+    baseline_comparable = bool(baseline_result.get("comparison_eligible", False))
+    snapshot["provenance"]["nearest_source_baseline"] = {
+        "comparison_eligible": baseline_comparable,
+        "comparison_blockers": baseline_result.get("comparison_blockers", []),
+    }
+    if baseline_comparable:
+        base_on_time_kegs = baseline_result["total_on_time_kegs"]
+        base_cost_per_keg = (baseline_result["total_freight_cost_inr"] / base_on_time_kegs) if base_on_time_kegs else 0.0
+        print(
+            f"Comparable nearest-source baseline ({base_time:.2f}s): "
+            f"Pending={baseline_result['total_pending_kegs']} kegs | "
+            f"On-time kegs={base_on_time_kegs} | "
+            f"Full={baseline_result['fully_covered']}, Partial={baseline_result['partially_covered']}, Uncovered={baseline_result['uncovered']} | "
+            f"Freight=INR {baseline_result['total_freight_cost_inr']:,.2f} (INR {base_cost_per_keg:,.2f}/on-time keg)"
+        )
+    else:
+        print(
+            f"Nearest-source diagnostic ({base_time:.2f}s; not comparable to the active plan): "
+            + "; ".join(baseline_result.get("comparison_blockers", ["unknown constraint mismatch"]))
+        )
 
     # 3. Run OR-Tools CP-SAT Planner
     print(f"\n[3/5] Running OrToolsFulfillmentPlanner (CP-SAT, source_policy={args.source_policy})...")
@@ -234,6 +254,12 @@ def main() -> int:
         default_truck_capacity=args.default_truck_capacity,
     )
     ortools_result = ortools_planner.plan(snapshot)
+    if args.source_policy == "cost_service_optimal":
+        benchmark_snapshot = {**snapshot, "source_policy": "service_first_fallback"}
+        benchmark_result = ortools_planner.plan(benchmark_snapshot)
+        comparison = compare_modeled_freight(benchmark_result, ortools_result)
+        snapshot["provenance"]["freight_comparison"] = comparison
+        print("Same-input policy comparison:", json.dumps(comparison))
     snapshot["provenance"]["planning_mode"] = ortools_result.get("planning_mode")
     snapshot["provenance"]["source_policy"] = ortools_result.get("source_policy", args.source_policy)
     snapshot["provenance"]["objective_policy"] = ortools_result.get("objective_policy")
@@ -241,6 +267,11 @@ def main() -> int:
     snapshot["provenance"]["max_candidates_per_order"] = ortools_result.get("max_candidates_per_order")
     snapshot["provenance"]["omitted_candidates_total"] = ortools_result.get("omitted_candidates_total")
     snapshot["provenance"]["stage2_modified"] = ortools_result.get("stage2_modified")
+    snapshot["provenance"]["freight_optimization_scope"] = (
+        "source_allocation_then_trip_consolidation"
+        if snapshot["consolidate_trips"]
+        else "source_allocation"
+    )
     opt_time = time.time() - t_opt
     opt_on_time_kegs = ortools_result["total_on_time_kegs"]
     opt_cost_per_keg = (ortools_result["total_freight_cost_inr"] / opt_on_time_kegs) if opt_on_time_kegs else 0.0
@@ -253,7 +284,9 @@ def main() -> int:
     )
     print(
         f"Limitations & Disclosures: vehicle_mode={ortools_result['vehicle_mode']}, "
-        f"horizon={len(snapshot['orders'])}/{total_open_orders}, max_candidates_per_order=5, "
+        f"freight_scope={snapshot['provenance']['freight_optimization_scope']}, "
+        f"horizon={len(snapshot['orders'])}/{total_open_orders}, "
+        f"max_candidates_per_order={ortools_result['max_candidates_per_order']}, "
         f"time_limit={args.time_limit}s. Railway schema has no Truck or InventoryReservation table."
     )
 
@@ -363,9 +396,8 @@ def main() -> int:
             allocations=allocations,
             evidence_list=evidence_list,
             set_active=True,
+            snapshot=snapshot,
         )
-        snap_hash = storage.save_snapshot(run_id, snapshot)
-        pub_summary["snapshot_hash"] = snap_hash
         print("Published:", json.dumps(pub_summary, indent=2))
     else:
         print(f"\n[4/5] DRY-RUN: Skipping publish of {run_id} ({len(allocations)} allocations, {len(evidence_list)} evidence rows).")

@@ -32,7 +32,7 @@ export function SimulationBanner({
       <Flex justify="space-between" align="center" wrap="wrap" gap="xs">
         <Group gap="sm" wrap="wrap">
           <Text size="xs" fw={600}>
-            {run?.source_policy_label || t`Service-First Fallback — Facility > Distributor > Brewer`}
+            {run?.source_policy_label || t`Planning policy unavailable`}
           </Text>
           <Text size="xs" c="text-secondary">
             {t`Planning proposal — confirm before dispatch`}
@@ -52,7 +52,7 @@ export function SimulationBanner({
               t`Simulated India demonstration. Proposed plan only — inventory is not reserved and carriers are not booked.`}
           </Text>
           <Text size="xs" c="text-secondary" mt={4}>
-            {t`Missing source tables: Truck fleet / trip schedules and InventoryReservation. Distances use modeled synthetic road proxies.`}
+            {t`Carriers arrange transport. Inventory is not reserved; distances may use modeled road proxies rather than verified routes.`}
           </Text>
         </Box>
       )}

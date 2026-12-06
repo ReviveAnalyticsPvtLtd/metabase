@@ -282,7 +282,7 @@ export function PbiRail({ isOpen }: { isOpen: boolean }) {
               </SidebarHeading>
               <PaddedSidebarLink
                 icon="dashboard"
-                url="/dashboard/23"
+                url="/operations/overview"
                 isSelected={isSelectedUrl("/dashboard/23") || isSelectedUrl("/operations/overview")}
               >
                 {t`Control Tower`}

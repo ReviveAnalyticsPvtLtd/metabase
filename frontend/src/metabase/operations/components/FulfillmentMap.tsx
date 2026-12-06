@@ -291,7 +291,7 @@ export function FulfillmentMap({
             ))}
             {validMarkers.length > 0 && (
               <Button size="xs" variant="default" onClick={handleFitSelectedRoute}>
-                {t`Fit selected route`}
+                {t`Focus proposed journey`}
               </Button>
             )}
           </Group>
@@ -324,7 +324,7 @@ export function FulfillmentMap({
           aria-label={title || t`Fulfillment network map`}
         />
       </Box>
-      {validMarkers.length > 0 && validMarkers.length <= 20 && (
+      {validMarkers.length > 0 && (
         <Group
           gap="xs"
           px="md"

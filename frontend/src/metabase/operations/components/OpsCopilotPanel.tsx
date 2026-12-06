@@ -17,10 +17,12 @@ import { askOpsAssistant } from "../api";
 import type { OpsAssistantResponse } from "../types";
 
 export function OpsCopilotPanel({
+  runId,
   orderId,
   compact = false,
 }: {
   orderId?: string;
+  runId?: string;
   compact?: boolean;
 }) {
   const [question, setQuestion] = useState("");
@@ -53,6 +55,7 @@ export function OpsCopilotPanel({
       const res = await askOpsAssistant({
         question: trimmed,
         order_id: orderId,
+        run_id: runId,
       });
       setReply(res);
     } catch (err) {

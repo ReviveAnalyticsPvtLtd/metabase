@@ -1,6 +1,8 @@
 import type {
   InventoryListResponse,
   OpsAssistantResponse,
+  OperationsRunSummary,
+  OperationsDisclosures,
   OrderAlternativesResponse,
   OrderCounterfactualResponse,
   OrderDetailResponse,
@@ -42,6 +44,31 @@ function buildQuery(params: Record<string, string | number | boolean | undefined
   }
   const qs = search.toString();
   return qs ? `?${qs}` : "";
+}
+
+export function fetchOperationsOverview(runId?: string) {
+  return fetchJson<{
+    run: OperationsRunSummary;
+    modeled_savings_inr?: number | null;
+    disclosures: OperationsDisclosures;
+    kpis: {
+      pending_units: number;
+      proposed_units: number;
+      on_time_units: number;
+      uncovered_units: number;
+      estimated_freight_inr: number;
+    };
+    regions?: {
+      region: string;
+      orders: number;
+      pending_units: number;
+      proposed_units: number;
+      uncovered_units: number;
+      attention_orders: number;
+      modeled_freight_inr: number;
+    }[];
+    top_exceptions: { order_id: string; destination_brewer: string; uncovered_units: number }[];
+  }>(`/api/operations/overview${buildQuery({ run_id: runId })}`);
 }
 
 export function fetchOperationsOrders(params: {
@@ -118,6 +145,7 @@ export function fetchScenariosCompare(): Promise<ScenariosCompareResponse> {
 
 export async function runWhatIfScenario(payload: {
   scenario_type: string;
+  run_id?: string;
   disabled_carrier?: string;
   stock_pct?: number;
   deadline_days_delta?: number;
@@ -143,6 +171,7 @@ export async function proposeOrderOverride(
     source_customer_id: string;
     carrier: string;
     quantity?: number;
+    run_id?: string;
   },
 ): Promise<OrderOverrideResponse> {
   const response = await fetch(
@@ -165,6 +194,7 @@ export async function proposeOrderOverride(
 
 export async function askOpsAssistant(payload: {
   question: string;
+  run_id?: string;
   order_id?: string;
 }): Promise<OpsAssistantResponse> {
   const response = await fetch("/api/operations/assistant", {

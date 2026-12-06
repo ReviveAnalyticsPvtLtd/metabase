@@ -37,16 +37,18 @@ def allocate(orders, stock, routes, *, time_limit_seconds=30):
         model.add_no_overlap(intervals)
 
     deadlines = defaultdict(list)
+    covered_quantities = []
     for index, (line, (due, outstanding)) in enumerate(sorted(orders.items())):
         covered = model.new_int_var(0, outstanding, f"covered_{index}")
         model.add(covered == sum(line_use[line]))
+        covered_quantities.append(covered)
         if outstanding:
             full = model.new_bool_var(f"full_{index}")
             model.add(covered == outstanding).only_enforce_if(full)
             model.add(covered < outstanding).only_enforce_if(full.Not())
             deadlines[due].append((full, covered))
 
-    objectives = []
+    objectives = [-sum(covered_quantities)]
     for due in sorted(deadlines):
         completed, quantities = zip(*deadlines[due])
         objectives.extend((-sum(completed), -sum(quantities)))

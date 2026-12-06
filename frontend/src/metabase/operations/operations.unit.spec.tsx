@@ -1,18 +1,22 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { renderWithProviders } from "__support__/ui";
 
 import * as api from "./api";
+import { ControlTowerPage } from "./pages/ControlTowerPage";
 import { ExceptionsPage } from "./pages/ExceptionsPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { OrdersPage } from "./pages/OrdersPage";
 
+const mockNavigate = jest.fn();
+const mockSetSearchParams = jest.fn();
+
 jest.mock("metabase/router", () => ({
   ...jest.requireActual("metabase/router"),
-  useNavigate: () => jest.fn(),
+  useNavigate: () => mockNavigate,
   useParams: () => ({ orderId: "ORD-008116" }),
-  useSearchParams: () => [new URLSearchParams(), jest.fn()],
+  useSearchParams: () => [new URLSearchParams(), mockSetSearchParams],
 }));
 
 const MOCK_RUN = {
@@ -45,6 +49,122 @@ const MOCK_DISCLOSURES = {
 describe("MicroStar Operations Workspace", () => {
   afterEach(() => {
     jest.restoreAllMocks();
+    mockNavigate.mockClear();
+    mockSetSearchParams.mockClear();
+  });
+
+  it("shows on-time service and opens exceptions from the displayed run", async () => {
+    jest.spyOn(api, "fetchOperationsOverview").mockResolvedValue({
+      run: MOCK_RUN,
+      modeled_savings_inr: 1200,
+      disclosures: MOCK_DISCLOSURES,
+      kpis: {
+        pending_units: 100,
+        proposed_units: 80,
+        on_time_units: 75,
+        uncovered_units: 20,
+        estimated_freight_inr: 3500,
+      },
+      regions: [
+        {
+          region: "North",
+          orders: 5,
+          pending_units: 25,
+          proposed_units: 20,
+          uncovered_units: 5,
+          attention_orders: 1,
+          modeled_freight_inr: 900,
+        },
+        {
+          region: "South",
+          orders: 5,
+          pending_units: 25,
+          proposed_units: 20,
+          uncovered_units: 5,
+          attention_orders: 1,
+          modeled_freight_inr: 800,
+        },
+        {
+          region: "East",
+          orders: 5,
+          pending_units: 25,
+          proposed_units: 20,
+          uncovered_units: 5,
+          attention_orders: 1,
+          modeled_freight_inr: 900,
+        },
+        {
+          region: "West",
+          orders: 5,
+          pending_units: 25,
+          proposed_units: 20,
+          uncovered_units: 5,
+          attention_orders: 1,
+          modeled_freight_inr: 900,
+        },
+      ],
+      top_exceptions: [],
+    });
+    jest.spyOn(api, "fetchOperationsOrders").mockResolvedValue({
+      data: [
+        {
+          allocation_id: "A1",
+          order_id: "ORD-008116",
+          destination_customer_id: "CUST-0090",
+          destination_brewer: "Bhubaneswar Brewer 0090",
+          region: "East",
+          keg_size: "30L",
+          ordered_date: "2026-11-10",
+          needed_by: "2026-11-28",
+          ordered_units: 290,
+          fulfilled_units: 0,
+          pending_units: 290,
+          allocated_units: 200,
+          uncovered_units: 90,
+          source_hub: "Kolkata Depot",
+          source_customer_id: "CUST-0101",
+          distributor: "East Dist",
+          carrier: "EastWest Transport",
+          distance_km: 420,
+          transit_days: 2,
+          freight_cost_inr: 15000,
+          on_time_feasible: "Y",
+          planning_status: "Partially covered",
+          status: "Partially covered",
+          explanation: "Partial stock available",
+          dest_lat: 20.29,
+          dest_lng: 85.82,
+          src_lat: 22.57,
+          src_lng: 88.36,
+          src_role: "Maintenance Facility",
+        },
+      ],
+      total_matching: 1,
+      next_cursor: null,
+      has_more: false,
+      run: MOCK_RUN,
+      disclosures: MOCK_DISCLOSURES,
+    });
+    jest
+      .spyOn(api, "fetchOrderDetail")
+      .mockRejectedValue(new Error("Details unavailable"));
+    jest
+      .spyOn(api, "fetchOrderAlternatives")
+      .mockRejectedValue(new Error("Alternatives unavailable"));
+    renderWithProviders(<ControlTowerPage />);
+    expect(await screen.findByText("Proposed on-time kegs")).toBeInTheDocument();
+    expect(screen.getByText("75")).toBeInTheDocument();
+    expect(screen.getByText(/Freight savings versus.*1,200/)).toBeInTheDocument();
+    expect(await screen.findByText("Four-region view")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /North.*5 orders/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("selected-order-panel")).toBeInTheDocument();
+    expect(await screen.findByText("Details unavailable")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review exceptions" }));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/operations/exceptions?run_id=RUN-INTERNAL-HIDDEN",
+    );
   });
 
   it("renders OrdersPage queue with status badges and no raw run IDs", async () => {
@@ -84,12 +204,15 @@ describe("MicroStar Operations Workspace", () => {
       disclosures: MOCK_DISCLOSURES,
     });
 
+    jest.spyOn(api, "fetchOrderDetail").mockRejectedValue(new Error("Details unavailable"));
+    jest.spyOn(api, "fetchOrderAlternatives").mockRejectedValue(new Error("Alternatives unavailable"));
     renderWithProviders(<OrdersPage />);
     expect((await screen.findAllByText("ORD-008116")).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("selected-order-panel")).toBeInTheDocument();
     expect(screen.getByText("Bhubaneswar Brewer 0090")).toBeInTheDocument();
     expect(screen.getAllByText("Partially covered").length).toBeGreaterThan(0);
     expect(screen.getByTestId("fulfillment-leaflet-map")).toBeInTheDocument();
-    expect(screen.getByText("Service-First Fallback — Facility > Distributor > Brewer")).toBeInTheDocument();
+    expect(screen.getByText("Planning policy unavailable")).toBeInTheDocument();
     expect(screen.queryByText("RUN-INTERNAL-HIDDEN")).not.toBeInTheDocument();
     // Coverage must never read as network-wide: the queue states how many orders fall
     // outside the plan horizon.
@@ -203,6 +326,9 @@ describe("MicroStar Operations Workspace", () => {
 
     renderWithProviders(<ExceptionsPage />);
     expect(await screen.findByText("No exceptions match the selected filters.")).toBeInTheDocument();
+    expect(screen.getByText("How to read this queue")).toBeInTheDocument();
+    expect(screen.getByText(/Pending = Proposed \+ Uncovered/)).toBeInTheDocument();
+    expect(screen.getByText(/does not search source, carrier, or alternative-evidence details/)).toBeInTheDocument();
 
     renderWithProviders(<InventoryPage />);
     expect(await screen.findByText("No inventory rows match the selected filters.")).toBeInTheDocument();
@@ -242,13 +368,15 @@ describe("MicroStar Operations Workspace", () => {
       baseline_kegs: 3675, scenario_kegs: 3475, kegs_delta: -200,
       baseline_freight_inr: 2445450, scenario_freight_inr: 2596632, freight_delta_inr: 151182,
       baseline_uncovered: 2, scenario_uncovered: 2, uncovered_delta: 0,
-      affected_orders: [{ order_id: "ORD-008116", is_focus_order: true, allocated_delta_kegs: -200 }],
+      affected_orders: [{ order_id: "ORD-008116", destination_brewer: "Bhubaneswar Brewer", allocated_delta_kegs: -200 }],
       conclusion: "Forcing West Brewer Beta changes covered kegs by -200.",
       run: MOCK_RUN, disclosures: MOCK_DISCLOSURES,
     });
-    jest.spyOn(api, "proposeOrderOverride").mockResolvedValue({
+    const overrideSpy = jest.spyOn(api, "proposeOrderOverride").mockResolvedValue({
       ok: true, forced_qty: 120, target_source_name: "West Brewer Beta", kegs_delta: -200,
       uncovered_delta: 0, freight_delta_inr: 151182, affected_orders_total: 3,
+      active_plan_unchanged: true, is_solver_reoptimization: true,
+      run: MOCK_RUN, disclosures: MOCK_DISCLOSURES,
     });
 
     renderWithProviders(<OrderDetailPage />);
@@ -257,6 +385,10 @@ describe("MicroStar Operations Workspace", () => {
     const tryBtn = await screen.findByText("Try another option (Draft Override)");
     fireEvent.click(tryBtn);
     expect(await screen.findByText(/this choice reduces fulfillment/i)).toBeInTheDocument();
+    expect(overrideSpy).toHaveBeenCalledWith(
+      "ORD-008116",
+      expect.objectContaining({ run_id: MOCK_RUN.run_id }),
+    );
   });
 
   it("passes the pinned run_id from the URL to the exceptions fetch", async () => {

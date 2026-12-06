@@ -283,18 +283,30 @@ class RailwayWarehouseAdapter:
                         "lat": float(lat), "lon": float(lon), "status": status,
                     }
 
-                # 2. Carriers
-                cursor.execute("SELECT CarrierId, CarrierName, CostPerKegKmINR, MaxLoadKegs FROM dimCarrier")
+                # Synthetic flag attests the demo rate's unit, not a carrier quote.
+                cursor.execute("SHOW COLUMNS FROM dimCarrier LIKE 'SyntheticRateFlag'")
+                has_synthetic_flag = cursor.fetchone() is not None
+                columns = "CarrierId, CarrierName, CostPerKegKmINR, MaxLoadKegs"
+                if has_synthetic_flag:
+                    columns += ", SyntheticRateFlag"
+                cursor.execute(f"SELECT {columns} FROM dimCarrier")
                 carriers = {}
                 for row in cursor.fetchall():
-                    cid, name, rate, max_load = row
-                    carriers[str(cid)] = {
+                    cid, name, rate, max_load = row[:4]
+                    synthetic = has_synthetic_flag and str(row[4] or "").strip().upper() == "Y"
+                    carrier = {
                         "id": str(cid),
                         "name": name,
                         "rate_inr": float(rate),
                         "rate_paise": int(round(float(rate) * PAISE_PER_INR)),
-                        "max_load": int(max_load or 544),
+                        "synthetic_rate": synthetic,
                     }
+                    if max_load is not None:
+                        carrier["max_load"] = int(max_load)
+                    if synthetic:
+                        carrier["rate_basis"] = "per_keg_km"
+                        carrier["rate_provenance"] = "synthetic_modeled_demo_not_carrier_quote"
+                    carriers[str(cid)] = carrier
 
                 # 3. Stock / Reported Inventory (deduplicate to latest SnapshotDate <= as_of_date per CustomerId, SizeCode)
                 cursor.execute("""

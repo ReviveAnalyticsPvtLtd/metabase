@@ -141,18 +141,49 @@ def validate_snapshot(snapshot: Dict[str, Any]) -> SnapshotValidationResult:
         warnings.append(f"{missing_stock_date} stock rows lack as_of_date.")
 
     # 4. Carrier checks
+    def validate_regional_rate(label: str, rate_record: Any) -> None:
+        # A bare regional number has no unit attestation. Reject it rather than
+        # allowing a downstream optimizer to treat it as INR-per-keg-km.
+        if not isinstance(rate_record, dict):
+            errors.append(f"Regional carrier rate {label} must include rate_inr and a per-keg-km rate basis")
+            return
+        try:
+            rate = float(rate_record.get("rate_inr", 0) or 0)
+        except (TypeError, ValueError):
+            errors.append(f"Regional carrier rate {label} has an invalid rate_inr")
+            return
+        if not math.isfinite(rate) or rate <= 0:
+            errors.append(f"Regional carrier rate {label} has a non-positive rate {rate}")
+        rate_basis = str(rate_record.get("rate_basis", "")).strip().lower().replace("-", "_").replace(" ", "_")
+        if not (bool(rate_record.get("per_keg_km_rate_verified")) or rate_basis in {"per_keg_km", "inr_per_keg_km"}):
+            errors.append(f"Regional carrier rate {label} lacks a verified INR-per-keg-km basis")
+
     for cid, car in carriers.items():
         rate = float(car.get("rate_inr", 0) or 0)
         max_load = int(car.get("max_load", 0) or 0)
         if rate <= 0:
             errors.append(f"Carrier {cid} has non-positive rate {rate}")
-        if max_load <= 0:
+        if car.get("max_load") is not None and max_load <= 0:
             errors.append(f"Carrier {cid} has non-positive max_load {max_load}")
-        if max_load > 544:
-            warnings.append(f"Carrier {cid} capacity {max_load} exceeds the standard 544-keg planning default.")
         regional_rates = car.get("rate_by_region") or {}
-        if regional_rates and any(float(value or 0) <= 0 for value in regional_rates.values()):
-            errors.append(f"Carrier {cid} has a non-positive regional freight rate")
+        if regional_rates:
+            if not isinstance(regional_rates, dict):
+                errors.append(f"Carrier {cid} has an invalid rate_by_region map")
+            else:
+                for region, rate_record in regional_rates.items():
+                    validate_regional_rate(f"{cid}/{region}", rate_record)
+
+    global_regional_rates = snapshot.get("carrier_rates_by_region") or {}
+    if global_regional_rates:
+        if not isinstance(global_regional_rates, dict):
+            errors.append("carrier_rates_by_region must be a region-to-carrier map")
+        else:
+            for region, by_carrier in global_regional_rates.items():
+                if not isinstance(by_carrier, dict):
+                    errors.append(f"Regional carrier rates for {region} must be a carrier map")
+                    continue
+                for carrier_key, rate_record in by_carrier.items():
+                    validate_regional_rate(f"{region}/{carrier_key}", rate_record)
 
     # 5. Lane distance conflicts
     seen_lanes: Dict[Tuple[str, str], int] = {}

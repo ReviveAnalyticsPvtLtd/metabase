@@ -18,6 +18,13 @@ import { OpsCopilotPanel } from "../components/OpsCopilotPanel";
 import { SimulationBanner } from "../components/SimulationBanner";
 import type { ScenarioRunResponse, ScenariosCompareResponse } from "../types";
 
+function formatFreight(value: number | null | undefined): string {
+  if (value == null || value <= 0) {
+    return t`Not quoted`;
+  }
+  return `₹${Math.round(Number(value)).toLocaleString()}`;
+}
+
 export function ScenariosPage() {
   const navigate = useNavigate();
   const [compareData, setCompareData] = useState<ScenariosCompareResponse | null>(null);
@@ -60,6 +67,7 @@ export function ScenariosPage() {
     try {
       const res = await runWhatIfScenario({
         scenario_type: scenarioType,
+        run_id: compareData?.active_plan?.run_id,
         ...opts,
       });
       setSimResult(res);
@@ -81,6 +89,7 @@ export function ScenariosPage() {
 
   const active = compareData?.active_plan;
   const bench = compareData?.benchmark_plan;
+  const freightComparison = active?.freight_comparison;
 
   return (
     <Box p="lg" maw={1440} mx="auto">
@@ -88,11 +97,11 @@ export function ScenariosPage() {
         <div>
           <Title order={2}>{t`Policy Comparison & Scenario Lab`}</Title>
           <Text size="sm" c="text-secondary">
-            {t`Compare the active Depot-First operational policy against the unrestricted nearest-source benchmark and run read-only what-if simulations.`}
+            {t`Review the active plan and simulate how changes affect on-time fulfillment and modeled freight.`}
           </Text>
         </div>
         <Group gap="xs">
-          <Button variant="default" onClick={() => navigate("/dashboard/23")}>
+          <Button variant="default" onClick={() => navigate("/operations/overview")}>
             {t`Control Tower`}
           </Button>
           <Button variant="default" onClick={() => navigate("/operations/orders")}>
@@ -103,7 +112,7 @@ export function ScenariosPage() {
 
       <SimulationBanner run={active ? { ...active, created_at: "", as_of_date: "", horizon_orders: active.orders_total, total_open_orders: active.orders_total } : null} disclosures={compareData?.disclosures} />
 
-      <OpsCopilotPanel compact />
+      <OpsCopilotPanel key={active?.run_id} runId={active?.run_id} compact />
 
       {error && (
         <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}>
@@ -115,6 +124,25 @@ export function ScenariosPage() {
         <Text size="sm" c="text-secondary">{t`Loading policy comparison...`}</Text>
       ) : (
         <>
+          {freightComparison && (
+            <Box mb="md">
+              <Title order={4}>{t`Same-input freight comparison`}</Title>
+              {freightComparison.modeled_savings_inr === null ? (
+                <Text>{t`Savings unavailable because on-time quantities differ by order or both plans deliver zero kegs.`}</Text>
+              ) : freightComparison.modeled_savings_inr < 0 ? (
+                <Text>
+                  {t`The active plan costs ₹`}
+                  {Math.abs(freightComparison.modeled_savings_inr).toLocaleString("en-IN")}
+                  {t` more in modeled freight than the source-role preference plan.`}
+                </Text>
+              ) : (
+                <Text>
+                  {t`Modeled freight reduction versus the source-role preference policy: ₹`}
+                  {freightComparison.modeled_savings_inr.toLocaleString("en-IN")}
+                </Text>
+              )}
+            </Box>
+          )}
           <Flex gap="md" mb="md" wrap="wrap">
             {active && (
               <Box p="md" style={{ flex: "1 1 400px", border: "2px solid #1967D2", borderRadius: 10 }}>
@@ -139,7 +167,7 @@ export function ScenariosPage() {
                   </div>
                   <div>
                     <Text size="xs" c="text-secondary">{t`Modeled Freight`}</Text>
-                    <Text size="xl" fw={700}>{`₹${Math.round(active.total_freight_inr).toLocaleString()}`}</Text>
+                    <Text size="xl" fw={700}>{formatFreight(active.total_freight_inr)}</Text>
                   </div>
                 </Flex>
                 <Text size="xs" fw={600} mb={4}>{t`Source Role Distribution:`}</Text>
@@ -177,7 +205,7 @@ export function ScenariosPage() {
                   </div>
                   <div>
                     <Text size="xs" c="text-secondary">{t`Modeled Freight`}</Text>
-                    <Text size="xl" fw={700}>{`₹${Math.round(bench.total_freight_inr).toLocaleString()}`}</Text>
+                    <Text size="xl" fw={700}>{formatFreight(bench.total_freight_inr)}</Text>
                   </div>
                 </Flex>
                 <Text size="xs" fw={600} mb={4}>{t`Source Role Distribution (includes peer Brewers):`}</Text>
@@ -360,7 +388,9 @@ export function ScenariosPage() {
                   <div>
                     <Text size="xs" c="text-secondary">{t`Modeled Freight Impact`}</Text>
                     <Text size="md" fw={700}>
-                      {`₹${simResult.scenario_freight_inr.toLocaleString()} (${simResult.freight_delta_inr >= 0 ? "+" : ""}₹${simResult.freight_delta_inr.toLocaleString()})`}
+                      {simResult.scenario_freight_inr > 0
+                        ? `₹${simResult.scenario_freight_inr.toLocaleString()} (${simResult.freight_delta_inr >= 0 ? "+" : ""}₹${simResult.freight_delta_inr.toLocaleString()})`
+                        : t`Not quoted`}
                     </Text>
                   </div>
                 </Flex>

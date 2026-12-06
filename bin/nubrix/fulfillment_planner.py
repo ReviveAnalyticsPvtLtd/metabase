@@ -18,7 +18,6 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from ortools.sat.python import cp_model
 
 from domain_contract import (
-    MAX_TRUCK_CAPACITY_KEGS,
     PAISE_PER_INR,
     SPEED_KM_PER_DAY,
     calculate_freight_cost_inr,
@@ -63,6 +62,9 @@ class CandidateOption:
     stop_sequence: Optional[int] = None
     allocation_lines: List[Dict[str, Any]] = field(default_factory=list)
     route_legs: List[Tuple[str, str, int]] = field(default_factory=list)
+    trip_capacity: int = 0
+    per_trip_capacity_verified: bool = False
+    rate_basis_verified: bool = False
 
 
 @dataclass
@@ -104,6 +106,7 @@ class PlannerOutcome:
     trip_id: Optional[str] = None
     stop_sequence: Optional[int] = None
     allocation_lines: List[Dict[str, Any]] = field(default_factory=list)
+    transport_disclosure: Optional[str] = None
 
 
 class InvariantValidationError(Exception):
@@ -156,6 +159,102 @@ def _resolve_route_legs(
     return km, [(src_id, dest_id, km)]
 
 
+CARRIER_ARRANGED_ID = "CARRIER-ARRANGED"
+CARRIER_ARRANGED_NAME = "Carrier-arranged transport"
+
+
+def _basis_is(value: Any, *expected: str) -> bool:
+    normalized = str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
+    return normalized in expected
+
+
+def _has_verified_per_trip_capacity(carrier: Dict[str, Any]) -> bool:
+    """A load number is usable only when its per-trip meaning is explicit."""
+    try:
+        max_load = int(carrier.get("max_load", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return max_load > 0 and (
+        bool(carrier.get("per_trip_capacity_verified"))
+        or _basis_is(carrier.get("capacity_basis"), "per_trip", "per_vehicle_trip")
+    )
+
+
+def _has_verified_per_keg_km_rate(carrier: Dict[str, Any]) -> bool:
+    """A rate participates in freight minimisation only with an explicit unit basis."""
+    try:
+        rate = float(carrier.get("rate_inr", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return rate >= 0 and (
+        bool(carrier.get("per_keg_km_rate_verified"))
+        or _basis_is(carrier.get("rate_basis"), "per_keg_km", "inr_per_keg_km")
+    )
+
+
+def _verified_rate_value(rate_record: Any) -> Optional[float]:
+    """Return an explicitly unit-verified regional rate, never a bare number.
+
+    A carrier-wide quote does not verify the unit or applicability of an override
+    for one region. Regional quotes must therefore carry their own per-keg-km
+    attestation. Older scalar regional-rate maps are intentionally ignored.
+    """
+    if not isinstance(rate_record, dict):
+        return None
+    try:
+        rate = float(rate_record.get("rate_inr", 0) or 0)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(rate) or rate < 0:
+        return None
+    if (
+        bool(rate_record.get("per_keg_km_rate_verified"))
+        or _basis_is(rate_record.get("rate_basis"), "per_keg_km", "inr_per_keg_km")
+    ):
+        return rate
+    return None
+
+
+def _verified_regional_rate_inr(
+    carrier: Dict[str, Any],
+    region: str,
+    snapshot: Dict[str, Any],
+) -> Optional[float]:
+    """Resolve only a self-describing, verified regional carrier quote.
+
+    Supports carrier-local maps (``rate_by_region[region]``) and the legacy
+    snapshot-wide map (``carrier_rates_by_region[region][carrier name/id]``),
+    but rejects a scalar value from either shape because it has no rate basis.
+    """
+    carrier_rates = carrier.get("rate_by_region")
+    if isinstance(carrier_rates, dict):
+        rate = _verified_rate_value(carrier_rates.get(region))
+        if rate is not None:
+            return rate
+
+    all_regional_rates = snapshot.get("carrier_rates_by_region")
+    if isinstance(all_regional_rates, dict):
+        by_carrier = all_regional_rates.get(region)
+        if isinstance(by_carrier, dict):
+            for key in (carrier.get("id"), carrier.get("name")):
+                if key in by_carrier:
+                    rate = _verified_rate_value(by_carrier[key])
+                    if rate is not None:
+                        return rate
+    return None
+
+
+def _carrier_transport_disclosure(capacity_verified: bool, rate_verified: bool) -> Optional[str]:
+    missing = []
+    if not capacity_verified:
+        missing.append("per-trip capacity")
+    if not rate_verified:
+        missing.append("INR-per-keg-km rate basis")
+    if not missing:
+        return None
+    return "Carrier arranges transport; " + " and ".join(missing) + " is unverified."
+
+
 class OrToolsFulfillmentPlanner:
     """Enterprise-grade, order-driven CP-SAT fulfillment optimizer."""
 
@@ -164,12 +263,14 @@ class OrToolsFulfillmentPlanner:
         time_limit_seconds: int = 15,
         max_candidates_per_order: int = 20,
         source_policy: str = "cost_service_optimal",
-        default_truck_capacity: int = MAX_TRUCK_CAPACITY_KEGS,
+        default_truck_capacity: Optional[int] = None,
     ):
         self.time_limit_seconds = time_limit_seconds
         self.max_candidates_per_order = max_candidates_per_order
         self.source_policy = source_policy
-        self.default_truck_capacity = int(default_truck_capacity)
+        # Kept only for caller compatibility. Capacity must come from an explicit,
+        # carrier-confirmed per-trip basis; this legacy value is never used to plan.
+        self.default_truck_capacity = default_truck_capacity
 
     def plan(self, snapshot: Dict[str, Any]) -> Dict[str, Any]:
         """Execute complete optimization workflow with candidate generation, CP-SAT solve, and validation."""
@@ -215,9 +316,13 @@ class OrToolsFulfillmentPlanner:
         allow_order_splits = bool(snapshot.get("allow_order_splits", split_default))
         consolidate_trips = bool(snapshot.get("consolidate_trips", False))
         carrier_truck_limits = dict(snapshot.get("carrier_truck_limits") or {})
-        # When consolidating multi-order trips in Phase 2, Phase 1 focuses on source selection and
-        # enforces per-order carrier capacity; Phase 2 enforces finite carrier truck caps across trips.
-        phase1_truck_limits = {} if consolidate_trips else carrier_truck_limits
+        # A per-line trip ceiling is not a valid bound when consolidation is enabled:
+        # two partial lines can share one dispatch. In that mode phase 1 applies only
+        # the necessary carrier-wide keg ceiling; the trip set-partitioning model owns
+        # the exact dispatch count. If it cannot construct a capped trip plan, it fails
+        # closed rather than publishing the unconsolidated allocation.
+        dispatch_caps_deferred_to_consolidation = bool(consolidate_trips and carrier_truck_limits)
+        phase1_truck_limits = carrier_truck_limits
         base_date = date(2026, 7, 1)
 
         # Build distributor list by region
@@ -418,12 +523,12 @@ class OrToolsFulfillmentPlanner:
                 candidates_truncated = True
             omitted_by_order[oid] = omitted_count
 
-            # Available carriers (Pareto-prune strictly dominated carriers when vehicles are not modeled)
-            raw_carriers = list(carriers.values()) if carriers else [
-                {"id": "CAR-01", "name": "SwiftHaul Logistics", "rate_inr": 2.10, "rate_paise": 210, "max_load": self.default_truck_capacity},
-                {"id": "CAR-02", "name": "Deccan Freight", "rate_inr": 1.85, "rate_paise": 185, "max_load": self.default_truck_capacity},
-            ]
-            forced_for_order = (snapshot.get("forced_assignment") or {}).get(oid)
+            # Carrier names may be reported, but the carrier arranges transport.  Never
+            # invent a truck size or a price basis when the carrier did not confirm one.
+            raw_carriers = list(carriers.values()) or [{
+                "id": CARRIER_ARRANGED_ID,
+                "name": CARRIER_ARRANGED_NAME,
+            }]
 
             for src_id, avail_qty, km, r_legs in selected_sources_for_order:
                 src_cust = customers.get(src_id, {})
@@ -433,45 +538,26 @@ class OrToolsFulfillmentPlanner:
                 trip_start_min = (dispatch_start - base_date).days * 1440
                 trip_end_min = trip_start_min + max(1, transit_days) * 1440
 
-                if not vehicles and not phase1_truck_limits:
-                    sorted_cars = sorted(
-                        raw_carriers,
-                        key=lambda c: (float(c.get("rate_inr", 2.0)), -int(c.get("max_load", 0) or 0)),
-                    )
-                    carrier_items = []
-                    best_qty_so_far = 0
-                    for c in sorted_cars:
-                        c_cap = int(c.get("max_load", 0) or 0)
-                        c_qty = min(pending_qty, avail_qty, c_cap) if c_cap > 0 else 0
-                        is_forced_car = forced_for_order and forced_for_order.get("carrier") == c.get("name")
-                        if c_cap <= 0 or c_qty > best_qty_so_far or is_forced_car:
-                            carrier_items.append(c)
-                            if c_qty > best_qty_so_far:
-                                best_qty_so_far = c_qty
-                else:
-                    carrier_items = raw_carriers
+                for car in raw_carriers:
+                    car_id = str(car.get("id", CARRIER_ARRANGED_ID))
+                    car_name = str(car.get("name", CARRIER_ARRANGED_NAME))
+                    capacity_verified = _has_verified_per_trip_capacity(car)
+                    rate_verified = _has_verified_per_keg_km_rate(car)
+                    max_load = int(car.get("max_load", 0) or 0) if capacity_verified else 0
+                    rate_inr = float(car.get("rate_inr", 0) or 0) if rate_verified else 0.0
+                    transport_disclosure = _carrier_transport_disclosure(capacity_verified, rate_verified)
 
-                for car in carrier_items:
-                    car_id = str(car.get("id", "CAR-01"))
-                    car_name = car.get("name", "Standard Carrier")
-                    max_load = int(car.get("max_load", 0) or 0)
-                    if max_load <= 0:
-                        evidence_by_order[oid].append({
-                            "reason": "carrier_capacity_zero",
-                            "source": src_name,
-                            "carrier": car_name,
-                            "details": f"Carrier {car_name} has non-positive capacity ({max_load})",
-                        })
-                        continue
-                    rate_by_region = car.get("rate_by_region") or snapshot.get("carrier_rates_by_region", {})
-                    regional_rates = rate_by_region.get(dest_region, {}) if isinstance(rate_by_region, dict) else {}
-                    rate_inr = float(
-                        regional_rates.get(car_name, car.get("rate_inr", 2.0))
-                        if isinstance(regional_rates, dict)
-                        else car.get("rate_inr", 2.0)
-                    )
+                    # A carrier-wide rate attestation does not automatically certify a
+                    # regional override. Use a regional quote only when that entry itself
+                    # records the INR-per-keg-km basis; otherwise retain the verified base
+                    # quote rather than silently treating an unlabelled number as a quote.
+                    if rate_verified:
+                        regional_rate = _verified_regional_rate_inr(car, dest_region, snapshot)
+                        if regional_rate is not None:
+                            rate_inr = regional_rate
 
-                    # If vehicles are provided, enforce vehicle availability & capacity per vehicle
+                    # With actual fleet records, vehicle windows and vehicle capacity remain
+                    # valid constraints. They are distinct from an assumed carrier truck size.
                     matching_vehicles = [
                         v for v in vehicles
                         if v.get("carrier") == car_name
@@ -489,8 +575,17 @@ class OrToolsFulfillmentPlanner:
 
                     for veh in matching_vehicles:
                         veh_id = veh["id"] if veh else None
-                        veh_cap = int(veh.get("capacity", max_load)) if veh else max_load
+                        veh_cap = int(veh.get("capacity", 0) or 0) if veh else 0
                         if veh:
+                            if veh_cap <= 0:
+                                evidence_by_order[oid].append({
+                                    "reason": "vehicle_capacity_unverified",
+                                    "source": src_name,
+                                    "carrier": car_name,
+                                    "vehicle": veh_id,
+                                    "details": f"Vehicle {veh_id} has no positive verified capacity",
+                                })
+                                continue
                             if trip_start_min < int(veh.get("free_from", 0)) or trip_end_min > int(veh.get("free_until", 10**9)):
                                 evidence_by_order[oid].append({
                                     "reason": "vehicle_window_conflict",
@@ -501,11 +596,15 @@ class OrToolsFulfillmentPlanner:
                                 })
                                 continue
 
-                        alloc_qty = min(pending_qty, avail_qty, max_load, veh_cap)
+                        alloc_qty = min(pending_qty, avail_qty)
+                        if veh is not None:
+                            alloc_qty = min(alloc_qty, veh_cap)
+                        elif not allow_order_splits and capacity_verified:
+                            alloc_qty = min(alloc_qty, max_load)
                         if alloc_qty <= 0:
                             continue
 
-                        freight_inr = calculate_freight_cost_inr(alloc_qty, km, rate_inr)
+                        freight_inr = calculate_freight_cost_inr(alloc_qty, km, rate_inr) if rate_verified else 0.0
                         freight_paise = int(round(freight_inr * PAISE_PER_INR))
 
                         candidate = CandidateOption(
@@ -535,6 +634,9 @@ class OrToolsFulfillmentPlanner:
                             trip_end=trip_end_min,
                             distributor_mode=distributor_mode,
                             route_legs=r_legs,
+                            trip_capacity=max_load,
+                            per_trip_capacity_verified=capacity_verified,
+                            rate_basis_verified=rate_verified,
                         )
                         candidate_counter += 1
                         all_candidates.append(candidate)
@@ -553,9 +655,15 @@ class OrToolsFulfillmentPlanner:
                             "vehicle": veh_id,
                             "candidate_quantity": alloc_qty,
                             "stock_available_kegs": avail_qty,
-                            "carrier_max_load_kegs": max_load,
+                            "carrier_max_load_kegs": max_load if capacity_verified else None,
+                            "per_trip_capacity_verified": capacity_verified,
+                            "rate_basis_verified": rate_verified,
+                            "transport_disclosure": transport_disclosure,
                             "distributor_mode": distributor_mode,
-                            "cost_formula": f"{alloc_qty} kegs * {km} km * INR {rate_inr:.2f}/keg-km",
+                            "cost_formula": (
+                                f"{alloc_qty} kegs * {km} km * INR {rate_inr:.2f}/keg-km"
+                                if rate_verified else "Freight quote required; INR-per-keg-km basis is unverified."
+                            ),
                             "distance_km": km,
                             "transit_days": transit_days,
                             "is_feasible": is_feasible,
@@ -571,6 +679,7 @@ class OrToolsFulfillmentPlanner:
         model = cp_model.CpModel()
         choice_vars = {}
         qty_vars = {}
+        trip_count_vars = {}
         vehicle_intervals = defaultdict(list)
         for c in feasible_candidates:
             bvar = model.NewBoolVar(f"cand_{c.candidate_id}")
@@ -580,6 +689,10 @@ class OrToolsFulfillmentPlanner:
                 qty_vars[c.candidate_id] = qvar
                 model.Add(qvar >= bvar)
                 model.Add(qvar <= c.quantity * bvar)
+                if c.per_trip_capacity_verified and c.trip_capacity > 0:
+                    trips = model.NewIntVar(0, math.ceil(c.quantity / c.trip_capacity), f"trips_{c.candidate_id}")
+                    model.AddDivisionEquality(trips, qvar + c.trip_capacity - 1, c.trip_capacity)
+                    trip_count_vars[c.candidate_id] = trips
             if c.vehicle_id is not None and c.trip_end > c.trip_start:
                 vehicle_intervals[c.vehicle_id].append(
                     model.NewOptionalFixedSizeIntervalVar(
@@ -638,25 +751,53 @@ class OrToolsFulfillmentPlanner:
         for intervals in vehicle_intervals.values():
             model.AddNoOverlap(intervals)
 
-        # Constraint 4: Finite carrier truck/dispatch limits when modeled at order level
+        # Constraint 4: Apply dispatch limits only where a carrier supplied a
+        # verified per-trip capacity. With consolidation, individual-line trip
+        # counts are too restrictive: use the necessary total-keg ceiling here
+        # and let the trip model enforce the actual number of dispatches.
+        unmodeled_dispatch_limits = []
         if phase1_truck_limits:
-            carrier_dispatches = defaultdict(list)
-            for c in feasible_candidates:
-                carrier_dispatches[c.carrier_name].append(choice_vars[c.candidate_id])
-            for car_name, max_trucks in phase1_truck_limits.items():
-                if car_name in carrier_dispatches and max_trucks is not None:
-                    model.Add(sum(carrier_dispatches[car_name]) <= int(max_trucks))
+            if dispatch_caps_deferred_to_consolidation:
+                carrier_volumes = defaultdict(list)
+                carrier_capacities = defaultdict(list)
+                for c in feasible_candidates:
+                    if not c.per_trip_capacity_verified or c.trip_capacity <= 0:
+                        continue
+                    term = qty_vars[c.candidate_id] if allow_order_splits else (c.quantity * choice_vars[c.candidate_id])
+                    carrier_volumes[c.carrier_name].append(term)
+                    carrier_capacities[c.carrier_name].append(c.trip_capacity)
+                for car_name, max_trucks in phase1_truck_limits.items():
+                    if car_name in carrier_volumes and max_trucks is not None:
+                        # This is an upper bound on possible cover, not a dispatch
+                        # count. The consolidation solve below validates the exact
+                        # trip packing before any plan is returned.
+                        model.Add(
+                            sum(carrier_volumes[car_name])
+                            <= int(max_trucks) * max(carrier_capacities[car_name])
+                        )
+                    elif max_trucks is not None:
+                        unmodeled_dispatch_limits.append(str(car_name))
+            else:
+                carrier_dispatches = defaultdict(list)
+                for c in feasible_candidates:
+                    if c.per_trip_capacity_verified and c.candidate_id in trip_count_vars:
+                        carrier_dispatches[c.carrier_name].append(trip_count_vars[c.candidate_id])
+                for car_name, max_trucks in phase1_truck_limits.items():
+                    if car_name in carrier_dispatches and max_trucks is not None:
+                        model.Add(sum(carrier_dispatches[car_name]) <= int(max_trucks))
+                    elif max_trucks is not None:
+                        unmodeled_dispatch_limits.append(str(car_name))
 
         # True Staged Optimization
         if allow_order_splits:
             volume_expr = sum(qty_vars[c.candidate_id] for c in feasible_candidates)
             urgency_expr = sum(order_urgency.get(c.order_id, 1) * qty_vars[c.candidate_id] for c in feasible_candidates)
-            # Pure modeled freight plus a declared fixed dispatch charge per selected candidate.
-            # Source-role preference is enforced by its own stage below, not by a price fudge.
+            # Use freight only when every feasible carrier option declares the
+            # INR-per-keg-km basis. Unknown quotes must not be treated as zero.
             cost_terms = []
             for c in feasible_candidates:
                 unit_paise = int(round(c.distance_km * c.cost_per_keg_km * PAISE_PER_INR))
-                cost_terms.append(unit_paise * qty_vars[c.candidate_id] + 50_000 * choice_vars[c.candidate_id])
+                cost_terms.append(unit_paise * qty_vars[c.candidate_id])
             freight_expr = sum(cost_terms)
             brewer_expr = sum(
                 qty_vars[c.candidate_id]
@@ -682,6 +823,23 @@ class OrToolsFulfillmentPlanner:
                 if customers.get(c.source_customer_id, {}).get("type") == "Distributor"
             )
             freight_expr = sum(c.freight_paise * choice_vars[c.candidate_id] for c in feasible_candidates)
+
+        freight_basis_complete = all(c.rate_basis_verified for c in feasible_candidates)
+        transport_disclosures = []
+        if not freight_basis_complete and feasible_candidates:
+            transport_disclosures.append(
+                "Freight minimisation was skipped because at least one feasible carrier lacks a verified INR-per-keg-km rate basis."
+            )
+        if unmodeled_dispatch_limits:
+            transport_disclosures.append(
+                "Dispatch limits were not modelled for " + ", ".join(sorted(set(unmodeled_dispatch_limits)))
+                + " because no verified per-trip capacity was supplied."
+            )
+        if dispatch_caps_deferred_to_consolidation:
+            transport_disclosures.append(
+                "Dispatch limits are enforced by the trip-consolidation solve; allocation-stage uses only the "
+                "carrier-wide capacity ceiling because per-line caps would understate coverable demand when lines share a dispatch."
+            )
 
         solver = cp_model.CpSolver()
         solver.parameters.num_search_workers = 4
@@ -717,7 +875,8 @@ class OrToolsFulfillmentPlanner:
         freight_stage_optimal = True
 
         if feasible_candidates:
-            # Stage 1: Maximize covered kegs
+            # Stage 1: Maximize on-time keg quantity. This is the primary objective for
+            # every policy: coverage can never be traded for freight, urgency or source role.
             status = _solve_stage(volume_expr, True, total_budget * 0.25, prev_solution)
             if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
                 raise InvariantValidationError(
@@ -729,47 +888,89 @@ class OrToolsFulfillmentPlanner:
             prev_solution = _capture_solution()
             model.Add(volume_expr >= opt_vol)
 
-            # Stage 2: Maximize earliest-due urgency
-            status2 = _solve_stage(urgency_expr, True, total_budget * 0.15, prev_solution)
-            if status2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            if source_policy == "cost_service_optimal":
+                # Stage 2: Minimize modeled freight over the fixed on-time quantity.
+                # The default contract is coverage first, then the cheapest qualifying
+                # modeled journey. There is deliberately no source-role tier and no
+                # urgency term before freight.
+                if freight_basis_complete:
+                    status_freight = _solve_stage(
+                        freight_expr,
+                        False,
+                        total_budget * 0.65 if allow_order_splits else total_budget * 0.50,
+                        prev_solution,
+                    )
+                    if status_freight in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                        status = status_freight
+                        if status_freight != cp_model.OPTIMAL:
+                            all_stages_optimal = False
+                            freight_stage_optimal = False
+                    else:
+                        status = cp_model.FEASIBLE
+                        all_stages_optimal = False
+                        freight_stage_optimal = False
+                        use_prev_fallback = True
+                else:
+                    # No common verified rate basis: keep a deterministic service
+                    # tie-break, but never rank an unquoted carrier as if it cost zero.
+                    status_urg = _solve_stage(urgency_expr, True, total_budget * 0.25, prev_solution)
+                    if status_urg not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                        raise InvariantValidationError(
+                            f"CP-SAT solver failed closed at the service tie-break with status "
+                            f"{solver.StatusName(status_urg)} (status_code={status_urg})."
+                        )
+                    if status_urg != cp_model.OPTIMAL:
+                        all_stages_optimal = False
+                    prev_solution = _capture_solution()
+                    model.Add(urgency_expr >= int(round(solver.ObjectiveValue())))
+                    status = cp_model.FEASIBLE
+                    all_stages_optimal = False
+                    freight_stage_optimal = False
+            else:
+                # Legacy comparison policies retain the earlier urgency and source-role
+                # stages. They are not used for the default demo plan.
+                status2 = _solve_stage(urgency_expr, True, total_budget * 0.15, prev_solution)
+                if status2 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                    raise InvariantValidationError(
+                        f"CP-SAT solver failed closed at Stage 2 with status {solver.StatusName(status2)} "
+                        f"(status_code={status2}). Freight minimization cannot proceed without a valid "
+                        "on-time priority solution."
+                    )
                 if status2 != cp_model.OPTIMAL:
                     all_stages_optimal = False
                 opt_urg = int(round(solver.ObjectiveValue()))
                 prev_solution = _capture_solution()
                 model.Add(urgency_expr >= opt_urg)
-            else:
-                all_stages_optimal = False
 
-            # Stage 3: Source-role hierarchy, only for policies that declare role before freight.
-            # Service is already fixed by Stages 1-2, so this can only trade between equally-serving
-            # plans: prefer Maintenance, then Distributor, then Brewer. Coverage cannot regress
-            # because volume and urgency are already bounded. `cost_service_optimal` deliberately
-            # skips this stage: its contract is cheapest qualifying source at equal service.
-            if source_policy in ("service_first_fallback", "approved_peer_brewer"):
-                max_total_kegs = sum(int(o["pending"]) for o in orders) + 1
-                role_expr = (brewer_expr * max_total_kegs) + dist_expr
-                status3 = _solve_stage(role_expr, False, total_budget * 0.25, prev_solution)
-                if status3 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-                    if status3 != cp_model.OPTIMAL:
+                if source_policy in ("service_first_fallback", "approved_peer_brewer"):
+                    max_total_kegs = sum(int(o["pending"]) for o in orders) + 1
+                    role_expr = (brewer_expr * max_total_kegs) + dist_expr
+                    status3 = _solve_stage(role_expr, False, total_budget * 0.25, prev_solution)
+                    if status3 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                        if status3 != cp_model.OPTIMAL:
+                            all_stages_optimal = False
+                        opt_role = int(round(solver.ObjectiveValue()))
+                        prev_solution = _capture_solution()
+                        model.Add(role_expr <= opt_role)
+                    else:
                         all_stages_optimal = False
-                    opt_role = int(round(solver.ObjectiveValue()))
-                    prev_solution = _capture_solution()
-                    model.Add(role_expr <= opt_role)
-                else:
-                    all_stages_optimal = False
 
-            # Stage 4: Minimize modeled freight (+ dispatch count & role tie-break if splits enabled)
-            status5 = _solve_stage(freight_expr, False, total_budget * 0.50 if allow_order_splits else total_budget * 0.35, prev_solution)
-            if status5 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-                status = status5
-                if status5 != cp_model.OPTIMAL:
+                if freight_basis_complete:
+                    status5 = _solve_stage(freight_expr, False, total_budget * 0.50 if allow_order_splits else total_budget * 0.35, prev_solution)
+                    if status5 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                        status = status5
+                        if status5 != cp_model.OPTIMAL:
+                            all_stages_optimal = False
+                            freight_stage_optimal = False
+                    else:
+                        status = cp_model.FEASIBLE
+                        all_stages_optimal = False
+                        freight_stage_optimal = False
+                        use_prev_fallback = True
+                else:
+                    status = cp_model.FEASIBLE
                     all_stages_optimal = False
                     freight_stage_optimal = False
-            else:
-                status = cp_model.FEASIBLE
-                all_stages_optimal = False
-                freight_stage_optimal = False
-                use_prev_fallback = True
 
         raw_solver_status = solver.StatusName(status) if feasible_candidates else "OPTIMAL"
 
@@ -845,12 +1046,21 @@ class OrToolsFulfillmentPlanner:
             for oid, sp in selected_splits.items()
             if sp
         }
-        has_any_split = any(len(sp) > 1 for sp in selected_splits.values())
+        has_any_split = any(
+            len(sp) > 1 or any(
+                candidate.per_trip_capacity_verified and quantity > candidate.trip_capacity
+                for candidate, quantity in sp
+            )
+            for sp in selected_splits.values()
+        )
         planning_mode = "MODE_B_TRIP_LEVEL" if vehicles else "MODE_A_ORDER_LEVEL"
         objective_policy = (
-            "cost_and_truck_optimal_with_splits_v4"
-            if source_policy == "cost_service_optimal"
-            else "lexicographic_staged_service_role_freight_v3"
+            "on_time_then_modeled_freight_v5"
+            if freight_basis_complete and source_policy == "cost_service_optimal"
+            else (
+                "lexicographic_staged_service_role_freight_v3"
+                if freight_basis_complete else "on_time_service_only_unquoted_carrier_transport"
+            )
         )
         split_policy = (
             "multi_source_cpsat_splits"
@@ -868,7 +1078,7 @@ class OrToolsFulfillmentPlanner:
             chosen_qty = chosen_pair[1] if chosen_pair else 0
             chosen_freight = (
                 calculate_freight_cost_inr(chosen_qty, chosen_cand.distance_km, chosen_cand.cost_per_keg_km)
-                if chosen_cand and chosen_qty > 0
+                if chosen_cand and chosen_qty > 0 and chosen_cand.rate_basis_verified
                 else None
             )
             order_stage = selected_stage_by_order.get(oid, "UNALLOCATED")
@@ -894,8 +1104,12 @@ class OrToolsFulfillmentPlanner:
                 if is_sel:
                     if chosen_qty != cand_qty:
                         ev["candidate_quantity"] = chosen_qty
-                        ev["freight_cost_inr"] = chosen_freight
-                        ev["cost_formula"] = f"{chosen_qty} kegs * {ev['distance_km']} km * INR {chosen_cand.cost_per_keg_km:.2f}/keg-km (Stage 2 residual)"
+                        ev["freight_cost_inr"] = chosen_freight or 0.0
+                        ev["cost_formula"] = (
+                            f"{chosen_qty} kegs * {ev['distance_km']} km * INR {chosen_cand.cost_per_keg_km:.2f}/keg-km (exploratory residual)"
+                            if chosen_cand.rate_basis_verified
+                            else "Freight quote required; INR-per-keg-km basis is unverified."
+                        )
                     ev["reason_code"] = "SELECTED_RESIDUAL" if order_stage == "STAGE_2_RESIDUAL" else "SELECTED_PRIMARY"
                     ev["reason"] = f"Selected ({chosen_qty} kegs from {ev.get('source_name') or src_cid} via {ev.get('carrier_name')})."
                 elif ev.get("is_feasible") is False:
@@ -917,7 +1131,10 @@ class OrToolsFulfillmentPlanner:
                         f"Feasible for {cand_qty} kegs, but the selected source covers more of this order "
                         f"({chosen_qty} kegs); service coverage is prioritized before freight cost."
                     )
-                elif chosen_cand and chosen_freight is not None and float(ev.get("freight_cost_inr", 0)) > chosen_freight:
+                elif (
+                    chosen_cand and chosen_freight is not None and ev.get("rate_basis_verified")
+                    and float(ev.get("freight_cost_inr", 0)) > chosen_freight
+                ):
                     ev["reason_code"] = "HIGHER_MODELED_FREIGHT"
                     ev["reason"] = (
                         f"Feasible, but modeled freight (INR {float(ev['freight_cost_inr']):,.2f} for {cand_qty} kegs) "
@@ -927,8 +1144,11 @@ class OrToolsFulfillmentPlanner:
                     # The freight objective never reached optimality, so a cheaper feasible
                     # candidate losing to a dearer one is a search limitation, not a
                     # business trade-off. Say so instead of implying a considered decision.
+                    # A missing rate is rendered as zero for display only; it is not a
+                    # comparable quote and must never be described as a cheaper alternative.
                     cheaper = (
                         chosen_freight is not None
+                        and ev.get("rate_basis_verified") is True
                         and float(ev.get("freight_cost_inr", 0)) < float(chosen_freight)
                     )
                     if cheaper:
@@ -992,11 +1212,27 @@ class OrToolsFulfillmentPlanner:
                 sel_qty = sum(q for _, q in splits)
                 alloc_lines = []
                 actual_freight_inr = 0.0
-                for idx_l, (sc_cand, sq_qty) in enumerate(
-                    sorted(splits, key=lambda x: (-x[1], x[0].distance_km, x[0].source_customer_id)), start=1
+                trip_splits = []
+                for sc_cand, total_qty in sorted(
+                    splits, key=lambda x: (-x[1], x[0].distance_km, x[0].source_customer_id)
                 ):
+                    # A shipment is split into dispatches only when this carrier
+                    # explicitly verified its per-trip capacity. Otherwise the carrier
+                    # arranges transport and this remains one allocation line.
+                    if sc_cand.per_trip_capacity_verified and sc_cand.trip_capacity > 0:
+                        remaining = total_qty
+                        while remaining > 0:
+                            trip_qty = min(remaining, sc_cand.trip_capacity)
+                            trip_splits.append((sc_cand, trip_qty))
+                            remaining -= trip_qty
+                    else:
+                        trip_splits.append((sc_cand, total_qty))
+                for idx_l, (sc_cand, sq_qty) in enumerate(trip_splits, start=1):
                     used_stock_counter[(sc_cand.source_customer_id, sc_cand.sku)] += sq_qty
-                    lf = calculate_freight_cost_inr(sq_qty, sc_cand.distance_km, sc_cand.cost_per_keg_km)
+                    lf = (
+                        calculate_freight_cost_inr(sq_qty, sc_cand.distance_km, sc_cand.cost_per_keg_km)
+                        if sc_cand.rate_basis_verified else 0.0
+                    )
                     actual_freight_inr = round(actual_freight_inr + lf, 2)
                     alloc_lines.append({
                         "line_id": f"{oid}#S{idx_l}",
@@ -1009,6 +1245,11 @@ class OrToolsFulfillmentPlanner:
                         "allocated_units": sq_qty,
                         "distance_km": sc_cand.distance_km,
                         "freight_cost_inr": lf,
+                        "rate_basis_verified": sc_cand.rate_basis_verified,
+                        "per_trip_capacity_verified": sc_cand.per_trip_capacity_verified,
+                        "transport_disclosure": _carrier_transport_disclosure(
+                            sc_cand.per_trip_capacity_verified, sc_cand.rate_basis_verified
+                        ),
                         "transit_days": sc_cand.transit_days,
                         "on_time_feasible": "Y" if sc_cand.is_feasible else "N",
                         "trip_code": None,
@@ -1022,12 +1263,19 @@ class OrToolsFulfillmentPlanner:
                     if sel_qty >= pending and is_on_time
                     else ("Partially covered" if sel_qty > 0 else "No allocation")
                 )
-                if len(splits) > 1:
+                if len(alloc_lines) > 1:
                     split_desc = ", ".join(f"{ln['allocated_units']} from {ln['source_name']} ({ln['distance_km']} km)" for ln in alloc_lines)
-                    src_hub_display = f"{len(alloc_lines)} sources ({alloc_lines[0]['source_name']} + {len(alloc_lines) - 1} more)"
+                    source_names = list(dict.fromkeys(line["source_name"] for line in alloc_lines))
+                    src_hub_display = source_names[0] if len(source_names) == 1 else f"{len(source_names)} sources ({source_names[0]} + {len(source_names) - 1} more)"
+                    lines_have_unquoted_transport = any(not ln["rate_basis_verified"] for ln in alloc_lines)
+                    line_label = "shipment allocations" if lines_have_unquoted_transport else "shipment trips"
+                    freight_phrase = (
+                        "Freight quote required; no total transport cost is asserted."
+                        if lines_have_unquoted_transport else f"Combined freight ₹{actual_freight_inr:,.2f}."
+                    )
                     explanation = (
-                        f"Split {sel_qty} {sku} kegs across {len(alloc_lines)} nearby sources: {split_desc}. "
-                        f"Combined freight ₹{actual_freight_inr:,.2f}."
+                        f"Split {sel_qty} {sku} kegs across {len(alloc_lines)} {line_label}: {split_desc}. "
+                        + freight_phrase
                     )
                 else:
                     src_hub_display = chosen.source_name
@@ -1035,6 +1283,7 @@ class OrToolsFulfillmentPlanner:
                         f"Proposed {sel_qty} kegs ({sku}) from {chosen.source_name} via {chosen.distributor_name}. "
                         f"Carrier {chosen.carrier_name} over {chosen.distance_km} km ({chosen.transit_days}d transit). "
                         f"Within deadline window with {chosen.slack_days}d slack."
+                        + (" Freight quote required; carrier arranges transport." if not chosen.rate_basis_verified else "")
                         if is_on_time
                         else f"Source {chosen.source_name} allocated {sel_qty} kegs, but transit time ({chosen.transit_days}d) "
                         f"exceeds deadline slack by {-chosen.slack_days}d."
@@ -1081,6 +1330,9 @@ class OrToolsFulfillmentPlanner:
                             else None
                         ),
                         allocation_lines=alloc_lines,
+                        transport_disclosure=_carrier_transport_disclosure(
+                            chosen.per_trip_capacity_verified, chosen.rate_basis_verified
+                        ),
                     )
                 )
             else:
@@ -1142,13 +1394,16 @@ class OrToolsFulfillmentPlanner:
                 )
 
         # 4. Independent Invariant Validation (fail closed)
+        # Invariants validate only carrier terms that were explicitly confirmed.
         carrier_max_load = {
-            car.get("name", ""): int(car.get("max_load", 0) or 0)
+            car.get("name", ""): int(car["max_load"])
             for car in carriers.values()
+            if _has_verified_per_trip_capacity(car)
         }
         carrier_rates = {
-            car.get("name", ""): float(car.get("rate_inr", 2.0))
+            car.get("name", ""): float(car["rate_inr"])
             for car in carriers.values()
+            if _has_verified_per_keg_km_rate(car)
         }
         vehicles_by_id = {v["id"]: v for v in vehicles if "id" in v}
         self.validate_invariants(
@@ -1166,7 +1421,30 @@ class OrToolsFulfillmentPlanner:
 
         trips: List[Dict[str, Any]] = []
         shared_trips_count = 0
-        if consolidate_trips:
+        all_allocation_lines = [
+            line for out in outcomes for line in (getattr(out, "allocation_lines", None) or [])
+        ]
+        regional_rate_configuration_present = bool(snapshot.get("carrier_rates_by_region")) or any(
+            bool(car.get("rate_by_region")) for car in carriers.values()
+        )
+        consolidation_terms_verified = bool(all_allocation_lines) and all(
+            line.get("per_trip_capacity_verified") and line.get("rate_basis_verified")
+            for line in all_allocation_lines
+        ) and not regional_rate_configuration_present
+        if consolidate_trips and not consolidation_terms_verified:
+            if regional_rate_configuration_present:
+                transport_disclosures.append(
+                    "Trip consolidation was skipped: destination-specific carrier rates cannot be costed exactly by the shared-trip model."
+                )
+            else:
+                transport_disclosures.append(
+                    "Trip consolidation was skipped: carrier-arranged transport lacks a verified per-trip capacity and INR-per-keg-km rate basis for every allocation."
+                )
+            if dispatch_caps_deferred_to_consolidation:
+                transport_disclosures.append(
+                    "Dispatch limits were not modelled because consolidation was skipped for unverified or region-specific carrier terms."
+                )
+        if consolidate_trips and consolidation_terms_verified:
             trips, line_trip_updates = consolidate_trips_cpsat(
                 outcomes=outcomes,
                 snapshot=snapshot,
@@ -1230,7 +1508,7 @@ class OrToolsFulfillmentPlanner:
                         for l in lines
                     )
                     out.explanation = (
-                        f"Split {out.allocated_units} {out.keg_size} kegs across {len(lines)} nearby sources: {split_desc}. "
+                        f"Split {out.allocated_units} {out.keg_size} kegs across {len(lines)} shipment trips: {split_desc}. "
                         f"Combined freight ₹{total_line_freight:,.2f}."
                     )
                 for ev in out.evidence:
@@ -1248,6 +1526,9 @@ class OrToolsFulfillmentPlanner:
             "source_policy": source_policy,
             "objective_policy": objective_policy,
             "split_policy": split_policy,
+            "transport_disclosures": transport_disclosures,
+            "freight_basis_complete": freight_basis_complete,
+            "trip_consolidation_terms_verified": consolidation_terms_verified,
             "max_candidates_per_order": self.max_candidates_per_order,
             "omitted_candidates_total": omitted_total,
             "stage2_modified": stage2_modified,
@@ -1416,10 +1697,27 @@ class OrToolsFulfillmentPlanner:
 
 
 class NearestSourceBaselinePlanner:
-    """Greedy benchmark using identical constraints, denominators, and cost basis as OrToolsFulfillmentPlanner."""
+    """Nearest-source diagnostic heuristic, not an implicit CP-SAT comparator.
+
+    The result declares whether its simplified one-source greedy policy is
+    comparable with the active optimization configuration. Consumers must not
+    present freight or coverage deltas as an optimization benefit when that flag
+    is false.
+    """
 
     def plan(self, snapshot: Dict[str, Any]) -> Dict[str, Any]:
         orders = sorted(snapshot["orders"], key=lambda o: (o.get("needed_by_date", ""), o["id"]))
+        comparison_blockers = []
+        if bool(snapshot.get("consolidate_trips", False)):
+            comparison_blockers.append("shared-trip consolidation is enabled")
+        if snapshot.get("carrier_truck_limits"):
+            comparison_blockers.append("carrier dispatch caps are enabled")
+        if snapshot.get("vehicles"):
+            comparison_blockers.append("vehicle availability intervals are enabled")
+        if bool(snapshot.get("allow_order_splits", False)):
+            comparison_blockers.append("multi-source order splitting is enabled")
+        if str(snapshot.get("source_policy", "cost_service_optimal")) != "unrestricted_nearest":
+            comparison_blockers.append("the optimized source policy is not unrestricted_nearest")
         as_of_d = _parse_date(snapshot.get("as_of_date"))
         directed_lanes = bool(snapshot.get("directed_lanes", False))
         distributor_mode = str(snapshot.get("distributor_mode", "coordinator"))
@@ -1445,13 +1743,21 @@ class NearestSourceBaselinePlanner:
             if cust.get("type") == "Distributor":
                 distributors_by_region[cust.get("region", "West")].append(cid)
 
-        carriers = [
-            c for c in (snapshot.get("carriers", {}) or {}).values()
-            if int(c.get("max_load", 0) or 0) > 0
-        ]
-        if not carriers:
-            carriers = [{"name": "Standard Carrier", "rate_inr": 2.0, "max_load": 900}]
-        carriers.sort(key=lambda c: float(c.get("rate_inr", 2.0)))
+        # Match the primary planner: no default truck or freight quote is created
+        # when transport is carrier-arranged and its terms are not confirmed.
+        carriers = list((snapshot.get("carriers", {}) or {}).values()) or [{
+            "id": CARRIER_ARRANGED_ID,
+            "name": CARRIER_ARRANGED_NAME,
+        }]
+        carriers.sort(key=lambda c: (not _has_verified_per_keg_km_rate(c), str(c.get("name", ""))))
+        transport_disclosures = []
+        if not all(_has_verified_per_keg_km_rate(c) for c in carriers):
+            comparison_blockers.append("at least one carrier freight basis is unverified")
+            transport_disclosures.append(
+                "Baseline freight is unquoted for carriers without a verified INR-per-keg-km rate basis."
+            )
+        if bool(snapshot.get("carrier_rates_by_region")) or any(bool(c.get("rate_by_region")) for c in carriers):
+            comparison_blockers.append("destination-specific carrier rates are configured")
 
         used_vehicle_intervals: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
         outcomes = []
@@ -1506,9 +1812,16 @@ class NearestSourceBaselinePlanner:
                 trip_end_min = trip_start_min + max(1, t_days) * 1440
 
                 for car in carriers:
-                    car_name = car.get("name", "Standard Carrier")
-                    max_load = int(car.get("max_load", 900) or 900)
-                    veh_cap = max_load
+                    car_name = car.get("name", CARRIER_ARRANGED_NAME)
+                    capacity_verified = _has_verified_per_trip_capacity(car)
+                    max_load = int(car.get("max_load", 0) or 0) if capacity_verified else 0
+                    rate_verified = _has_verified_per_keg_km_rate(car)
+                    rate_inr = float(car.get("rate_inr", 0) or 0) if rate_verified else 0.0
+                    if rate_verified:
+                        regional_rate = _verified_regional_rate_inr(car, dest_region, snapshot)
+                        if regional_rate is not None:
+                            rate_inr = regional_rate
+                    veh_cap = 0
                     chosen_veh_id = None
                     if vehicles:
                         matching_vehs = [
@@ -1525,15 +1838,21 @@ class NearestSourceBaselinePlanner:
                         if not matching_vehs:
                             continue
                         chosen_veh_id = matching_vehs[0]["id"]
-                        veh_cap = int(matching_vehs[0].get("capacity", max_load))
+                        veh_cap = int(matching_vehs[0].get("capacity", 0) or 0)
+                        if veh_cap <= 0:
+                            continue
 
-                    alloc_qty = min(pending, avail, max_load, veh_cap)
+                    alloc_qty = min(pending, avail)
+                    if capacity_verified:
+                        alloc_qty = min(alloc_qty, max_load)
+                    if chosen_veh_id is not None:
+                        alloc_qty = min(alloc_qty, veh_cap)
                     if alloc_qty <= 0:
                         continue
                     stock_remaining[(src_id, sku)] -= alloc_qty
                     if chosen_veh_id is not None:
                         used_vehicle_intervals[chosen_veh_id].append((trip_start_min, trip_end_min))
-                    freight = calculate_freight_cost_inr(alloc_qty, km, float(car.get("rate_inr", 2.0)))
+                    freight = calculate_freight_cost_inr(alloc_qty, km, rate_inr) if rate_verified else 0.0
                     if alloc_qty >= pending:
                         fully_covered += 1
                     else:
@@ -1576,5 +1895,8 @@ class NearestSourceBaselinePlanner:
             "total_on_time_kegs": sum(o["allocated_units"] for o in outcomes if o["is_on_time"]),
             "total_freight_inr": sum(o["freight_cost_inr"] for o in outcomes),
             "total_freight_cost_inr": sum(o["freight_cost_inr"] for o in outcomes),
+            "transport_disclosures": transport_disclosures,
+            "comparison_eligible": not comparison_blockers,
+            "comparison_blockers": comparison_blockers,
             "outcomes": outcomes,
         }

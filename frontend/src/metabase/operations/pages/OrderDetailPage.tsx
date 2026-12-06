@@ -2,16 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "ttag";
 
 import { useNavigate, useParams, useSearchParams } from "metabase/router";
-import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  Group,
-  Text,
-  Title,
-} from "metabase/ui";
+import { Badge, Box, Button, Flex, Group, Text, Title } from "metabase/ui";
 
+import styles from "../OperationsWorkspace.module.css";
 import {
   fetchOrderAlternatives,
   fetchOrderCounterfactual,
@@ -33,6 +26,13 @@ import type {
   OrderDetailResponse,
   OrderOverrideResponse,
 } from "../types";
+
+function formatFreight(value: number | null | undefined): string {
+  if (value == null || value <= 0) {
+    return t`Not quoted`;
+  }
+  return `₹${Number(value).toLocaleString()}`;
+}
 
 // Pin related-order navigation to the run being inspected so the next page cannot silently
 // switch to a newly activated plan.
@@ -64,8 +64,10 @@ export function OrderDetailPage() {
 
   const [detail, setDetail] = useState<OrderDetailResponse | null>(null);
   const [alts, setAlts] = useState<OrderAlternativesResponse | null>(null);
-  const [counterfactual, setCounterfactual] = useState<OrderCounterfactualResponse | null>(null);
-  const [overrideDraft, setOverrideDraft] = useState<OrderOverrideResponse | null>(null);
+  const [counterfactual, setCounterfactual] =
+    useState<OrderCounterfactualResponse | null>(null);
+  const [overrideDraft, setOverrideDraft] =
+    useState<OrderOverrideResponse | null>(null);
   const [overrideLoading, setOverrideLoading] = useState(false);
   const [inspectedCandId, setInspectedCandId] = useState<number | null>(null);
   const [hoveredAlt, setHoveredAlt] = useState<OrderAlternative | null>(null);
@@ -117,15 +119,26 @@ export function OrderDetailPage() {
     setCfLoading(true);
     setCfError(null);
     setTimeout(() => {
-      tradeoffRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      tradeoffRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     }, 30);
-    fetchOrderCounterfactual(orderId, candidateRouteId, detail?.run.run_id || runId)
+    fetchOrderCounterfactual(
+      orderId,
+      candidateRouteId,
+      detail?.run.run_id || runId,
+    )
       .then((res) => {
         setCounterfactual(res);
         setCfLoading(false);
       })
       .catch((err) => {
-        setCfError(err instanceof Error ? err.message : t`Could not load trade-off analysis.`);
+        setCfError(
+          err instanceof Error
+            ? err.message
+            : t`Could not load trade-off analysis.`,
+        );
         setCfLoading(false);
       });
   };
@@ -152,7 +165,13 @@ export function OrderDetailPage() {
       });
     }
 
-    if (ord.allocated_units > 0 && detail.allocation_lines && detail.allocation_lines.length > 1 && ord.dest_lat != null && ord.dest_lng != null) {
+    if (
+      ord.allocated_units > 0 &&
+      detail.allocation_lines &&
+      detail.allocation_lines.length > 1 &&
+      ord.dest_lat != null &&
+      ord.dest_lng != null
+    ) {
       for (const ln of detail.allocation_lines) {
         if (ln.src_lat != null && ln.src_lng != null) {
           markers.push({
@@ -161,7 +180,7 @@ export function OrderDetailPage() {
             lng: Number(ln.src_lng),
             label: `Split ${ln.line_seq}: ${ln.source_name}`,
             badgeText: ln.source_role,
-            sublabel: `${ln.allocated_units} ${ord.keg_size} kegs · ${ln.distance_km} km · ₹${Number(ln.freight_cost_inr).toLocaleString()} via ${ln.carrier}${ln.trip_code ? ` (${ln.trip_code})` : ""}`,
+            sublabel: `${ln.allocated_units} ${ord.keg_size} kegs · ${ln.distance_km} km · ${formatFreight(ln.freight_cost_inr)} via ${ln.carrier}${ln.trip_code ? ` (${ln.trip_code})` : ""}`,
             color: "#2563EB",
             radius: 10,
             selected: true,
@@ -179,7 +198,11 @@ export function OrderDetailPage() {
           });
         }
       }
-    } else if (ord.allocated_units > 0 && ord.src_lat != null && ord.src_lng != null) {
+    } else if (
+      ord.allocated_units > 0 &&
+      ord.src_lat != null &&
+      ord.src_lng != null
+    ) {
       markers.push({
         id: `src-${ord.source_customer_id}`,
         lat: Number(ord.src_lat),
@@ -194,7 +217,12 @@ export function OrderDetailPage() {
 
       if (detail.trip_stops && detail.trip_stops.length > 0) {
         for (const st of detail.trip_stops) {
-          if (st.from_lat != null && st.from_lng != null && st.dest_lat != null && st.dest_lng != null) {
+          if (
+            st.from_lat != null &&
+            st.from_lng != null &&
+            st.dest_lat != null &&
+            st.dest_lng != null
+          ) {
             lines.push({
               id: `trip-leg-${st.stop_sequence}`,
               fromLat: Number(st.from_lat),
@@ -207,18 +235,25 @@ export function OrderDetailPage() {
               label: `Leg ${st.stop_sequence}: ${st.leg_from_name} → ${st.destination_name} (${st.leg_distance_km} km modeled · ${st.load_before_stop_kegs} kegs onboard)`,
             });
           }
-          if (!st.is_current_order && st.dest_lat != null && st.dest_lng != null) {
+          if (
+            !st.is_current_order &&
+            st.dest_lat != null &&
+            st.dest_lng != null
+          ) {
             markers.push({
               id: `trip-stop-${st.stop_sequence}-${st.order_id}`,
               lat: Number(st.dest_lat),
               lng: Number(st.dest_lng),
               label: `${st.stop_sequence}. ${st.order_id} · ${st.destination_name}`,
               badgeText: `Stop ${st.stop_sequence}`,
-              sublabel: `${st.dest_city || ""} · Delivers ${st.kegs_delivered} ${st.keg_size} kegs (rem ${st.load_after_stop_kegs} kegs)`,
+              sublabel: `${st.dest_city || ""} · Proposed drop: ${st.kegs_delivered} ${st.keg_size} kegs (modeled load after ${st.load_after_stop_kegs} kegs)`,
               color: "#0D9488",
               radius: 8,
               selected: false,
-              onClick: () => navigate(orderDetailUrl(st.order_id, detail?.run.run_id || runId)),
+              onClick: () =>
+                navigate(
+                  orderDetailUrl(st.order_id, detail?.run.run_id || runId),
+                ),
             });
           }
         }
@@ -262,7 +297,7 @@ export function OrderDetailPage() {
             lng: Number(alt.src_lng),
             label: `Alternative: ${alt.source_name}`,
             badgeText: alt.source_role || "Candidate",
-            sublabel: `${alt.carrier_name} · ${alt.distance_km} km · ₹${Number(alt.freight_cost_inr).toLocaleString()} · ${alt.rejection_reason || ""}`,
+            sublabel: `${alt.carrier_name} · ${alt.distance_km} km · ${formatFreight(alt.freight_cost_inr)} · ${alt.rejection_reason || ""}`,
             color: altColor,
             radius: isHoveredOrInspected ? 10 : 6,
             selected: isHoveredOrInspected,
@@ -287,7 +322,7 @@ export function OrderDetailPage() {
             color: "#D97706",
             dashed: true,
             highlighted: true,
-            label: `Alternative: ${alt.source_name} → ${ord.destination_brewer} (${alt.distance_km} km · ₹${Number(alt.freight_cost_inr).toLocaleString()})`,
+            label: `Alternative: ${alt.source_name} → ${ord.destination_brewer} (${alt.distance_km} km · ${formatFreight(alt.freight_cost_inr)})`,
           });
         }
       }
@@ -309,10 +344,17 @@ export function OrderDetailPage() {
   if (error || !detail) {
     return (
       <Box p="lg" maw={1440} mx="auto">
-        <Button variant="default" mb="md" onClick={() => navigate("/operations/orders")}>
+        <Button
+          variant="default"
+          mb="md"
+          onClick={() => navigate("/operations/orders")}
+        >
           {t`Back to Orders`}
         </Button>
-        <Box p="md" style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}>
+        <Box
+          p="md"
+          style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}
+        >
           <Text c="error" fw={600}>
             {error || t`Order could not be loaded.`}
           </Text>
@@ -321,33 +363,47 @@ export function OrderDetailPage() {
     );
   }
 
-  const { order, run, disclosures, consistency_check, planning_policy } = detail;
+  const { order, run, disclosures, consistency_check, planning_policy } =
+    detail;
 
   return (
-    <Box p="lg" maw={1440} mx="auto">
-      <Flex justify="space-between" align="center" mb="sm" wrap="wrap" gap="sm">
-        <Group gap="sm">
-          <Button variant="default" onClick={() => navigate("/operations/orders")}>
-            {t`Back to Orders`}
-          </Button>
-          <Title order={2}>{order.order_id}</Title>
-          <StatusBadge status={order.status} />
-        </Group>
-        <Group gap="sm">
-          <Text size="sm" c="text-secondary">
+    <Box className={styles.page}>
+      <section className={styles.masthead}>
+        <div className={styles.mastheadContent}>
+          <Group gap="sm" mb="xs">
+            <Text
+              className={styles.kicker}
+              mb={0}
+            >{t`Order planning brief`}</Text>
+            <StatusBadge status={order.status} />
+          </Group>
+          <Title order={1} className={styles.title}>
+            {order.order_id}
+          </Title>
+          <Text size="sm" c="text-secondary" mt="xs">
             {t`${order.destination_brewer} · ${order.region} · ${order.keg_size} · Needed by ${String(order.needed_by).slice(0, 10)}`}
           </Text>
+        </div>
+        <Group className={styles.mastheadActions} gap="xs">
           <Button
-            size="xs"
-            variant="subtle"
+            variant="default"
+            onClick={() => navigate("/operations/orders")}
+          >
+            {t`Back to orders`}
+          </Button>
+          <Button
+            size="sm"
+            variant="default"
             onClick={() => setShowDiagnostics((v) => !v)}
           >
-            {showDiagnostics ? t`Hide Audit Details` : t`View Audit Evidence`}
+            {showDiagnostics ? t`Hide audit evidence` : t`View audit evidence`}
           </Button>
         </Group>
-      </Flex>
+      </section>
 
-      <SimulationBanner run={run} disclosures={disclosures} />
+      <Box mt="md">
+        <SimulationBanner run={run} disclosures={disclosures} />
+      </Box>
 
       {showDiagnostics && (
         <Box
@@ -367,7 +423,11 @@ export function OrderDetailPage() {
       )}
 
       {!order.reconciled && (
-        <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}>
+        <Box
+          p="md"
+          mb="md"
+          style={{ border: "1px solid var(--mb-color-error)", borderRadius: 8 }}
+        >
           <Text c="error" fw={600}>
             {t`Data-quality warning: ordered, fulfilled, proposed, and uncovered quantities do not reconcile.`}
           </Text>
@@ -375,43 +435,69 @@ export function OrderDetailPage() {
       )}
 
       {consistency_check && !consistency_check.passed && (
-        <Box p="md" mb="md" style={{ border: "1px solid #F29900", backgroundColor: "#FEF7E0", borderRadius: 8 }}>
+        <Box
+          p="md"
+          mb="md"
+          style={{
+            border: "1px solid #F29900",
+            backgroundColor: "#FEF7E0",
+            borderRadius: 8,
+          }}
+        >
           <Text fw={600} style={{ color: "#B06000" }}>
             {t`Evidence consistency warning: ${consistency_check.warnings.join(" ")}`}
           </Text>
         </Box>
       )}
 
-      {/* Quantity Summary */}
-      <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}>
-        <Title order={4} mb="sm">{t`Quantity summary`}</Title>
-        <Flex gap="xl" wrap="wrap">
-          <div>
+      <section
+        aria-labelledby="quantity-summary-heading"
+        className={`${styles.surface} ${styles.sectionGap}`}
+      >
+        <Box px="lg" pt="md" pb="sm">
+          <Title
+            order={4}
+            id="quantity-summary-heading"
+          >{t`Quantity summary`}</Title>
+        </Box>
+        <div className={styles.factGrid}>
+          <div className={styles.fact}>
             <Text size="xs" c="text-secondary">{t`Ordered`}</Text>
-            <Text size="lg" fw={700}>{order.ordered_units.toLocaleString()}</Text>
+            <Text className={styles.factValue} size="lg" fw={700}>
+              {order.ordered_units.toLocaleString()}
+            </Text>
           </div>
-          <div>
+          <div className={styles.fact}>
             <Text size="xs" c="text-secondary">{t`Previously fulfilled`}</Text>
-            <Text size="lg" fw={700}>{order.fulfilled_units.toLocaleString()}</Text>
+            <Text className={styles.factValue} size="lg" fw={700}>
+              {order.fulfilled_units.toLocaleString()}
+            </Text>
           </div>
-          <div>
+          <div className={styles.fact}>
             <Text size="xs" c="text-secondary">{t`Still pending`}</Text>
-            <Text size="lg" fw={700}>{order.pending_units.toLocaleString()}</Text>
+            <Text className={styles.factValue} size="lg" fw={700}>
+              {order.pending_units.toLocaleString()}
+            </Text>
           </div>
-          <div>
+          <div className={styles.fact}>
             <Text size="xs" c="text-secondary">{t`Proposed now`}</Text>
-            <Text size="lg" fw={700} style={{ color: "var(--mb-color-brand)" }}>
+            <Text className={styles.factValue} size="lg" fw={700} c="brand">
               {order.allocated_units.toLocaleString()}
             </Text>
           </div>
-          <div>
+          <div className={styles.fact}>
             <Text size="xs" c="text-secondary">{t`Still uncovered`}</Text>
-            <Text size="lg" fw={700} c={order.uncovered_units > 0 ? "error" : undefined}>
+            <Text
+              className={styles.factValue}
+              size="lg"
+              fw={700}
+              c={order.uncovered_units > 0 ? "error" : undefined}
+            >
               {order.uncovered_units.toLocaleString()}
             </Text>
           </div>
-        </Flex>
-      </Box>
+        </div>
+      </section>
 
       {/* Interactive Route Map + Timeline */}
       <Flex gap="md" mb="md" wrap="wrap" align="stretch">
@@ -422,8 +508,14 @@ export function OrderDetailPage() {
                 ? t`Showing selected route plus evaluated alternative sources.`
                 : t`Showing selected source and destination Brewer.`}
             </Text>
-            <Button size="xs" variant="subtle" onClick={() => setShowAltPins((v) => !v)}>
-              {showAltPins ? t`Show selected route only` : t`Compare options on map`}
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => setShowAltPins((v) => !v)}
+            >
+              {showAltPins
+                ? t`Show selected route only`
+                : t`Compare options on map`}
             </Button>
           </Flex>
           <FulfillmentMap
@@ -438,7 +530,10 @@ export function OrderDetailPage() {
               { label: t`Destination Brewer`, color: "#7C3AED" },
               ...(showAltPins
                 ? [
-                    { label: t`Alternative (Stock Committed)`, color: "#D97706" },
+                    {
+                      label: t`Alternative (Stock Committed)`,
+                      color: "#D97706",
+                    },
                     { label: t`Ineligible / Deadline`, color: "#DC2626" },
                   ]
                 : []),
@@ -446,21 +541,28 @@ export function OrderDetailPage() {
           />
         </Box>
 
-        <Box p="md" style={{ flex: "1 1 360px", border: "1px solid var(--mb-color-border)", borderRadius: 10 }}>
-          <Flex justify="space-between" align="center" mb="sm" wrap="wrap" gap="xs">
+        <Box className={styles.routePanel} style={{ flex: "1 1 360px" }}>
+          <Flex
+            justify="space-between"
+            align="center"
+            mb="sm"
+            wrap="wrap"
+            gap="xs"
+          >
             <Title order={4}>{t`Proposed journey & timeline`}</Title>
             {detail.trip && (
               <Badge
                 size="xs"
                 style={{
-                  backgroundColor: detail.trip.stop_count > 1 ? "#E6F4EA" : "#F1F3F4",
+                  backgroundColor:
+                    detail.trip.stop_count > 1 ? "#E6F4EA" : "#F1F3F4",
                   color: detail.trip.stop_count > 1 ? "#137333" : "#3C4043",
                   textTransform: "none",
                 }}
               >
                 {detail.trip.stop_count > 1
-                  ? t`Shared trip ${detail.trip.trip_code} · Stop ${order.stop_sequence || 1} of ${detail.trip.stop_count}`
-                  : t`Direct trip ${detail.trip.trip_code}`}
+                  ? t`Proposed shared journey ${detail.trip.trip_code} · Stop ${order.stop_sequence || 1} of ${detail.trip.stop_count}`
+                  : t`Proposed direct journey ${detail.trip.trip_code}`}
               </Badge>
             )}
           </Flex>
@@ -470,62 +572,108 @@ export function OrderDetailPage() {
                 {t`Multi-source split fulfillment (${detail.allocation_lines.length} nearby sources combined to save cost):`}
               </Text>
               {detail.allocation_lines.map((ln) => (
-                <Flex key={ln.line_id} justify="space-between" align="center" py={4} style={{ borderBottom: "1px dashed var(--mb-color-border)" }}>
+                <Flex
+                  key={ln.line_id}
+                  justify="space-between"
+                  align="center"
+                  py={4}
+                  style={{ borderBottom: "1px dashed var(--mb-color-border)" }}
+                >
                   <Group gap="xs">
-                    <Badge size="xs" style={{ backgroundColor: "#E8F0FE", color: "#1967D2", textTransform: "none" }}>
+                    <Badge
+                      size="xs"
+                      style={{
+                        backgroundColor: "#E8F0FE",
+                        color: "#1967D2",
+                        textTransform: "none",
+                      }}
+                    >
                       {ln.source_role}
                     </Badge>
-                    <Text size="xs" fw={600}>{ln.source_name}</Text>
+                    <Text size="xs" fw={600}>
+                      {ln.source_name}
+                    </Text>
                   </Group>
                   <Text size="xs">
-                    {`${ln.allocated_units} kegs · ${ln.distance_km} km · ₹${Number(ln.freight_cost_inr).toLocaleString()} (${ln.carrier}${ln.trip_code ? ` · ${ln.trip_code}` : ""})`}
+                    {`${ln.allocated_units} kegs · ${ln.distance_km} km · ${formatFreight(ln.freight_cost_inr)} (${ln.carrier}${ln.trip_code ? ` · ${ln.trip_code}` : ""})`}
                   </Text>
                 </Flex>
               ))}
               <Flex align="center" gap="xs" wrap="wrap" mt="xs">
-                <Badge style={{ backgroundColor: "#EDE7F6", color: "#4527A0", textTransform: "none" }}>
+                <Badge
+                  style={{
+                    backgroundColor: "#EDE7F6",
+                    color: "#4527A0",
+                    textTransform: "none",
+                  }}
+                >
                   {t`Destination Brewer`}
                 </Badge>
-                <Text fw={600} size="sm">{order.destination_brewer}</Text>
+                <Text fw={600} size="sm">
+                  {order.destination_brewer}
+                </Text>
               </Flex>
             </Box>
           ) : (
             <Box mb="md">
-            <Flex align="center" gap="xs" wrap="wrap" mb="xs">
-              <Badge style={{ backgroundColor: "#E8F0FE", color: "#1967D2", textTransform: "none" }}>
-                {order.src_role || t`Source`}
-              </Badge>
-              <Text fw={600} size="sm">{order.source_hub}</Text>
-            </Flex>
-            <Text size="xs" c="text-secondary" mb="xs">
-              {`↓ ${order.distributor_mode === "physical_stop" ? t`Physical stop` : t`Coordinated via`} ${order.distributor || "Unassigned"} · ${order.allocated_units > 0 ? `${order.carrier} · ₹${Number(order.freight_cost_inr || 0).toLocaleString()}` : t`No carrier assigned`}`}
-            </Text>
-            <Flex align="center" gap="xs" wrap="wrap">
-              <Badge style={{ backgroundColor: "#EDE7F6", color: "#4527A0", textTransform: "none" }}>
-                {t`Destination Brewer`}
-              </Badge>
-              <Text fw={600} size="sm">{order.destination_brewer}</Text>
-            </Flex>
-          </Box>
+              <Flex align="center" gap="xs" wrap="wrap" mb="xs">
+                <Badge
+                  style={{
+                    backgroundColor: "#E8F0FE",
+                    color: "#1967D2",
+                    textTransform: "none",
+                  }}
+                >
+                  {order.src_role || t`Source`}
+                </Badge>
+                <Text fw={600} size="sm">
+                  {order.source_hub}
+                </Text>
+              </Flex>
+              <Text size="xs" c="text-secondary" mb="xs">
+                {`↓ ${order.distributor_mode === "physical_stop" ? t`Proposed physical stop` : t`Coordinated via`} ${order.distributor || "Unassigned"} · ${order.allocated_units > 0 ? `${order.carrier} · ${formatFreight(order.freight_cost_inr)}` : t`No carrier assigned`}`}
+              </Text>
+              <Flex align="center" gap="xs" wrap="wrap">
+                <Badge
+                  style={{
+                    backgroundColor: "#EDE7F6",
+                    color: "#4527A0",
+                    textTransform: "none",
+                  }}
+                >
+                  {t`Destination Brewer`}
+                </Badge>
+                <Text fw={600} size="sm">
+                  {order.destination_brewer}
+                </Text>
+              </Flex>
+            </Box>
           )}
 
           <Title order={5} mb="xs">{t`Timing & feasibility`}</Title>
           {order.timeline.map((item) => (
-            <Flex key={item.label} justify="space-between" py={5} style={{ borderBottom: "1px solid var(--mb-color-border)" }}>
-              <Text size="sm" fw={500}>{item.label}</Text>
+            <Flex
+              key={item.label}
+              justify="space-between"
+              py={5}
+              style={{ borderBottom: "1px solid var(--mb-color-border)" }}
+            >
+              <Text size="sm" fw={500}>
+                {item.label}
+              </Text>
               <Group gap="xs">
                 <Text size="sm" c={item.overdue_vs_as_of ? "error" : undefined}>
                   {item.date
                     ? String(item.date).slice(0, 10)
                     : item.days !== undefined
-                    ? `${item.days} day(s)`
-                    : item.feasible !== undefined
-                    ? item.overdue_vs_as_of
-                      ? t`Overdue vs. planning as-of`
-                      : item.feasible
-                      ? t`Within window`
-                      : t`Outside window`
-                    : "—"}
+                      ? `${item.days} day(s)`
+                      : item.feasible !== undefined
+                        ? item.overdue_vs_as_of
+                          ? t`Overdue vs. planning as-of`
+                          : item.feasible
+                            ? t`Within window`
+                            : t`Outside window`
+                        : "—"}
                 </Text>
                 <Badge
                   size="xs"
@@ -545,16 +693,26 @@ export function OrderDetailPage() {
       </Flex>
 
       {/* Why this plan? */}
-      <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}>
+      <Box
+        p="md"
+        mb="md"
+        style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}
+      >
         <Flex justify="space-between" align="center" mb={showWhy ? "xs" : 0}>
           <Title order={4}>{t`Why this plan?`}</Title>
-          <Button variant="subtle" size="xs" onClick={() => setShowWhy((v) => !v)}>
+          <Button
+            variant="subtle"
+            size="xs"
+            onClick={() => setShowWhy((v) => !v)}
+          >
             {showWhy ? t`Hide` : t`Expand`}
           </Button>
         </Flex>
         {showWhy && (
           <>
-            <Text size="sm" mb="xs">{order.why_this_plan}</Text>
+            <Text size="sm" mb="xs">
+              {order.why_this_plan}
+            </Text>
             <Group gap="md" wrap="wrap">
               <Text size="xs" c="text-secondary">
                 {t`Sourcing approach: ${planning_policy?.source_policy_label || t`Maintenance facilities first, then distributors`}`}
@@ -570,14 +728,34 @@ export function OrderDetailPage() {
       </Box>
 
       {/* Embedded Order-Scoped AI Copilot */}
-      <OpsCopilotPanel orderId={order.order_id} compact />
+      <OpsCopilotPanel
+        key={JSON.stringify([run.run_id, order.order_id])}
+        orderId={order.order_id}
+        runId={run.run_id}
+        compact
+      />
 
       {/* Evaluated Options: Recommended + Top 2 Decision Cards, with expandable full table */}
-      <Box p="md" mb="md" style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }} ref={tradeoffRef}>
-        <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap="xs">
+      <Box
+        p="md"
+        mb="md"
+        style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}
+        ref={tradeoffRef}
+      >
+        <Flex
+          justify="space-between"
+          align="center"
+          mb={4}
+          wrap="wrap"
+          gap="xs"
+        >
           <Title order={4}>{t`Compare fulfillment options`}</Title>
           {alts && alts.alternatives.length > 0 && (
-            <Button size="xs" variant="subtle" onClick={() => setShowAllOptionsTable((v) => !v)}>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => setShowAllOptionsTable((v) => !v)}
+            >
               {showAllOptionsTable
                 ? t`Hide full comparison table`
                 : t`All evaluated options (${alts.alternatives.length})`}
@@ -593,7 +771,9 @@ export function OrderDetailPage() {
         {alts && alts.alternatives.length > 0 && (
           <Flex gap="sm" mb="md" wrap="wrap">
             {alts.alternatives.slice(0, 3).map((alt) => {
-              const isInspected = inspectedCandId === alt.candidate_route_id && alt.candidate_route_id > 0;
+              const isInspected =
+                inspectedCandId === alt.candidate_route_id &&
+                alt.candidate_route_id > 0;
               return (
                 <Box
                   key={alt.evidence_id}
@@ -603,39 +783,56 @@ export function OrderDetailPage() {
                     border: alt.selected
                       ? "2px solid #16A34A"
                       : isInspected
-                      ? "2px solid #1967D2"
-                      : "1px solid var(--mb-color-border)",
+                        ? "2px solid #1967D2"
+                        : "1px solid var(--mb-color-border)",
                     borderRadius: 8,
                     backgroundColor: "var(--mb-color-background-secondary)",
                   }}
                 >
                   <Flex justify="space-between" align="center" mb={4} gap="xs">
-                    <Text fw={700} size="sm">{alt.source_name}</Text>
+                    <Text fw={700} size="sm">
+                      {alt.source_name}
+                    </Text>
                     <Badge
                       size="xs"
                       style={
                         alt.selected
-                          ? { backgroundColor: "#E6F4EA", color: "#137333", textTransform: "none" }
-                          : { backgroundColor: "#F1F3F4", color: "#3C4043", textTransform: "none" }
+                          ? {
+                              backgroundColor: "#E6F4EA",
+                              color: "#137333",
+                              textTransform: "none",
+                            }
+                          : {
+                              backgroundColor: "#F1F3F4",
+                              color: "#3C4043",
+                              textTransform: "none",
+                            }
                       }
                     >
-                      {alt.selected ? t`Recommended` : alt.source_role || t`Alternative`}
+                      {alt.selected
+                        ? t`Recommended`
+                        : alt.source_role || t`Alternative`}
                     </Badge>
                   </Flex>
                   <Text size="xs" c="text-secondary" mb={4}>
-                    {`${alt.carrier_name} · ${alt.candidate_quantity ?? order.pending_units} kegs · ${alt.distance_km} km · ₹${Number(alt.freight_cost_inr).toLocaleString()}`}
+                    {`${alt.carrier_name} · ${alt.candidate_quantity ?? order.pending_units} kegs · ${alt.distance_km} km · ${formatFreight(alt.freight_cost_inr)}`}
                   </Text>
                   <Text size="xs" mb="xs">
-                    {alt.rejection_reason || (alt.selected ? t`Selected in active plan` : "—")}
+                    {alt.rejection_reason ||
+                      (alt.selected ? t`Selected in active plan` : "—")}
                   </Text>
                   {!alt.selected && alt.candidate_route_id > 0 && (
                     <Button
                       size="xs"
                       variant={isInspected ? "filled" : "default"}
                       loading={cfLoading && isInspected}
-                      onClick={() => handleInspectTradeoff(alt.candidate_route_id)}
+                      onClick={() =>
+                        handleInspectTradeoff(alt.candidate_route_id)
+                      }
                     >
-                      {isInspected ? t`Impact shown below` : t`Check network impact`}
+                      {isInspected
+                        ? t`Impact shown below`
+                        : t`Check network impact`}
                     </Button>
                   )}
                 </Box>
@@ -660,7 +857,9 @@ export function OrderDetailPage() {
           </Box>
         )}
         {cfError && (
-          <Text size="xs" c="error" mb="sm">{cfError}</Text>
+          <Text size="xs" c="error" mb="sm">
+            {cfError}
+          </Text>
         )}
         {counterfactual && (
           <Box
@@ -673,7 +872,13 @@ export function OrderDetailPage() {
             }}
             data-testid="counterfactual-tradeoff-panel"
           >
-            <Flex justify="space-between" align="center" mb="xs" wrap="wrap" gap="xs">
+            <Flex
+              justify="space-between"
+              align="center"
+              mb="xs"
+              wrap="wrap"
+              gap="xs"
+            >
               <Text fw={700} size="sm">
                 {t`Trade-Off Inspection: ${counterfactual.target_source_name} via ${counterfactual.carrier_name}`}
               </Text>
@@ -688,25 +893,40 @@ export function OrderDetailPage() {
                       source_customer_id: counterfactual.target_source_id,
                       carrier: counterfactual.carrier_name,
                       quantity: order.pending_units,
+                      run_id: run.run_id,
                     })
                       .then((res) => {
                         setOverrideDraft(res);
                         setOverrideLoading(false);
                       })
                       .catch((err) => {
-                        setCfError(err instanceof Error ? err.message : t`Override failed`);
+                        setCfError(
+                          err instanceof Error
+                            ? err.message
+                            : t`Override failed`,
+                        );
                         setOverrideLoading(false);
                       });
                   }}
                 >
                   {t`Try another option (Draft Override)`}
                 </Button>
-                <Button variant="subtle" size="xs" onClick={() => { setCounterfactual(null); setInspectedCandId(null); setOverrideDraft(null); }}>
+                <Button
+                  variant="subtle"
+                  size="xs"
+                  onClick={() => {
+                    setCounterfactual(null);
+                    setInspectedCandId(null);
+                    setOverrideDraft(null);
+                  }}
+                >
                   {t`Close`}
                 </Button>
               </Group>
             </Flex>
-            <Text size="sm" mb="xs">{counterfactual.conclusion}</Text>
+            <Text size="sm" mb="xs">
+              {counterfactual.conclusion}
+            </Text>
             <Group gap="lg" mb="xs" wrap="wrap">
               {counterfactual.kegs_delta != null && (
                 <Text size="xs" c="text-secondary">
@@ -725,28 +945,50 @@ export function OrderDetailPage() {
               )}
             </Group>
             {overrideDraft && (
-              <Box p="xs" my="xs" style={{ border: "1px solid #137333", backgroundColor: "#E6F4EA", borderRadius: 6 }}>
+              <Box
+                p="xs"
+                my="xs"
+                style={{
+                  border: "1px solid #137333",
+                  backgroundColor: "#E6F4EA",
+                  borderRadius: 6,
+                }}
+              >
                 <Text size="xs" fw={700} style={{ color: "#137333" }}>
                   {overrideDraft.ok
                     ? t`Draft Override Re-Solved (Active Plan Unchanged): ${overrideDraft.forced_qty} kegs from ${overrideDraft.target_source_name}, plan freight delta ${overrideDraft.freight_delta_inr != null && overrideDraft.freight_delta_inr >= 0 ? "+" : ""}₹${Number(overrideDraft.freight_delta_inr || 0).toLocaleString()}, ${overrideDraft.affected_orders_total ?? 0} order(s) affected.`
                     : t`Draft Override Blocked: ${overrideDraft.error}`}
                 </Text>
-                {overrideDraft.ok && (overrideDraft.kegs_delta != null && overrideDraft.kegs_delta < 0 || overrideDraft.uncovered_delta != null && overrideDraft.uncovered_delta > 0) && (
-                  <Text size="xs" fw={700} mt="xs" c="error">
-                    {t`Warning: this choice reduces fulfillment — plan kegs delta ${(overrideDraft.kegs_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.kegs_delta ?? 0}, uncovered orders delta ${(overrideDraft.uncovered_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.uncovered_delta ?? 0}. Review affected orders before relying on it. This is a draft scenario; the active plan is unchanged.`}
-                  </Text>
-                )}
+                {overrideDraft.ok &&
+                  ((overrideDraft.kegs_delta != null &&
+                    overrideDraft.kegs_delta < 0) ||
+                    (overrideDraft.uncovered_delta != null &&
+                      overrideDraft.uncovered_delta > 0)) && (
+                    <Text size="xs" fw={700} mt="xs" c="error">
+                      {t`Warning: this choice reduces fulfillment — plan kegs delta ${(overrideDraft.kegs_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.kegs_delta ?? 0}, uncovered orders delta ${(overrideDraft.uncovered_delta ?? 0) >= 0 ? "+" : ""}${overrideDraft.uncovered_delta ?? 0}. Review affected orders before relying on it. This is a draft scenario; the active plan is unchanged.`}
+                    </Text>
+                  )}
               </Box>
             )}
             {counterfactual.affected_orders.length > 0 && (
               <Group gap="xs" wrap="wrap">
-                <Text size="xs" c="text-secondary">{t`Affected orders in re-solve:`}</Text>
+                <Text
+                  size="xs"
+                  c="text-secondary"
+                >{t`Affected orders in re-solve:`}</Text>
                 {counterfactual.affected_orders.slice(0, 6).map((ao) => (
                   <Button
                     key={ao.order_id}
                     size="xs"
                     variant="default"
-                    onClick={() => navigate(orderDetailUrl(ao.order_id, detail?.run.run_id || runId))}
+                    onClick={() =>
+                      navigate(
+                        orderDetailUrl(
+                          ao.order_id,
+                          detail?.run.run_id || runId,
+                        ),
+                      )
+                    }
                   >
                     {`${ao.order_id} (${ao.allocated_delta_kegs != null ? `${ao.allocated_delta_kegs >= 0 ? "+" : ""}${ao.allocated_delta_kegs}` : ao.allocated_units} kegs)`}
                   </Button>
@@ -764,17 +1006,38 @@ export function OrderDetailPage() {
           </Text>
         ) : showAllOptionsTable ? (
           <Box style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: 13,
+              }}
+            >
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--mb-color-border)", textAlign: "left" }}>
+                <tr
+                  style={{
+                    borderBottom: "1px solid var(--mb-color-border)",
+                    textAlign: "left",
+                  }}
+                >
                   <th style={{ padding: "8px 10px" }}>{t`Source`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Role`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Carrier`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Qty`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Stock (Avail/Rem)`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Distance`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Transit / Slack`}</th>
-                  <th style={{ padding: "8px 10px", textAlign: "right" }}>{t`Est. Freight`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Qty`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Stock (Avail/Rem)`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Distance`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Transit / Slack`}</th>
+                  <th
+                    style={{ padding: "8px 10px", textAlign: "right" }}
+                  >{t`Est. Freight`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Decision`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Reason`}</th>
                   <th style={{ padding: "8px 10px" }}>{t`Trade-off`}</th>
@@ -782,7 +1045,9 @@ export function OrderDetailPage() {
               </thead>
               <tbody>
                 {alts.alternatives.map((alt) => {
-                  const isInspected = inspectedCandId === alt.candidate_route_id && alt.candidate_route_id > 0;
+                  const isInspected =
+                    inspectedCandId === alt.candidate_route_id &&
+                    alt.candidate_route_id > 0;
                   return (
                     <tr
                       key={alt.evidence_id}
@@ -793,27 +1058,41 @@ export function OrderDetailPage() {
                         backgroundColor: isInspected
                           ? "rgba(25, 103, 210, 0.08)"
                           : alt.selected
-                          ? "rgba(22, 163, 74, 0.05)"
-                          : undefined,
+                            ? "rgba(22, 163, 74, 0.05)"
+                            : undefined,
                       }}
                     >
                       <td style={{ padding: "8px 10px" }}>
                         <div style={{ fontWeight: 600 }}>{alt.source_name}</div>
-                        <Text size="xs" c="text-secondary">{alt.source_customer_id}</Text>
+                        <Text size="xs" c="text-secondary">
+                          {alt.source_customer_id}
+                        </Text>
                       </td>
-                      <td style={{ padding: "8px 10px" }}>{alt.source_role || "—"}</td>
-                      <td style={{ padding: "8px 10px" }}>{alt.carrier_name}</td>
+                      <td style={{ padding: "8px 10px" }}>
+                        {alt.source_role || "—"}
+                      </td>
+                      <td style={{ padding: "8px 10px" }}>
+                        {alt.carrier_name}
+                      </td>
                       <td style={{ padding: "8px 10px", textAlign: "right" }}>
-                        {alt.candidate_quantity != null ? alt.candidate_quantity.toLocaleString() : "—"}
+                        {alt.candidate_quantity != null
+                          ? alt.candidate_quantity.toLocaleString()
+                          : "—"}
                       </td>
                       <td style={{ padding: "8px 10px", textAlign: "right" }}>
                         {alt.stock_available_kegs != null
                           ? `${alt.stock_available_kegs} / ${alt.stock_remaining_kegs ?? "—"}`
                           : "—"}
                       </td>
-                      <td style={{ padding: "8px 10px", textAlign: "right" }}>{`${alt.distance_km} km`}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "right" }}>{`${alt.transit_days}d / ${alt.slack_days}d`}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "right" }}>{`₹${Number(alt.freight_cost_inr).toLocaleString()}`}</td>
+                      <td
+                        style={{ padding: "8px 10px", textAlign: "right" }}
+                      >{`${alt.distance_km} km`}</td>
+                      <td
+                        style={{ padding: "8px 10px", textAlign: "right" }}
+                      >{`${alt.transit_days}d / ${alt.slack_days}d`}</td>
+                      <td
+                        style={{ padding: "8px 10px", textAlign: "right" }}
+                      >{formatFreight(alt.freight_cost_inr)}</td>
                       <td style={{ padding: "8px 10px" }}>
                         <Badge
                           size="sm"
@@ -837,7 +1116,10 @@ export function OrderDetailPage() {
                         </Badge>
                       </td>
                       <td style={{ padding: "8px 10px" }}>
-                        {alt.rejection_reason || (alt.selected ? t`Selected in optimization run` : "—")}
+                        {alt.rejection_reason ||
+                          (alt.selected
+                            ? t`Selected in optimization run`
+                            : "—")}
                       </td>
                       <td style={{ padding: "8px 10px" }}>
                         {!alt.selected && alt.candidate_route_id > 0 ? (
@@ -845,11 +1127,14 @@ export function OrderDetailPage() {
                             size="xs"
                             variant={isInspected ? "filled" : "default"}
                             loading={cfLoading && isInspected}
-                            onClick={() => handleInspectTradeoff(alt.candidate_route_id)}
+                            onClick={() =>
+                              handleInspectTradeoff(alt.candidate_route_id)
+                            }
                           >
                             {isInspected ? t`Inspected` : t`Inspect`}
                           </Button>
-                        ) : alt.reason_code === "POLICY_EXCLUDED_PEER_BREWER" ? (
+                        ) : alt.reason_code ===
+                          "POLICY_EXCLUDED_PEER_BREWER" ? (
                           <Text size="xs" c="text-secondary">{t`Policy`}</Text>
                         ) : (
                           "—"
@@ -865,38 +1150,74 @@ export function OrderDetailPage() {
       </Box>
 
       {/* Shared Trip & Ordered Stops */}
-      <Box p="md" style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}>
-        <Flex justify="space-between" align="center" mb="xs" wrap="wrap" gap="xs">
-          <Title order={4}>{t`Other orders on the same trip`}</Title>
+      <Box
+        p="md"
+        style={{ border: "1px solid var(--mb-color-border)", borderRadius: 8 }}
+      >
+        <Flex
+          justify="space-between"
+          align="center"
+          mb="xs"
+          wrap="wrap"
+          gap="xs"
+        >
+          <Title order={4}>{t`Other orders on the proposed journey`}</Title>
           {detail.trip && (
             <Badge
               size="sm"
               style={{
-                backgroundColor: detail.trip.stop_count > 1 ? "#E6F4EA" : "#F1F3F4",
+                backgroundColor:
+                  detail.trip.stop_count > 1 ? "#E6F4EA" : "#F1F3F4",
                 color: detail.trip.stop_count > 1 ? "#137333" : "#3C4043",
                 textTransform: "none",
               }}
             >
-              {t`${detail.trip.trip_code} · ${detail.trip.total_kegs}/${detail.trip.carrier_max_load_kegs} kegs (${detail.trip.utilization_pct}% truck load)`}
+              {t`${detail.trip.trip_code} · ${detail.trip.total_kegs}/${detail.trip.carrier_max_load_kegs} kegs (${detail.trip.utilization_pct}% of modeled carrier capacity)`}
             </Badge>
           )}
         </Flex>
-        <Text size="sm" c="text-secondary" mb={detail.trip_stops && detail.trip_stops.length > 0 ? "sm" : 0}>
-          {planning_policy?.shared_trip_message || t`No validated shared-trip record is available for this proposal.`}
+        <Text
+          size="sm"
+          c="text-secondary"
+          mb={detail.trip_stops && detail.trip_stops.length > 0 ? "sm" : 0}
+        >
+          {planning_policy?.shared_trip_message ||
+            t`No validated shared-trip record is available for this proposal.`}
         </Text>
         {detail.trip_stops && detail.trip_stops.length > 0 && (
           <Box style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: 13,
+              }}
+            >
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--mb-color-border)", textAlign: "left" }}>
+                <tr
+                  style={{
+                    borderBottom: "1px solid var(--mb-color-border)",
+                    textAlign: "left",
+                  }}
+                >
                   <th style={{ padding: "6px 8px" }}>{t`Stop`}</th>
                   <th style={{ padding: "6px 8px" }}>{t`Order`}</th>
                   <th style={{ padding: "6px 8px" }}>{t`Destination`}</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>{t`Delivered`}</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>{t`Truck Load (Before → After)`}</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>{t`Leg / Cum. Distance`}</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>{t`Due`}</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>{t`Share of Freight`}</th>
+                  <th
+                    style={{ padding: "6px 8px", textAlign: "right" }}
+                  >{t`Proposed drop`}</th>
+                  <th
+                    style={{ padding: "6px 8px", textAlign: "right" }}
+                  >{t`Modeled load (before → after)`}</th>
+                  <th
+                    style={{ padding: "6px 8px", textAlign: "right" }}
+                  >{t`Leg / Cum. Distance`}</th>
+                  <th
+                    style={{ padding: "6px 8px", textAlign: "right" }}
+                  >{t`Due`}</th>
+                  <th
+                    style={{ padding: "6px 8px", textAlign: "right" }}
+                  >{t`Share of Freight`}</th>
                 </tr>
               </thead>
               <tbody>
@@ -905,34 +1226,54 @@ export function OrderDetailPage() {
                     key={st.stop_id}
                     style={{
                       borderBottom: "1px solid var(--mb-color-border)",
-                      backgroundColor: st.is_current_order ? "rgba(37, 99, 235, 0.06)" : undefined,
+                      backgroundColor: st.is_current_order
+                        ? "rgba(37, 99, 235, 0.06)"
+                        : undefined,
                     }}
                   >
-                    <td style={{ padding: "6px 8px", fontWeight: 600 }}>{`Stop ${st.stop_sequence}`}</td>
+                    <td
+                      style={{ padding: "6px 8px", fontWeight: 600 }}
+                    >{`Stop ${st.stop_sequence}`}</td>
                     <td style={{ padding: "6px 8px" }}>
                       {st.is_current_order ? (
-                        <Text size="xs" fw={700}>{`${st.order_id} (This order)`}</Text>
+                        <Text
+                          size="xs"
+                          fw={700}
+                        >{`${st.order_id} (This order)`}</Text>
                       ) : (
                         <Button
                           size="xs"
                           variant="subtle"
-                          onClick={() => navigate(orderDetailUrl(st.order_id, detail?.run.run_id || runId))}
+                          onClick={() =>
+                            navigate(
+                              orderDetailUrl(
+                                st.order_id,
+                                detail?.run.run_id || runId,
+                              ),
+                            )
+                          }
                         >
                           {st.order_id}
                         </Button>
                       )}
                     </td>
-                    <td style={{ padding: "6px 8px" }}>{st.destination_name}</td>
-                    <td style={{ padding: "6px 8px", textAlign: "right" }}>{`${st.kegs_delivered} ${st.keg_size}`}</td>
+                    <td style={{ padding: "6px 8px" }}>
+                      {st.destination_name}
+                    </td>
+                    <td
+                      style={{ padding: "6px 8px", textAlign: "right" }}
+                    >{`${st.kegs_delivered} ${st.keg_size}`}</td>
                     <td style={{ padding: "6px 8px", textAlign: "right" }}>
                       {`${st.load_before_stop_kegs} → ${st.load_after_stop_kegs}`}
                     </td>
                     <td style={{ padding: "6px 8px", textAlign: "right" }}>
                       {`${st.leg_distance_km} km (${st.cumulative_distance_km} km cum)`}
                     </td>
-                    <td style={{ padding: "6px 8px", textAlign: "right" }}>{String(st.needed_by).slice(0, 10)}</td>
                     <td style={{ padding: "6px 8px", textAlign: "right" }}>
-                      {`₹${Number(st.allocated_freight_inr).toLocaleString()}`}
+                      {String(st.needed_by).slice(0, 10)}
+                    </td>
+                    <td style={{ padding: "6px 8px", textAlign: "right" }}>
+                      {formatFreight(st.allocated_freight_inr)}
                     </td>
                   </tr>
                 ))}

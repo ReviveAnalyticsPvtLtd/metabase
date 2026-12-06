@@ -31,8 +31,8 @@ class WhatIfSimulatorTest(unittest.TestCase):
                 {"source": "DST-1", "sku": "50L", "available": 50},
             ],
             "carriers": {
-                "CAR-1": {"id": "CAR-1", "name": "FastHaul", "rate_inr": 2.0, "max_load": 200},
-                "CAR-2": {"id": "CAR-2", "name": "EcoFreight", "rate_inr": 1.0, "max_load": 200},
+                "CAR-1": {"id": "CAR-1", "name": "FastHaul", "rate_inr": 2.0, "rate_basis": "per_keg_km", "max_load": 200, "capacity_basis": "per_trip"},
+                "CAR-2": {"id": "CAR-2", "name": "EcoFreight", "rate_inr": 1.0, "rate_basis": "per_keg_km", "max_load": 200, "capacity_basis": "per_trip"},
             },
             "distances": [
                 {"origin": "SRC-1", "destination": "BRW-1", "km": 200},

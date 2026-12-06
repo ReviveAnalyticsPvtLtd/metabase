@@ -338,6 +338,11 @@ export interface ScenarioRoleBreakdown {
 }
 
 export interface ScenarioPlanSummary {
+  freight_comparison?: {
+    baseline_freight_inr: number;
+    optimized_freight_inr: number;
+    modeled_savings_inr: number | null;
+  } | null;
   run_id: string;
   is_active: boolean;
   source_policy: string;
