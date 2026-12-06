@@ -92,7 +92,7 @@ def main():
     gaps = {sku: stock.get(sku, 0) - dem.get(sku, 0) for sku in ["20L", "30L", "50L"]}
     short = [f"{sku} {gaps[sku]:+d}" for sku in gaps if gaps[sku] < 0]
     ws.cell(row=r+1,column=1,value=("Supply gaps: " + ", ".join(short)) if short else "No size has a supply gap; all shortfalls are deadline-driven.")
-    ws.cell(row=r+2,column=1,value="50L has surplus after allocation, yet ORD-0020 (999) is uncovered → deadline (slack 0 < 1 transit day), not stock.")
+    ws.cell(row=r+2,column=1,value="50L has surplus after allocation, yet ORD-0020 (999) is uncovered → deadline (0 available days < 1 transit day; slack −1), not stock.")
     autofit(ws)
 
     # ---- SchemaMapping ----
