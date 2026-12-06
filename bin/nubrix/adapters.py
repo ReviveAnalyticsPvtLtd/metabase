@@ -303,6 +303,11 @@ class RailwayWarehouseAdapter:
                     }
                     if max_load is not None:
                         carrier["max_load"] = int(max_load)
+                        # dimCarrier.MaxLoadKegs is a carrier-specific per-trip load limit,
+                        # not the deprecated global default. Attest the basis explicitly so
+                        # shared-trip consolidation can use it.
+                        carrier["capacity_basis"] = "per_trip"
+                        carrier["capacity_provenance"] = "dimCarrier.MaxLoadKegs"
                     if synthetic:
                         carrier["rate_basis"] = "per_keg_km"
                         carrier["rate_provenance"] = "synthetic_modeled_demo_not_carrier_quote"

@@ -96,6 +96,7 @@ def main():
     snap_carriers = {
         c["CarrierId"]: {"id": c["CarrierId"], "name": c["CarrierName"],
                          "rate_inr": float(c["CostPerKegKmINR"]), "max_load": int(c["MaxLoadKegs"]),
+                         "capacity_basis": "per_trip",
                          **({"rate_basis": "per_keg_km"} if c.get("SyntheticRateFlag") == "Y" else {})}
         for c in D["dimCarrier"]
     }
@@ -124,7 +125,6 @@ def main():
         "consolidate_trips": True, "max_stops_per_trip": 4,
         "customers": snap_customers, "carriers": snap_carriers, "stock": stock,
         "orders": o_snap, "legs": legs, "lanes": [], "vehicles": [],
-        "carrier_truck_limits": {c["name"]: 220 for c in snap_carriers.values()},
         "provenance": {"is_historical_simulation": True, "planning_as_of": D["as_of"]},
     }
     v = validate_snapshot(snapshot)
