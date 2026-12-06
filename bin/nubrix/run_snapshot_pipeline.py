@@ -108,6 +108,12 @@ def populate_supplemental_lanes(railway_params: Dict[str, Any]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="MicroStar Snapshot Extraction & Optimization Pipeline")
     parser.add_argument("--horizon", type=int, default=1000, help="Earliest-due open orders horizon (default: 1000)")
+    parser.add_argument(
+        "--order-ids",
+        type=str,
+        default=None,
+        help="Comma-separated order IDs to include (optional reduced demo scope). Source tables are not modified.",
+    )
     parser.add_argument("--time-limit", type=int, default=20, help="CP-SAT solver time limit in seconds (default: 20)")
     parser.add_argument(
         "--source-policy",
@@ -193,6 +199,14 @@ def main() -> int:
         }
         snapshot["provenance"]["carrier_truck_cap"] = int(args.carrier_truck_cap)
     total_open_orders = len(snapshot["orders"])
+    if args.order_ids:
+        wanted = [oid.strip() for oid in args.order_ids.split(",") if oid.strip()]
+        by_id = {o["id"]: o for o in snapshot["orders"]}
+        missing = [oid for oid in wanted if oid not in by_id]
+        if missing:
+            raise RuntimeError(f"Requested demo orders not found in open-order snapshot: {', '.join(missing)}")
+        snapshot["orders"] = [by_id[oid] for oid in wanted]
+        snapshot["provenance"]["demo_order_scope"] = wanted
     # Scope planning horizon to earliest-due open orders for fast, bounded CP-SAT execution
     snapshot["orders"] = snapshot["orders"][:args.horizon]
     snapshot["provenance"]["total_open_orders"] = total_open_orders

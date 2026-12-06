@@ -2636,32 +2636,6 @@
    "_case": "maintenance-preferred"
   },
   {
-   "OrderId": "ORD-0002",
-   "CustomerId": "CUST-0102",
-   "SizeCode": "30L",
-   "OrderedDate": "2026-09-05",
-   "NeededByDate": "2026-11-20",
-   "QuantityOrdered": 200,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 200,
-   "OrderStatus": "Open",
-   "_case": "maintenance-preferred"
-  },
-  {
-   "OrderId": "ORD-0003",
-   "CustomerId": "CUST-0101",
-   "SizeCode": "20L",
-   "OrderedDate": "2026-09-10",
-   "NeededByDate": "2026-11-25",
-   "QuantityOrdered": 150,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 150,
-   "OrderStatus": "Open",
-   "_case": "distributor-fallback-if-mf-short"
-  },
-  {
    "OrderId": "ORD-0004",
    "CustomerId": "CUST-0102",
    "SizeCode": "50L",
@@ -2699,32 +2673,6 @@
    "QuantityPending": 320,
    "OrderStatus": "Open",
    "_case": "maintenance-preferred"
-  },
-  {
-   "OrderId": "ORD-0007",
-   "CustomerId": "CUST-0202",
-   "SizeCode": "30L",
-   "OrderedDate": "2026-09-07",
-   "NeededByDate": "2026-11-21",
-   "QuantityOrdered": 210,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 210,
-   "OrderStatus": "Open",
-   "_case": "maintenance-preferred"
-  },
-  {
-   "OrderId": "ORD-0008",
-   "CustomerId": "CUST-0201",
-   "SizeCode": "20L",
-   "OrderedDate": "2026-09-12",
-   "NeededByDate": "2026-11-26",
-   "QuantityOrdered": 140,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 140,
-   "OrderStatus": "Open",
-   "_case": "distributor-fallback"
   },
   {
    "OrderId": "ORD-0009",
@@ -2766,19 +2714,6 @@
    "_case": "maintenance-preferred"
   },
   {
-   "OrderId": "ORD-0012",
-   "CustomerId": "CUST-0302",
-   "SizeCode": "30L",
-   "OrderedDate": "2026-09-08",
-   "NeededByDate": "2026-11-22",
-   "QuantityOrdered": 190,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 190,
-   "OrderStatus": "Open",
-   "_case": "maintenance-preferred"
-  },
-  {
    "OrderId": "ORD-0013",
    "CustomerId": "CUST-0301",
    "SizeCode": "20L",
@@ -2805,19 +2740,6 @@
    "_case": "stock-contention"
   },
   {
-   "OrderId": "ORD-0015",
-   "CustomerId": "CUST-0301",
-   "SizeCode": "30L",
-   "OrderedDate": "2026-10-17",
-   "NeededByDate": "2026-12-07",
-   "QuantityOrdered": 110,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 110,
-   "OrderStatus": "Open",
-   "_case": "cheapest-same-tier"
-  },
-  {
    "OrderId": "ORD-0016",
    "CustomerId": "CUST-0401",
    "SizeCode": "50L",
@@ -2829,32 +2751,6 @@
    "QuantityPending": 300,
    "OrderStatus": "Open",
    "_case": "maintenance-preferred"
-  },
-  {
-   "OrderId": "ORD-0017",
-   "CustomerId": "CUST-0402",
-   "SizeCode": "30L",
-   "OrderedDate": "2026-09-09",
-   "NeededByDate": "2026-11-23",
-   "QuantityOrdered": 180,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 180,
-   "OrderStatus": "Open",
-   "_case": "distributor-fallback"
-  },
-  {
-   "OrderId": "ORD-0018",
-   "CustomerId": "CUST-0401",
-   "SizeCode": "20L",
-   "OrderedDate": "2026-09-14",
-   "NeededByDate": "2026-11-24",
-   "QuantityOrdered": 130,
-   "QuantityPlanned": 0,
-   "QuantityFulfilled": 0,
-   "QuantityPending": 130,
-   "OrderStatus": "Open",
-   "_case": "brewer-fallback-allowed"
   },
   {
    "OrderId": "ORD-0019",

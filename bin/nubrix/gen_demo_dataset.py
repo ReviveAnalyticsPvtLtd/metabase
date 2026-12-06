@@ -130,32 +130,24 @@ for a in customers:
             "SyntheticEstimateFlag": "Y",
         })
 
-# ---- 20 open orders, 5 per region -------------------------------------------
-# Case matrix embedded in the orders/stock so each scenario is auditable:
-#   ORD-0001..5   North  : maintenance-preferred, distributor fallback, split, deadline, capacity
-#   ORD-0006..10  South  : same shape
-#   ORD-0011..15  East   : includes a quantity that must split across 2 sources
-#   ORD-0016..20  West   : includes brewer-fallback (50L must use CUST-0402) and an infeasible-deadline
+# ---- 12 open orders, 3 per region -------------------------------------------
+# Reduced, inspectable demo scope. Each region keeps its key cases:
+#   North: maintenance-preferred, split-across-sources, truck-capacity
+#   South: maintenance-preferred, split-across-sources, cheapest-same-tier
+#   East : maintenance-preferred, split-across-sources, stock-contention
+#   West : maintenance-preferred, brewer-fallback-50L, infeasible-deadline
 ORDER_PLAN = [
     # (order_id, dest brewer, size, qty, ordered, needed_by, note)
     ("ORD-0001", "CUST-0101", "50L", 300, "2026-09-01", "2026-11-15", "maintenance-preferred"),
-    ("ORD-0002", "CUST-0102", "30L", 200, "2026-09-05", "2026-11-20", "maintenance-preferred"),
-    ("ORD-0003", "CUST-0101", "20L", 150, "2026-09-10", "2026-11-25", "distributor-fallback-if-mf-short"),
     ("ORD-0004", "CUST-0102", "50L", 260, "2026-10-01", "2026-11-30", "split-across-sources"),
     ("ORD-0005", "CUST-0101", "30L", 120, "2026-10-15", "2026-12-05", "truck-capacity-case"),
     ("ORD-0006", "CUST-0201", "50L", 320, "2026-09-02", "2026-11-16", "maintenance-preferred"),
-    ("ORD-0007", "CUST-0202", "30L", 210, "2026-09-07", "2026-11-21", "maintenance-preferred"),
-    ("ORD-0008", "CUST-0201", "20L", 140, "2026-09-12", "2026-11-26", "distributor-fallback"),
     ("ORD-0009", "CUST-0202", "50L", 240, "2026-10-03", "2026-11-29", "split-across-sources"),
     ("ORD-0010", "CUST-0201", "30L", 100, "2026-10-16", "2026-12-06", "cheapest-same-tier"),
     ("ORD-0011", "CUST-0301", "50L", 280, "2026-09-03", "2026-11-17", "maintenance-preferred"),
-    ("ORD-0012", "CUST-0302", "30L", 190, "2026-09-08", "2026-11-22", "maintenance-preferred"),
     ("ORD-0013", "CUST-0301", "20L", 160, "2026-09-13", "2026-11-27", "split-across-sources"),
     ("ORD-0014", "CUST-0302", "50L", 220, "2026-10-04", "2026-11-28", "stock-contention"),
-    ("ORD-0015", "CUST-0301", "30L", 110, "2026-10-17", "2026-12-07", "cheapest-same-tier"),
     ("ORD-0016", "CUST-0401", "50L", 300, "2026-09-04", "2026-11-18", "maintenance-preferred"),
-    ("ORD-0017", "CUST-0402", "30L", 180, "2026-09-09", "2026-11-23", "distributor-fallback"),
-    ("ORD-0018", "CUST-0401", "20L", 130, "2026-09-14", "2026-11-24", "brewer-fallback-allowed"),
     ("ORD-0019", "CUST-0402", "50L", 240, "2026-10-05", "2026-11-27", "brewer-fallback-50L"),
     ("ORD-0020", "CUST-0401", "50L", 999, "2026-10-20", "2026-10-20", "infeasible-deadline-DEMO"),
 ]

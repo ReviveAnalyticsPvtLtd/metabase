@@ -55,12 +55,12 @@ def main():
         check(l["RoadDistanceKm"] > 0, f"lane {l['DistanceId']} non-positive km", errs)
 
     # 3 counts / shape expectations from the plan
-    check(len(orders) == 20, f"expected 20 orders, got {len(orders)}", errs)
+    check(len(orders) == 12, f"expected 12 orders, got {len(orders)}", errs)
     per_region = {}
     for o in orders:
         per_region[cust[o['CustomerId']]['Region']] = per_region.get(cust[o['CustomerId']]['Region'], 0) + 1
-    check(per_region == {"North": 5, "South": 5, "East": 5, "West": 5},
-          f"orders not 5 per region: {per_region}", errs)
+    check(per_region == {"North": 3, "South": 3, "East": 3, "West": 3},
+          f"orders not 3 per region: {per_region}", errs)
     mf = sum(1 for c in cust.values() if c["CustomerType"] == "Maintenance Facility")
     dist = sum(1 for c in cust.values() if c["CustomerType"] == "Distributor")
     brew = sum(1 for c in cust.values() if c["CustomerType"] == "Brewer")
