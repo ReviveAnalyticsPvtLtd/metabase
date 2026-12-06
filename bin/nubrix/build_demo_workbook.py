@@ -240,8 +240,8 @@ put("")
 put("D. Case index (see ExpectedResults sheet for the full matrix)")
 for c in ["maintenance preference", "distributor fallback", "brewer fallback (soft, not excluded)",
           "shared-stock competition", "split fulfillment across tiers", "carrier capacity",
-          "deadline feasibility", "order alternatives", "explainable shortfall (supply gap)"]:
-    put(c, "present in fixture" if c != "explainable shortfall (supply gap)" else "ORD-0010/ORD-0015 (30L)")
+          "deadline feasibility", "order alternatives", "explainable shortfall (deadline-infeasible)"]:
+    put(c, "present in fixture" if c != "explainable shortfall (deadline-infeasible)" else "ORD-0020 (50L)")
 autofit(ws)
 
 wb.save(OUT)

@@ -72,7 +72,7 @@ def main():
 
     # ---- StockBySize ----
     ws = wb.create_sheet("StockBySize")
-    ws["A1"] = "Empty-keg supply vs demand by size — proves the 175-keg 30L gap and the 50L deadline (not stock) shortfall"
+    ws["A1"] = "Empty-keg supply vs demand by size for the active run (supply gaps and deadline shortfalls)"
     ws["A1"].font = TITLE
     hdr(ws,3,["SizeCode","OrderDemand","AvailableStock","Consumed","Remaining","StockMinusDemand","Reading"])
     cur.execute("SELECT keg_size,SUM(ordered_units) FROM nubrix_poc_allocations WHERE run_id=%s GROUP BY keg_size",(rid,))
@@ -89,7 +89,9 @@ def main():
         reading = "surplus" if gap>0 else ("SHORTFALL (supply gap)" if gap<0 else "balanced")
         for i,v in enumerate([sku,d,s,u,rem,gap,reading],1): ws.cell(row=r,column=i,value=v)
         r+=1
-    ws.cell(row=r+1,column=1,value="30L gap = 1,110 demand − 935 stock = −175 = ORD-0010 (65) + ORD-0015 (110).")
+    gaps = {sku: stock.get(sku, 0) - dem.get(sku, 0) for sku in ["20L", "30L", "50L"]}
+    short = [f"{sku} {gaps[sku]:+d}" for sku in gaps if gaps[sku] < 0]
+    ws.cell(row=r+1,column=1,value=("Supply gaps: " + ", ".join(short)) if short else "No size has a supply gap; all shortfalls are deadline-driven.")
     ws.cell(row=r+2,column=1,value="50L has surplus after allocation, yet ORD-0020 (999) is uncovered → deadline (slack 0 < 1 transit day), not stock.")
     autofit(ws)
 
