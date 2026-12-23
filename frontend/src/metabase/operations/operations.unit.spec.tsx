@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "__support__/ui";
 
 import * as api from "./api";
+import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { ControlTowerPage } from "./pages/ControlTowerPage";
 import { ExceptionsPage } from "./pages/ExceptionsPage";
 import { InventoryPage } from "./pages/InventoryPage";
@@ -404,5 +405,66 @@ describe("MicroStar Operations Workspace", () => {
     await waitFor(() => expect(spy).toHaveBeenCalled());
     // Default URL carries no run_id, so the page lets the backend resolve the active run.
     expect(spy).toHaveBeenCalledWith(expect.objectContaining({ runId: undefined }));
+  });
+  it("renders ConnectionsPage with database gateways, MCP servers, and REST auto-detect", async () => {
+    jest.spyOn(api, "fetchConnections").mockResolvedValue({
+      database_gateways: [
+        { id: 2, name: "MicroStar Railway", engine: "mysql", is_sample: false, status: "connected" },
+      ],
+      mcp_servers: [
+        {
+          id: "mcp-slack",
+          name: "Slack",
+          category: "Messaging",
+          transport: "streamable_http",
+          status: "placeholder",
+          auth: "oauth2",
+          summary: "Post approvals and exception alerts to a channel.",
+          tools: ["slack.post_message"],
+        },
+      ],
+      rest_apis: [
+        {
+          id: "rest-erp",
+          name: "ERP orders API",
+          category: "ERP",
+          auth: "api_key_header",
+          status: "placeholder",
+          summary: "Pull open sales orders from a legacy ERP endpoint.",
+          sample_path: "/api/v1/orders",
+        },
+      ],
+      connector_types: [
+        { id: "database", name: "Database gateway", status: "available", summary: "Query databases already registered in Metabase." },
+        { id: "mcp", name: "MCP server", status: "placeholder", summary: "Connect tools that expose an MCP endpoint." },
+        { id: "rest", name: "REST API", status: "placeholder", summary: "Auto-detect fields and types from a sample payload." },
+      ],
+      disclosures: MOCK_DISCLOSURES,
+    });
+    const detectSpy = jest.spyOn(api, "detectRestSchema").mockResolvedValue({
+      row_count: 1,
+      object_count: 1,
+      columns: [
+        { source_path: "orderId", column: "order_id", type: "text", nullable: false, sample: "SO-1042" },
+        { source_path: "customer.name", column: "customer_name", type: "text", nullable: false, sample: "Pine Brewery" },
+      ],
+      ddl: "CREATE TABLE detected_payload (\n  order_id text NOT NULL\n);",
+    });
+
+    renderWithProviders(<ConnectionsPage />);
+    expect(await screen.findByText("MicroStar Railway")).toBeInTheDocument();
+    expect(screen.getByTestId("database-gateway-list")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "MCP servers" }));
+    expect(await screen.findByText("Slack")).toBeInTheDocument();
+    expect(screen.getByText("slack.post_message")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "REST APIs" }));
+    expect(await screen.findByText("ERP orders API")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Detect schema" }));
+    await waitFor(() => expect(detectSpy).toHaveBeenCalled());
+    expect(await screen.findByTestId("detected-schema")).toBeInTheDocument();
+    expect(screen.getByText("customer_name")).toBeInTheDocument();
+    expect(screen.getByText(/CREATE TABLE detected_payload/)).toBeInTheDocument();
   });
 });

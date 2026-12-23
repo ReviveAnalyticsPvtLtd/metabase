@@ -175,7 +175,8 @@ const operationsPage =
       | "OrderDetailPage"
       | "ExceptionsPage"
       | "InventoryPage"
-      | "ScenariosPage",
+      | "ScenariosPage"
+      | "ConnectionsPage",
   ) =>
   () =>
     import(/* webpackChunkName: "operations" */ "metabase/operations").then(
@@ -351,6 +352,10 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
               {
                 path: "operations/scenarios",
                 lazy: operationsPage("ScenariosPage"),
+              },
+              {
+                path: "operations/connections",
+                lazy: operationsPage("ConnectionsPage"),
               },
               {
                 path: "operations/analytics",

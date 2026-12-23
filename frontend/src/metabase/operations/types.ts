@@ -392,3 +392,70 @@ export interface OpsAssistantResponse {
   cited_ids: string[];
   disclosures?: OperationsDisclosures;
 }
+
+export type ConnectorTypeId = "database" | "mcp" | "rest";
+
+export type ConnectorStatus = "available" | "connected" | "placeholder";
+
+export interface ConnectorType {
+  id: ConnectorTypeId;
+  name: string;
+  status: ConnectorStatus;
+  summary: string;
+}
+
+export interface DatabaseGateway {
+  id: number;
+  name: string;
+  engine: string | null;
+  is_sample: boolean;
+  status: "connected";
+}
+
+export interface McpServer {
+  id: string;
+  name: string;
+  category: string;
+  transport: "streamable_http" | "stdio";
+  status: "placeholder";
+  auth: string;
+  summary: string;
+  tools: string[];
+}
+
+export interface RestApiConnector {
+  id: string;
+  name: string;
+  category: string;
+  auth: string;
+  status: "placeholder";
+  summary: string;
+  sample_path: string;
+}
+
+export interface ConnectionsResponse {
+  database_gateways: DatabaseGateway[];
+  mcp_servers: McpServer[];
+  rest_apis: RestApiConnector[];
+  connector_types: ConnectorType[];
+  disclosures: OperationsDisclosures & {
+    connector_placeholder?: boolean;
+    external_calls_disabled?: boolean;
+  };
+}
+
+export interface DetectedColumn {
+  source_path: string;
+  column: string;
+  type: string;
+  nullable: boolean;
+  sample: string | null;
+}
+
+export interface DetectSchemaResponse {
+  row_count: number;
+  object_count: number;
+  columns: DetectedColumn[];
+  ddl: string;
+  disclosures?: OperationsDisclosures;
+}

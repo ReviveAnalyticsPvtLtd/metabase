@@ -315,6 +315,13 @@ export function PbiRail({ isOpen }: { isOpen: boolean }) {
               >
                 {t`Scenario Lab`}
               </PaddedSidebarLink>
+              <PaddedSidebarLink
+                icon="link"
+                url="/operations/connections"
+                isSelected={isSelectedUrl("/operations/connections")}
+              >
+                {t`Connections`}
+              </PaddedSidebarLink>
 
               <SidebarHeading px="var(--mantine-spacing-md)" mt="md" mb={4}>
                 {t`BI & Analytics`}

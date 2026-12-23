@@ -1,4 +1,6 @@
 import type {
+  ConnectionsResponse,
+  DetectSchemaResponse,
   InventoryListResponse,
   OpsAssistantResponse,
   OperationsRunSummary,
@@ -210,4 +212,35 @@ export async function askOpsAssistant(payload: {
     throw new Error(`AI Copilot request failed (${response.status})`);
   }
   return response.json() as Promise<OpsAssistantResponse>;
+}
+
+export function fetchConnections(): Promise<ConnectionsResponse> {
+  return fetchJson<ConnectionsResponse>("/api/operations/connections");
+}
+
+export async function detectRestSchema(
+  samplePayload: string,
+): Promise<DetectSchemaResponse> {
+  const response = await fetch("/api/operations/connections/rest/detect-schema", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ sample_payload: samplePayload }),
+  });
+  if (!response.ok) {
+    let message = `Schema detection failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (body?.message) {
+        message = String(body.message);
+      }
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+  return response.json() as Promise<DetectSchemaResponse>;
 }

@@ -1074,6 +1074,174 @@
     (assoc (deterministic-assistant-answer question order-row alts run)
            :disclosures standard-disclosures)))
 
+;; ---------------------------------------------------------------------------
+;; Enterprise connector catalog: database gateway, MCP, REST API auto-detect
+;; ---------------------------------------------------------------------------
+
+(def ^:private mcp-catalog
+  "Tool-agnostic MCP connector catalog. `status` reflects what this build can actually do."
+  [{:id "mcp-slack" :name "Slack" :category "Messaging" :transport "streamable_http"
+    :status "placeholder" :auth "oauth2"
+    :summary "Post approvals and exception alerts to a channel."
+    :tools ["slack.post_message" "slack.list_channels"]}
+   {:id "mcp-github" :name "GitHub" :category "Developer" :transport "streamable_http"
+    :status "placeholder" :auth "pat"
+    :summary "Read issues, pull requests and repository metadata."
+    :tools ["github.search_issues" "github.get_pull_request"]}
+   {:id "mcp-postgres" :name "PostgreSQL (MCP)" :category "Database" :transport "stdio"
+    :status "placeholder" :auth "connection_string"
+    :summary "Query a PostgreSQL warehouse through an MCP server."
+    :tools ["postgres.list_tables" "postgres.run_query"]}
+   {:id "mcp-filesystem" :name "Filesystem" :category "Documents" :transport "stdio"
+    :status "placeholder" :auth "none"
+    :summary "Read approved local folders for document context."
+    :tools ["fs.list_directory" "fs.read_file"]}])
+
+(def ^:private rest-catalog
+  "Legacy REST API connectors. Schema is inferred from a sample response payload."
+  [{:id "rest-erp" :name "ERP orders API" :category "ERP" :auth "api_key_header"
+    :status "placeholder"
+    :summary "Pull open sales orders from a legacy ERP endpoint."
+    :sample_path "/api/v1/orders"}
+   {:id "rest-wms" :name "WMS inventory API" :category "Warehouse" :auth "bearer"
+    :status "placeholder"
+    :summary "Sync on-hand stock from a warehouse management system."
+    :sample_path "/api/v1/inventory"}
+   {:id "rest-crm" :name "CRM accounts API" :category "CRM" :auth "basic"
+    :status "placeholder"
+    :summary "Read customer accounts and contacts."
+    :sample_path "/api/v1/accounts"}])
+
+(defn- pg-column-type
+  "Infer a PostgreSQL column type from a JSON value. Nested objects/arrays become jsonb."
+  [v]
+  (cond
+    (nil? v)        "text"
+    (boolean? v)    "boolean"
+    (integer? v)    "bigint"
+    (float? v)      "double precision"
+    (string? v)     (let [s (str/trim v)]
+                      (cond
+                        (re-matches #"-?\d+" s) "bigint"
+                        (re-matches #"-?\d+\.\d+" s) "numeric"
+                        (re-matches #"\d{4}-\d{2}-\d{2}" s) "date"
+                        (re-matches #"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*" s) "timestamptz"
+                        :else "text"))
+    (map? v)        "jsonb"
+    (sequential? v) "jsonb"
+    :else           "text"))
+
+(defn- snake-case
+  [s]
+  (-> (str s)
+      (str/replace #"([a-z0-9])([A-Z])" "$1_$2")
+      (str/replace #"[^A-Za-z0-9]+" "_")
+      (str/lower-case)
+      (str/replace #"^_+|_+$" "")))
+
+(defn- detect-schema
+  "Infer table columns from a sample JSON payload (object, or array of objects).
+   Walks nested objects one level to flatten `parent_child` columns and keeps
+   deep nesting as jsonb, so arbitrary provider payloads map onto typed columns."
+  [payload]
+  (let [rows (cond
+               (sequential? payload) (vec payload)
+               (map? payload)        [payload]
+               :else                 [])]
+    (when (empty? rows)
+      (throw (ex-info "Sample payload must be a JSON object or a non-empty array of objects."
+                      {:status-code 400})))
+    (let [objects (filter map? rows)
+          _ (when (empty? objects)
+              (throw (ex-info "Sample payload must contain JSON objects." {:status-code 400})))
+          ;; Collect first non-nil value per dotted path (nested objects flattened one level).
+          collect (fn collect [m prefix depth acc]
+                    (reduce
+                     (fn [acc [k v]]
+                       (let [path (if prefix (str prefix "." (name k)) (name k))]
+                         (cond
+                           (and (map? v) (pos? depth)) (collect v path (dec depth) acc)
+                           (map? v)                    (if (contains? acc path) acc (assoc acc path v))
+                           :else                       (if (contains? acc path) acc (assoc acc path v)))))
+                     acc
+                     m))
+          merged (reduce (fn [acc m] (collect m nil 1 acc)) {} objects)
+          value-at (fn [m path]
+                     (reduce (fn [acc k]
+                               (cond
+                                 (nil? acc) nil
+                                 (contains? acc k) (get acc k)
+                                 (contains? acc (keyword k)) (get acc (keyword k))
+                                 :else nil))
+                             m
+                             (str/split path #"\.")))
+          columns (mapv (fn [path]
+                          (let [vals (map #(value-at % path) objects)
+                                non-nil (remove nil? vals)
+                                sample (first non-nil)
+                                sample-str (when (some? sample)
+                                             (let [s (str (if (string? sample) sample (json/generate-string sample)))]
+                                               (subs s 0 (min 60 (count s)))))]
+                            {:source_path path
+                             :column      (snake-case path)
+                             :type        (if (empty? non-nil) "text" (pg-column-type (first non-nil)))
+                             :nullable    (boolean (some nil? vals))
+                             :sample      sample-str}))
+                        (sort (keys merged)))]
+      {:row_count   (count rows)
+       :object_count (count objects)
+       :columns     (vec (sort-by :source_path columns))
+       :ddl         (str "CREATE TABLE " "detected_payload (\n  "
+                         (str/join ",\n  " (map (fn [{:keys [column type nullable]}]
+                                                  (str column " " type (when-not nullable " NOT NULL")))
+                                                columns))
+                         "\n);")})))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :get "/connections"
+  "Connector catalog: database gateways (real Metabase databases), MCP servers, REST APIs."
+  [_route-params _query-params _req]
+  (check-operations-access!)
+  (let [dbs (try
+              (t2/select :model/Database :is_audit false)
+              (catch Exception e
+                (log/warn e "Unable to list databases for connector catalog")
+                []))]
+    {:database_gateways (mapv (fn [db]
+                                {:id        (:id db)
+                                 :name      (:name db)
+                                 :engine    (some-> (:engine db) name)
+                                 :is_sample (:is_sample db)
+                                 :status    "connected"})
+                              dbs)
+     :mcp_servers       mcp-catalog
+     :rest_apis         rest-catalog
+     :connector_types   [{:id "database" :name "Database gateway" :status "available"
+                          :summary "Query databases already registered in Metabase."}
+                         {:id "mcp" :name "MCP server" :status "placeholder"
+                          :summary "Connect tools that expose an MCP endpoint; the LLM reads any JSON shape natively."}
+                         {:id "rest" :name "REST API" :status "placeholder"
+                          :summary "Legacy tools without MCP: auto-detect fields and types from a sample payload."}]
+     :disclosures       (assoc standard-disclosures
+                               :connector_placeholder true
+                               :external_calls_disabled true)}))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/rest/detect-schema"
+  "Infer PostgreSQL column types from a pasted JSON sample. Performs no outbound network call."
+  [_route-params _query-params
+   {:keys [sample_payload]} :- [:map {:closed true} [:sample_payload :string]]
+   _req]
+  (check-operations-access!)
+  (when (> (count sample_payload) 200000)
+    (throw (ex-info "Sample payload is too large (max 200 KB)." {:status-code 413})))
+  (let [parsed (try
+                 (json/parse-string sample_payload)
+                 (catch Exception _
+                   (throw (ex-info "Sample payload is not valid JSON." {:status-code 400}))))]
+    (assoc (detect-schema parsed)
+           :disclosures standard-disclosures)))
+
 (def ^{:arglists '([request respond raise])} routes
   "Authenticated `/api/operations` routes."
   (api.macros/ns-handler *ns*))
