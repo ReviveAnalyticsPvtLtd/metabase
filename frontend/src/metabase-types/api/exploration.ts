@@ -35,7 +35,7 @@ export type GetExplorationDataResponse = {
   dimension_groups: ExplorationDimensionGroup[];
 };
 
-// One group Metabot authored via the `add_research_groups` tool
+// One group Nubrix Bot authored via the `add_research_groups` tool
 export type ResearchGroupSpec = {
   metric_id: number;
   dimension_ids?: DimensionId[];
@@ -50,7 +50,7 @@ export type AddResearchGroupsResponse = GetExplorationDataResponse & {
   groups: ResearchGroupSpec[];
 };
 
-// The draft Research plan the front-end serializes into Metabot's chat context each turn, so the
+// The draft Research plan the front-end serializes into Nubrix Bot's chat context each turn, so the
 // agent can read what's currently in the plan and edit it. Plan-only: just the selected members,
 // not the unselected candidates (the agent gets those from `get_research_candidates`).
 export type ResearchPlanMetricRef = { id: number; name: string };

@@ -68,7 +68,7 @@ describe("scenarios > admin > databases > writable connection", () => {
     cy.button("Save").click();
     cy.findByRole("alert").should(
       "contain.text",
-      "Metabase tried, but couldn't connect",
+      "NubrixAI tried, but couldn't connect",
     );
   });
 

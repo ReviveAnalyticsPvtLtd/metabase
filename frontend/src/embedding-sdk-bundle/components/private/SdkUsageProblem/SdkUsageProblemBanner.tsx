@@ -40,7 +40,7 @@ export const SdkUsageProblemBanner = ({
   const fontFamily = `${DEFAULT_FONT}, sans-serif`;
 
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- shown in development
-  const pillTitle = "Metabase SDK";
+  const pillTitle = "NubrixAI SDK";
 
   return (
     <Popover

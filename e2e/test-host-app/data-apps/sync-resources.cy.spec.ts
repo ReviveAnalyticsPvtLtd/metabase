@@ -76,7 +76,7 @@ describe("Embedding SDK: data-app sync-resources (queries)", () => {
       });
     });
 
-  /** The saved questions Metabase holds in the app's own collection. */
+  /** The saved questions NubrixAI holds in the app's own collection. */
   const savedQuestions = () =>
     cy.request<DataApp>(`/api/apps/${APP_SLUG}`).then(({ body: app }) => {
       expect(app.resource_collection_id, "resource collection").to.be.a(
@@ -89,14 +89,14 @@ describe("Embedding SDK: data-app sync-resources (queries)", () => {
         .then(({ body }) => body.data);
     });
 
-  /** Declares one query and syncs it, handing back the card Metabase created. */
+  /** Declares one query and syncs it, handing back the card NubrixAI created. */
   const syncOneQuery = () => {
     declareDataAppQueries(APP_ROOT(), [{ name: "Orders", tableId: ORDERS_ID }]);
     sync();
     return savedQuestions().then(([card]) => cy.wrap(card, { log: false }));
   };
 
-  it("names the definition whose query Metabase could not resolve", () => {
+  it("names the definition whose query NubrixAI could not resolve", () => {
     declareDataAppQueries(APP_ROOT(), [{ name: "Orders", tableId: 999999 }]);
 
     syncExpectingRefusal("Could not resolve queries/orders.query.ts:Orders");
@@ -321,7 +321,7 @@ describe("Embedding SDK: data-app sync-resources (queries)", () => {
     });
   });
 
-  it("recreates the saved question after it is deleted in Metabase", () => {
+  it("recreates the saved question after it is deleted in NubrixAI", () => {
     syncOneQuery().then((card) => {
       cy.request("DELETE", `/api/card/${card.id}`);
 

@@ -71,7 +71,7 @@ const setup = ({
     settings: mockSettings({
       version: versionMock,
       "last-acknowledged-version": lastAcknowledged,
-      "application-name": isWhiteLabeling ? "My App" : "Metabase",
+      "application-name": isWhiteLabeling ? "My App" : "NubrixAI",
       "token-features": createMockTokenFeatures({
         whitelabel: isWhiteLabeling,
       }),

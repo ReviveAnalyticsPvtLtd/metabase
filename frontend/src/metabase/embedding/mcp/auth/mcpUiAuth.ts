@@ -20,7 +20,7 @@ export interface McpUiAuth {
 export function installMcpUiCredential(credential: string) {
   PLUGIN_API.onBeforeRequestHandlers.setEmbeddingRequestAuthHeaders =
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- request header name
-    async () => ({ headers: { "X-Metabase-Mcp-Ui-Auth": credential } });
+    async () => ({ headers: { "X-NubrixAI-Mcp-Ui-Auth": credential } });
 }
 
 export async function refreshMcpUiAuth(

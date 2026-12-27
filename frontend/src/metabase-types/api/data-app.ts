@@ -27,7 +27,7 @@ export interface DataApp {
   has_user_permission_warnings?: boolean;
   /**
    * External origins the app's sandboxed bundle may `fetch`/XHR, from its
-   * `data_app.yaml`. Empty means none (Metabase data still flows through the
+   * `data_app.yaml`. Empty means none (NubrixAI data still flows through the
    * SDK). Each entry is an origin, optionally with a `*.` wildcard.
    */
   allowed_hosts: string[];

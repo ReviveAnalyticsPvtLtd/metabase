@@ -36,10 +36,10 @@ export const MigrationStart = ({
       >
         <Box mt="lg" pb="4rem" px="6rem" ta="center">
           <Icon name="cloud_filled" size="3rem" c="core-brand" />
-          <Modal.Title mt="1.5rem">{t`Get started with Metabase Cloud`}</Modal.Title>
+          <Modal.Title mt="1.5rem">{t`Get started with NubrixAI Cloud`}</Modal.Title>
 
           <Text mt="1.5rem">
-            {t`Just a heads up: your Metabase will be read-only for up to 30
+            {t`Just a heads up: your NubrixAI will be read-only for up to 30
               minutes while we prep it for migration.`}{" "}
             <ExternalLink href="https://www.metabase.com/cloud/">{t`Learn More.`}</ExternalLink>
           </Text>

@@ -103,7 +103,7 @@ describe("UpsellCardContent", () => {
 
       expect(
         await screen.findByText(
-          "Please ask a Metabase Store Admin (store@example.com) to upgrade your plan.",
+          "Please ask a NubrixAI Store Admin (store@example.com) to upgrade your plan.",
         ),
       ).toBeInTheDocument();
     });

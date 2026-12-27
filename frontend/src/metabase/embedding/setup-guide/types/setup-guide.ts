@@ -32,7 +32,7 @@ export interface SetupGuideAction {
   title: string;
   description: string;
 
-  /** Internal link to a Metabase route. */
+  /** Internal link to a NubrixAI route. */
   to?: string;
 
   /**

@@ -41,7 +41,7 @@ export const LicenseTokenForm = ({
     <ExternalLink
       href={storeUrl}
       key="store-link"
-    >{t`Try Metabase for free`}</ExternalLink>
+    >{t`Try NubrixAI for free`}</ExternalLink>
   );
 
   return (
@@ -78,9 +78,9 @@ export const LicenseTokenForm = ({
                     </HoverCard.Target>
                     <HoverCard.Dropdown>
                       <Stack gap="lg" p="lg" w={CARD_WIDTH}>
-                        <Text lh="lg">{t`Find your license token in the subscription confirmation email from Metabase`}</Text>
+                        <Text lh="lg">{t`Find your license token in the subscription confirmation email from NubrixAI`}</Text>
                         <Text lh="lg">{c(
-                          "When users have no token, they can visit the link ${0} pointing to the store, where they can purchase a license for Metabase.",
+                          "When users have no token, they can visit the link ${0} pointing to the store, where they can purchase a license for NubrixAI.",
                         )
                           .jt`Don't have one? ${storeLink}. During checkout, select the self-hosted version of the Pro plan.`}</Text>
                       </Stack>

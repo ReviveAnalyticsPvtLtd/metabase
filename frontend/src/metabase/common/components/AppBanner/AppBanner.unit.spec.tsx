@@ -143,12 +143,12 @@ describe("AppBanner", () => {
       });
       expect(
         screen.getByText(
-          "Metabase is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.",
+          "NubrixAI is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.",
         ),
       ).toBeInTheDocument();
     });
 
-    it("should render if Metabase is in read-only mode", () => {
+    it("should render if NubrixAI is in read-only mode", () => {
       setup({
         isAdmin: true,
         isReadOnly: true,
@@ -156,7 +156,7 @@ describe("AppBanner", () => {
 
       expect(
         screen.getByText(
-          "Metabase is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.",
+          "NubrixAI is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.",
         ),
       ).toBeInTheDocument();
     });

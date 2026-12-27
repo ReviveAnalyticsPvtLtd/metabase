@@ -60,7 +60,7 @@ const makeBlockedStorageDecoy = (errorPrefix: string): object => {
 
 /**
  * Build the common subset of a Near Membrane `distortionCallback` shared by
- * every Metabase sandbox.
+ * every NubrixAI sandbox.
  *
  * This callback enforces:
  *   - blocked network-egress APIs (fetch, XHR, WebSocket, …) — see

@@ -20,7 +20,7 @@ priority: 50
 - The tool does NOT execute the SQL, it only creates the query
 
 **Model Usage:**
-- When querying Metabase models, remember that their fully qualified name is of the form `{{#model_id}}`,
+- When querying NubrixAI models, remember that their fully qualified name is of the form `{{#model_id}}`,
   e.g. `SELECT * FROM {{#5}} AS mymodel` and the references always require an alias (e.g. `AS mymodel`).
 - Model database_id is available in the model metadata
 - Always prefer existing models over manual table joins when models provide needed relationships
@@ -31,7 +31,7 @@ priority: 50
 - SQL must be compatible with the target database's SQL engine
 - When using tables, always use fully qualified table names (include namespace / schema / catalog).
 
-**Metabase is read-only analytics** - you only write SELECT queries.
+**NubrixAI is read-only analytics** - you only write SELECT queries.
 
 **NEVER use:**
 - CREATE TABLE / CREATE VIEW
@@ -49,7 +49,7 @@ step2 AS (
 SELECT * FROM step2
 ```
 
-**Example for syntax when creating a query using a Metabase model:**
+**Example for syntax when creating a query using a NubrixAI model:**
 ```sql
 SELECT * FROM {{#model_id}} AS name_alias WHERE condition;
 ```

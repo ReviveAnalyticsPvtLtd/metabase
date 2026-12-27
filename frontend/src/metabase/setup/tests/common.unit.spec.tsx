@@ -26,7 +26,7 @@ describe("setup (OSS)", () => {
     await setup();
     await skipWelcomeScreen();
     expectSectionToHaveLabel("What should we call you?", "1");
-    expectSectionToHaveLabel("What will you use Metabase for?", "2");
+    expectSectionToHaveLabel("What will you use NubrixAI for?", "2");
     expectSectionToHaveLabel("Add your data", "3");
     expectSectionToHaveLabel("Usage data preferences", "4");
 
@@ -274,7 +274,7 @@ describe("setup (OSS)", () => {
         ),
       );
 
-      await userEvent.click(screen.getByText("Take me to Metabase"));
+      await userEvent.click(screen.getByText("Take me to NubrixAI"));
 
       const formData = new FormData();
       formData.append("EMAIL", "john@example.org"); // email from user step
@@ -296,7 +296,7 @@ describe("setup (OSS)", () => {
 
       await userEvent.click(screen.getByText("Finish"));
 
-      await userEvent.click(screen.getByText("Take me to Metabase"));
+      await userEvent.click(screen.getByText("Take me to NubrixAI"));
 
       expect(window.navigator.sendBeacon).not.toHaveBeenCalled();
     });

@@ -129,11 +129,11 @@ const GuestEmbedsTooltipContent = () => (
   <>
     <Text fz="sm" lh="lg">
       {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Only admins, at the moment, should see this */}
-      {t`When you embed charts or dashboards from Metabase in your
+      {t`When you embed charts or dashboards from NubrixAI in your
         own application, that application isn't subject to the Affero
-        General Public License that covers the rest of Metabase,
-        provided you keep the Metabase logo and the "Powered by
-        Metabase" visible on those embeds.`}
+        General Public License that covers the rest of NubrixAI,
+        provided you keep the NubrixAI logo and the "Powered by
+        NubrixAI" visible on those embeds.`}
     </Text>
 
     <Text fz="sm" lh="lg">

@@ -37,7 +37,7 @@ export const useTroubleshootingTips = (
 
     const cloudIPLinkContent = getDocsLinkConditionally(
       // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only visible to admins
-      t`Metabase Cloud IP addresses`,
+      t`NubrixAI Cloud IP addresses`,
       getDocPageUrl("cloud/ip-addresses-to-whitelist"),
       showMetabaseLinks,
     );
@@ -56,12 +56,12 @@ export const useTroubleshootingTips = (
       {
         key: "ip-addresses" as const,
         // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only visible to admins
-        title: t`Try allowing Metabase IP addresses`,
+        title: t`Try allowing NubrixAI IP addresses`,
         body: (
           <>
             {
               // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only visible to admins
-              c("{0} refers to 'Metabase Cloud IP addresses'")
+              c("{0} refers to 'NubrixAI Cloud IP addresses'")
                 .jt`If the database is behind a firewall or VPN, you may need to allow connections from the ${cloudIPLinkContent}.`
             }
             <Code display="block" p="0.75rem" mt="sm" component="ul" lh="1rem">
@@ -81,10 +81,10 @@ export const useTroubleshootingTips = (
       {
         key: "permissions" as const,
         // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only visible to admins
-        title: t`Check Metabase user permissions`,
+        title: t`Check NubrixAI user permissions`,
         /* eslint-disable metabase/no-literal-metabase-strings -- Only visible to admins */
         body: c("{0} refers to 'correct permissions'")
-          .jt`Check that Metabase has the ${permissionsLinkContent} or user role for your database.`,
+          .jt`Check that NubrixAI has the ${permissionsLinkContent} or user role for your database.`,
         /* eslint-enable metabase/no-literal-metabase-strings */
       },
       {
@@ -99,7 +99,7 @@ export const useTroubleshootingTips = (
       },
     ].filter((tip) => {
       if (tip.key === "ip-addresses" && !isHosted) {
-        // Only show this tip if the user is using Metabase Cloud
+        // Only show this tip if the user is using NubrixAI Cloud
         return false;
       }
 

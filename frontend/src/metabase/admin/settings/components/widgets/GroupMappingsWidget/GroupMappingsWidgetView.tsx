@@ -35,7 +35,7 @@ export type MappingSettingKey =
   | "oidc-group-mappings";
 
 const helpText = () =>
-  t`Mappings allow Metabase to automatically add and remove users from groups based on the membership information provided by the directory server. If a group isn‘t mapped, its membership won‘t be synced.`;
+  t`Mappings allow NubrixAI to automatically add and remove users from groups based on the membership information provided by the directory server. If a group isn‘t mapped, its membership won‘t be synced.`;
 
 const noMappingText = (syncSwitchValue: boolean) => {
   if (!syncSwitchValue) {

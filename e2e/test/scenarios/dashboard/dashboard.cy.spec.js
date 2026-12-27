@@ -1191,7 +1191,7 @@ describe("scenarios > dashboard", () => {
 
       cy.findByTestId("home-page").should(
         "contain",
-        "Try out these sample x-rays to see what Metabase can do.",
+        "Try out these sample x-rays to see what NubrixAI can do.",
       );
 
       // add

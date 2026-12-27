@@ -111,7 +111,7 @@ const DATA_TIMESERIES_INTERVALS: (TimeSeriesInterval & {
     i.testFn != null,
 );
 
-// mapping from Metabase "unit" to d3 intervals above
+// mapping from NubrixAI "unit" to d3 intervals above
 const INTERVAL_INDEX_BY_UNIT: Record<DateTimeAbsoluteUnit, number> = {
   minute: 5,
   hour: 9,

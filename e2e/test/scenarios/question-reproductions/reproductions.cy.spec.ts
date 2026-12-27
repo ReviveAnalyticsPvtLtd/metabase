@@ -381,8 +381,8 @@ describe("issue 49270", () => {
     });
 
     cy.button("Done").click();
-    cy.title().should("equal", "Doing science... · Metabase");
-    cy.title().should("equal", "Question · Metabase");
+    cy.title().should("equal", "Doing science... · NubrixAI");
+    cy.title().should("equal", "Question · NubrixAI");
   });
 });
 

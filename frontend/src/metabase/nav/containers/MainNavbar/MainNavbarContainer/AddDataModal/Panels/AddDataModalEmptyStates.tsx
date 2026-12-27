@@ -209,8 +209,8 @@ export const CSVPanelEmptyState = ({
       canOfferStorage?: never;
     }) => {
   const ctaSubtitle = canOfferStorage
-    ? // eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for Metabase Storage, only visible to admins
-      t`To work with CSVs, either enable file uploads in your database, or add Metabase Storage.`
+    ? // eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for NubrixAI Storage, only visible to admins
+      t`To work with CSVs, either enable file uploads in your database, or add NubrixAI Storage.`
     : t`To work with CSVs, enable file uploads in your database.`;
 
   const subtitle = ctaLink

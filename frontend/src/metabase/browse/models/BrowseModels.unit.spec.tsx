@@ -334,7 +334,7 @@ describe("BrowseModels", () => {
 
       const emptyState = await screen.findByTestId("empty-state");
       const youtubeVideo = await within(emptyState).findByTitle(
-        "Use Models in Metabase | Getting started with Metabase",
+        "Use Models in NubrixAI | Getting started with NubrixAI",
       );
       expect(youtubeVideo).toBeInTheDocument();
       expect(youtubeVideo).toHaveAttribute("src");
@@ -393,7 +393,7 @@ describe("BrowseModels", () => {
         "browse-models-video-thumbnail",
       );
       const videoTitle =
-        "Use Models in Metabase | Getting started with Metabase";
+        "Use Models in NubrixAI | Getting started with NubrixAI";
 
       expect(videoThumbnail).toBeInTheDocument();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

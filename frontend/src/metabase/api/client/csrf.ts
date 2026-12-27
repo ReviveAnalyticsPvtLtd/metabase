@@ -1,6 +1,6 @@
 /* eslint-disable metabase/no-literal-metabase-strings */
 
-const ANTI_CSRF_HEADER = "X-Metabase-Anti-CSRF-Token";
+const ANTI_CSRF_HEADER = "X-NubrixAI-Anti-CSRF-Token";
 
 let ANTI_CSRF_TOKEN: string | null = null;
 

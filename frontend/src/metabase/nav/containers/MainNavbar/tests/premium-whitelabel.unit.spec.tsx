@@ -15,7 +15,7 @@ describe("nav > containers > MainNavbar (EE with token) > Getting Started sectio
   it("should render if the instance has the `whitelabel` token feature but didn't change the application name", async () => {
     await setupWhitelabelled({
       user: createMockUser({ is_superuser: true }),
-      applicationName: "Metabase",
+      applicationName: "NubrixAI",
     });
     const section = screen.getByRole("tab", {
       name: /^Getting Started/i,

@@ -35,6 +35,6 @@ export const getMcpAppsUserAndSettingsFetchErrorMessage = (
     .with(
       "network",
       () =>
-        t`Could not connect to Metabase. Make sure this MCP client is enabled in AI settings and that Metabase is reachable.`,
+        t`Could not connect to NubrixAI. Make sure this MCP client is enabled in AI settings and that NubrixAI is reachable.`,
     )
     .exhaustive();

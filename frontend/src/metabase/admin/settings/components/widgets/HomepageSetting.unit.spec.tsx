@@ -172,7 +172,7 @@ describe("HomepageSetting", () => {
     setup();
     expect(await screen.findByText("Homepage")).toBeInTheDocument();
     expect(
-      screen.getByRole("radio", { name: "Default Metabase home" }),
+      screen.getByRole("radio", { name: "Default NubrixAI home" }),
     ).toBeChecked();
     expect(screen.getByRole("radio", { name: "Dashboard" })).not.toBeChecked();
     expect(screen.queryByText("Pick a dashboard")).not.toBeInTheDocument();
@@ -216,7 +216,7 @@ describe("HomepageSetting", () => {
   it("treats a bare-slash landing page as Default", async () => {
     setup({ withCustomUrlPlugin: true, "landing-page": "/" });
     expect(
-      await screen.findByRole("radio", { name: "Default Metabase home" }),
+      await screen.findByRole("radio", { name: "Default NubrixAI home" }),
     ).toBeChecked();
   });
 
@@ -237,7 +237,7 @@ describe("HomepageSetting", () => {
     setup({ withCustomUrlPlugin: true, "landing-page": "/some/url" });
 
     await userEvent.click(
-      await screen.findByRole("radio", { name: "Default Metabase home" }),
+      await screen.findByRole("radio", { name: "Default NubrixAI home" }),
     );
 
     await waitFor(async () => {
@@ -271,7 +271,7 @@ describe("HomepageSetting", () => {
     expect(await screen.findByText("My dashboard")).toBeInTheDocument();
 
     await userEvent.click(
-      screen.getByRole("radio", { name: "Default Metabase home" }),
+      screen.getByRole("radio", { name: "Default NubrixAI home" }),
     );
     expect(screen.queryByText("My dashboard")).not.toBeInTheDocument();
 
@@ -284,7 +284,7 @@ describe("HomepageSetting", () => {
 
     await screen.findByText("My dashboard");
     await userEvent.click(
-      screen.getByRole("radio", { name: "Default Metabase home" }),
+      screen.getByRole("radio", { name: "Default NubrixAI home" }),
     );
 
     await waitFor(async () => {

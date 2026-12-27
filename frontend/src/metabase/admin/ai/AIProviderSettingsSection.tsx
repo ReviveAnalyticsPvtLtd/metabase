@@ -16,8 +16,8 @@ export function AIProviderSettingsSection({ id }: { id?: string }) {
       title={hasConnections ? t`AI providers` : t`Connect to an AI provider`}
       description={
         !hasConnections
-          ? t`Select your AI provider to use AI explorations, SQL generation and Metabot.`
-          : t`Metabot can use models from any of these providers.`
+          ? t`Select your AI provider to use AI explorations, SQL generation and Nubrix Bot.`
+          : t`Nubrix Bot can use models from any of these providers.`
       }
     >
       <AIProviderList />

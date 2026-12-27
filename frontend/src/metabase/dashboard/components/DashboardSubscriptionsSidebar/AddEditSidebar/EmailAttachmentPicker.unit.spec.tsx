@@ -31,7 +31,7 @@ function setup({
 
   const state = createMockState({
     settings: mockSettings({
-      "application-name": "Metabase",
+      "application-name": "NubrixAI",
     }),
   });
 

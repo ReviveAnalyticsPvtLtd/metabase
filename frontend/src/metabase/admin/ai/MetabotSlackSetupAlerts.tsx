@@ -25,9 +25,9 @@ export function MissingScopesAlert({
       : "https://api.slack.com/apps";
 
   return (
-    <Alert color="core-brand" title={t`Metabot needs more Slack permissions`}>
+    <Alert color="core-brand" title={t`Nubrix Bot needs more Slack permissions`}>
       <Stack gap="lg" mt="sm">
-        {t`Your Slack app is missing OAuth scopes required for Metabot. Copy the updated manifest and paste it in your Slack app settings. You will need to re-install your application to your workspace after.`}
+        {t`Your Slack app is missing OAuth scopes required for Nubrix Bot. Copy the updated manifest and paste it in your Slack app settings. You will need to re-install your application to your workspace after.`}
         <Group gap="lg">
           <CopyButton
             value={JSON.stringify(manifest, null, 2)}

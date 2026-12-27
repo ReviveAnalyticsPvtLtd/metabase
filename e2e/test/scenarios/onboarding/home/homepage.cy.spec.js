@@ -35,7 +35,7 @@ describe("scenarios > home > homepage", () => {
       cy.wait("@getXrayCandidates");
       cy.findByTestId("home-page").within(() => {
         cy.findByText(
-          "Try out these sample x-rays to see what Metabase can do.",
+          "Try out these sample x-rays to see what NubrixAI can do.",
         );
         cy.findAllByRole("link").contains("Orders").click();
         cy.wait("@getXrayDashboard");
@@ -350,7 +350,7 @@ describe("scenarios > home > custom homepage", () => {
       cy.visit("/admin/settings/general");
 
       cy.findByTestId("homepage-setting").within(() => {
-        cy.findByRole("radio", { name: "Default Metabase home" }).should(
+        cy.findByRole("radio", { name: "Default NubrixAI home" }).should(
           "be.checked",
         );
         cy.findByRole("radio", { name: "Dashboard" }).click();
@@ -374,13 +374,13 @@ describe("scenarios > home > custom homepage", () => {
       );
 
       cy.log(
-        "switching to Default Metabase home should hide the dashboard picker but keep the persisted id",
+        "switching to Default NubrixAI home should hide the dashboard picker but keep the persisted id",
       );
       cy.visit("/admin/settings/general");
 
       cy.findByTestId("homepage-setting").within(() => {
         cy.findByRole("radio", { name: "Dashboard" }).should("be.checked");
-        cy.findByRole("radio", { name: "Default Metabase home" }).click();
+        cy.findByRole("radio", { name: "Default NubrixAI home" }).click();
       });
       cy.wait("@putSettings");
 

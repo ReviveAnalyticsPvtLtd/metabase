@@ -484,7 +484,7 @@ describe("Static Embed Setup phase", () => {
         );
       });
 
-      it('should render "Powered by Metabase" banner caption', async () => {
+      it('should render "Powered by NubrixAI" banner caption', async () => {
         await setup({
           props: {},
           activeTab: "Look and Feel",
@@ -494,7 +494,7 @@ describe("Static Embed Setup phase", () => {
 
         expect(
           screen.getByText(
-            "The “Powered by Metabase” banner appears on all guest embeds created with your current version. Upgrade to remove it (and customize a lot more)",
+            "The “Powered by NubrixAI” banner appears on all guest embeds created with your current version. Upgrade to remove it (and customize a lot more)",
           ),
         ).toBeVisible();
 

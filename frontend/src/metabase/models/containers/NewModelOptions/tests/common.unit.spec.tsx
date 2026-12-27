@@ -7,7 +7,7 @@ describe("NewModelOptions (OSS)", () => {
     setup({ canCreateQueries: false });
 
     expect(
-      await screen.findByText("Metabase is no fun without any data"),
+      await screen.findByText("NubrixAI is no fun without any data"),
     ).toBeInTheDocument();
   });
 

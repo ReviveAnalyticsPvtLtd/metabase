@@ -149,7 +149,7 @@ describe("scenarios > embedding-sdk > static-dashboard", () => {
       cy.signOut();
     });
 
-    it("should not include links to Metabase", () => {
+    it("should not include links to NubrixAI", () => {
       cy.get<string>("@dashboardId").then((dashboardId) => {
         mountSdkContent(
           <StaticDashboard dashboardId={dashboardId} withSubscriptions />,

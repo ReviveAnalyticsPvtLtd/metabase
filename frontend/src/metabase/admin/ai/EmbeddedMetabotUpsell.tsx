@@ -25,7 +25,7 @@ export function EmbeddedMetabotUpsell() {
       onClick={triggerUpsellFlow}
       campaign={campaign}
       location={location}
-      buttonText={t`Upgrade to Metabase Pro`}
+      buttonText={t`Upgrade to NubrixAI Pro`}
       fullWidth
       maxWidth="initial"
     >

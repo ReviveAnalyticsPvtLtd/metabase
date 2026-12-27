@@ -1,5 +1,7 @@
 import { useElementSize } from "@mantine/hooks";
 import cx from "classnames";
+import { useState } from "react";
+import { t } from "ttag";
 
 import { DebouncedFrame } from "metabase/common/components/DebouncedFrame";
 import CS from "metabase/css/core/index.css";
@@ -13,7 +15,7 @@ import type { QueryModalType } from "metabase/querying/constants";
 import type { SelectionRange } from "metabase/querying/editor/types";
 import { TimeseriesChrome } from "metabase/querying/filters/components/TimeseriesChrome";
 import type { QueryBuilderMode } from "metabase/redux/store";
-import { Box } from "metabase/ui";
+import { Box, Button, Flex } from "metabase/ui";
 import * as Lib from "metabase-lib";
 import type Question from "metabase-lib/v1/Question";
 import type { UiParameter } from "metabase-lib/v1/parameters/types";
@@ -21,6 +23,7 @@ import type NativeQuery from "metabase-lib/v1/queries/NativeQuery";
 import type {
   CardId,
   DatabaseId,
+  Dataset,
   NativeQuerySnippet,
   ParameterId,
 } from "metabase-types/api";
@@ -29,6 +32,7 @@ import { useVisualizationResultQBProps } from "../../../../hooks";
 import { ObjectDetailSidesheet } from "../../../ObjectDetailSidesheet";
 import { ViewFooter } from "../../ViewFooter";
 import { ViewNativeQueryEditor } from "../ViewNativeQueryEditor";
+import { ResultsSql, ResultsTable } from "../../ResultsPanel";
 
 import ViewMainContainerS from "./ViewMainContainer.module.css";
 
@@ -39,6 +43,7 @@ const clickActionMode = new Mode(getQueryMode, {
 interface ViewMainContainerProps {
   question: Question;
   query: NativeQuery;
+  result: Dataset;
 
   nativeEditorSelectedText?: string;
   modalSnippet?: NativeQuerySnippet;
@@ -106,6 +111,10 @@ export const ViewMainContainer = (props: ViewMainContainerProps) => {
     updateQuestion,
   } = props;
 
+  const [resultsView, setResultsView] = useState<"chart" | "data" | "sql">(
+    "chart",
+  );
+
   const visualizationResultProps = useVisualizationResultQBProps();
 
   const { ref: mainRef, height: mainHeight } = useElementSize();
@@ -142,25 +151,73 @@ export const ViewMainContainer = (props: ViewMainContainerProps) => {
         />
       )}
 
-      <DebouncedFrame
-        className={ViewMainContainerS.StyledDebouncedFrame}
-        enabled={!isLiveResizable}
-        resetKey={props.isRunning}
-      >
-        <QueryVisualization
-          {...props}
-          {...visualizationResultProps}
-          noHeader
-          className={CS.spread}
-          mode={clickActionMode}
-          hasColumnReordering
-          noResultsAction={
-            !isDirty && <HasResultsAlertPrompt question={question} />
-          }
-          errorAction={<FixSqlQueryButton />}
-          onUpdateQuestion={updateQuestion}
-        />
-      </DebouncedFrame>
+      <Flex direction="column" style={{ flex: 1, minHeight: 0 }}>
+        {!isNative && (
+          <Flex align="center" justify="flex-end" px="sm" py={2}>
+            <Button.Group>
+              <Button
+                size="xs"
+                variant={resultsView === "chart" ? "filled" : "default"}
+                onClick={() => setResultsView("chart")}
+              >
+                {t`Chart`}
+              </Button>
+              <Button
+                size="xs"
+                variant={resultsView === "data" ? "filled" : "default"}
+                onClick={() => setResultsView("data")}
+              >
+                {t`Data`}
+              </Button>
+              <Button
+                size="xs"
+                variant={resultsView === "sql" ? "filled" : "default"}
+                onClick={() => setResultsView("sql")}
+              >
+                {t`SQL`}
+              </Button>
+            </Button.Group>
+          </Flex>
+        )}
+        <DebouncedFrame
+          className={ViewMainContainerS.StyledDebouncedFrame}
+          enabled={!isLiveResizable}
+          resetKey={props.isRunning}
+        >
+          <QueryVisualization
+            {...props}
+            {...visualizationResultProps}
+            noHeader
+            className={CS.spread}
+            mode={clickActionMode}
+            hasColumnReordering
+            noResultsAction={
+              !isDirty && <HasResultsAlertPrompt question={question} />
+            }
+            errorAction={<FixSqlQueryButton />}
+            onUpdateQuestion={updateQuestion}
+          />
+        </DebouncedFrame>
+        {!isNative && resultsView !== "chart" && (
+          <Box
+            style={{
+              flex: "0 0 300px",
+              minHeight: 0,
+              borderTop: "1px solid color-mix(in srgb, currentColor 14%, transparent)",
+              overflow: "hidden",
+            }}
+          >
+            {resultsView === "data" ? (
+              <ResultsTable result={props.result} />
+            ) : (
+              <ResultsSql
+                datasetQuery={question.card().dataset_query ?? null}
+                databaseEngine={question.database()?.engine}
+              />
+            )}
+          </Box>
+        )}
+      </Flex>
       <ObjectDetailSidesheet />
       <Box ref={footerRef} className={ViewMainContainerS.Footer}>
         <TimeseriesChrome question={question} updateQuestion={updateQuestion} />

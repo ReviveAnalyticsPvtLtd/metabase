@@ -45,7 +45,7 @@ export function MetabotSettingsPanel({ metabot }: { metabot: MetabotInfo }) {
     <Stack gap="xl">
       {isEmbedMetabot && (
         <Text c="text-secondary" maw="40rem">
-          {t`If you're embedding the Metabot component in an app, you can specify a different collection that embedded Metabot is allowed to use for creating queries.`}
+          {t`If you're embedding the Nubrix Bot component in an app, you can specify a different collection that embedded Nubrix Bot is allowed to use for creating queries.`}
         </Text>
       )}
 
@@ -91,11 +91,11 @@ function MetabotEnabledToggle({
     <Box>
       <SettingHeader
         id="enable-metabot"
-        title={isEmbedMetabot ? t`Enable Embedded Metabot` : t`Enable Metabot`}
+        title={isEmbedMetabot ? t`Enable Embedded Nubrix Bot` : t`Enable Nubrix Bot`}
         description={
           isEmbedMetabot
             ? undefined
-            : t`Metabot is Metabase's AI assistant. When enabled, Metabot will be available to help users create queries, analyze data, and answer questions about your data.`
+            : t`Nubrix Bot is NubrixAI's AI assistant. When enabled, Nubrix Bot will be available to help users create queries, analyze data, and answer questions about your data.`
         }
       />
       <Flex align="center" gap="lg" mt="lg">
@@ -109,11 +109,11 @@ function MetabotEnabledToggle({
         <Text c={value ? "text-primary" : "text-secondary"} fw="500">
           {isEmbedMetabot
             ? value
-              ? t`Embedded Metabot is enabled`
-              : t`Embedded Metabot is disabled`
+              ? t`Embedded Nubrix Bot is enabled`
+              : t`Embedded Nubrix Bot is disabled`
             : value
-              ? t`Metabot is enabled`
-              : t`Metabot is disabled`}
+              ? t`Nubrix Bot is enabled`
+              : t`Nubrix Bot is disabled`}
         </Text>
       </Flex>
     </Box>
@@ -163,7 +163,7 @@ function MetabotCollectionConfigurationPane({
     return (
       <LoadingAndErrorWrapper
         loading={isLoading}
-        error={error ? t`Error fetching Metabot configuration` : null}
+        error={error ? t`Error fetching Nubrix Bot configuration` : null}
       />
     );
   }

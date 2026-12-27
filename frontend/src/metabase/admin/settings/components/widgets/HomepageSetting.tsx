@@ -88,7 +88,7 @@ export function HomepageSetting() {
         aria-label={t`Homepage`}
       >
         <Stack gap="lg">
-          <Radio value="default" label={t`Default Metabase home`} />
+          <Radio value="default" label={t`Default NubrixAI home`} />
 
           <Stack gap="xxs">
             <Radio value="dashboard" label={t`Dashboard`} />

@@ -190,7 +190,7 @@
       ;; Fallback if template not found
       (do
         (log/error "System prompt template not found:" template-name)
-        (str "You are " (metabot.settings/metabot-name) ", a data analysis assistant for Metabase.")))))
+        (str "You are " (metabot.settings/metabot-name) ", a data analysis assistant for NubrixAI.")))))
 
 (defn inject-context
   "Prepends a formatted context to a string, message."

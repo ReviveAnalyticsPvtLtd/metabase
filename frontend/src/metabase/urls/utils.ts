@@ -40,7 +40,7 @@ export function getSubpathSafeUrl(url: string) {
 }
 
 /**
- * Metabase can be deployed on a subpath!
+ * NubrixAI can be deployed on a subpath!
  * If you're opening internal links in a new tab, make sure you're using subpath-safe URLs.
  * @see {@link getSubpathSafeUrl}
  */

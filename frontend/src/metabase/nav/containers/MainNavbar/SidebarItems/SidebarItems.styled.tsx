@@ -57,12 +57,12 @@ export const NodeRoot = styled(TreeNode.Root)<NodeRootProps>`
   ${(props) =>
     props.isSelected
       ? css`
-          background: linear-gradient(
-            90deg,
-            color-mix(in srgb, var(--mb-color-core-brand) 18%, transparent) 0%,
-            color-mix(in srgb, var(--mb-color-core-brand) 5%, transparent) 100%
+          background-color: color-mix(
+            in srgb,
+            var(--mb-color-core-brand) 10%,
+            var(--mb-color-background_page-primary)
           );
-          box-shadow: inset 2.5px 0 0 var(--mb-color-core-brand);
+          box-shadow: inset 3px 0 0 var(--mb-color-core-brand);
           font-weight: 600;
         `
       : css`
@@ -79,10 +79,10 @@ export const NodeRoot = styled(TreeNode.Root)<NodeRootProps>`
   }
 
   &:hover {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--mb-color-core-brand) 12%, transparent) 0%,
-      transparent 100%
+    background-color: color-mix(
+      in srgb,
+      var(--mb-color-core-brand) 6%,
+      var(--mb-color-background_page-primary)
     );
     color: var(--mb-color-core-brand);
 

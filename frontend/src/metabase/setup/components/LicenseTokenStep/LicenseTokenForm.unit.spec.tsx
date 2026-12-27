@@ -90,7 +90,7 @@ describe("LicenseTokenForm", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          "Find your license token in the subscription confirmation email from Metabase",
+          "Find your license token in the subscription confirmation email from NubrixAI",
         ),
       ).toBeInTheDocument();
     });

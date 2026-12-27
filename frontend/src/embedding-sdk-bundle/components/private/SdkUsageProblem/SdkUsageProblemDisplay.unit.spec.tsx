@@ -126,7 +126,7 @@ describe("SdkUsageProblemDisplay", () => {
     const card = screen.getByTestId(PROBLEM_CARD_TEST_ID);
 
     expect(
-      within(card).getByText("This embed is powered by the Metabase SDK."),
+      within(card).getByText("This embed is powered by the NubrixAI SDK."),
     ).toBeInTheDocument();
 
     expect(
@@ -203,7 +203,7 @@ describe("SdkUsageProblemDisplay", () => {
     // `enable-embedding-modular` setting, so the eval-only warning still shows —
     // not the "not enabled" error.
     expect(
-      within(card).getByText("This embed is powered by the Metabase SDK."),
+      within(card).getByText("This embed is powered by the NubrixAI SDK."),
     ).toBeInTheDocument();
 
     expect(
@@ -262,12 +262,12 @@ describe("SdkUsageProblemDisplay", () => {
     const card = screen.getByTestId(PROBLEM_CARD_TEST_ID);
 
     expect(
-      within(card).getByText("This embed is powered by the Metabase SDK."),
+      within(card).getByText("This embed is powered by the NubrixAI SDK."),
     ).toBeInTheDocument();
 
     expect(
       within(card).getByText(
-        "This Metabase is in development mode intended exclusively for testing. Using this Metabase for everyday BI work or when embedding in production is considered unfair usage.",
+        "This NubrixAI is in development mode intended exclusively for testing. Using this NubrixAI for everyday BI work or when embedding in production is considered unfair usage.",
       ),
     ).toBeInTheDocument();
 
@@ -294,7 +294,7 @@ describe("SdkUsageProblemDisplay", () => {
     const card = screen.getByTestId(PROBLEM_CARD_TEST_ID);
 
     expect(
-      within(card).getByText("This embed is powered by the Metabase SDK."),
+      within(card).getByText("This embed is powered by the NubrixAI SDK."),
     ).toBeInTheDocument();
 
     expect(

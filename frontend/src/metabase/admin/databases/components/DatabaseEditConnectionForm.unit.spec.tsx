@@ -56,7 +56,7 @@ describe("DatabaseEditConnectionForm", () => {
 
     expect(screen.queryByTestId("database-form")).not.toBeInTheDocument();
     expect(
-      screen.getByText(/managed by Metabase Cloud and cannot be modified/i),
+      screen.getByText(/managed by NubrixAI Cloud and cannot be modified/i),
     ).toBeInTheDocument();
   });
 });

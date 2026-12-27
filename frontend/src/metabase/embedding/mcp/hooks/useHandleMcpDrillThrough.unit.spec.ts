@@ -29,7 +29,7 @@ describe("useHandleMcpDrillThrough", () => {
     delete (window as any).metabaseConfig;
   });
 
-  it("opens drill-through questions in Metabase for Claude", async () => {
+  it("opens drill-through questions in NubrixAI for Claude", async () => {
     const app = {
       getHostVersion: () => ({ name: "Claude Desktop", version: "1.0.0" }),
       openLink: jest.fn(),

@@ -37,7 +37,7 @@ export const SAMPLE_DB_TABLES = {
   STATIC_REVIEWS_ID: 8,
 };
 
-// All users and admin groups are the defaults that come with Metabase.
+// All users and admin groups are the defaults that come with NubrixAI.
 // The rest are the ones we choose the name and the order for.
 export const USER_GROUPS = {
   ALL_USERS_GROUP: 1,

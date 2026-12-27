@@ -288,14 +288,14 @@ describe("useEmbeddingThemeEditor", () => {
       );
     });
 
-    it("derives the expected harmony for the Metabase brand color", async () => {
+    it("derives the expected harmony for the NubrixAI brand color", async () => {
       const { result } = setup();
 
       await waitFor(() => {
         expect(result.current.currentTheme).not.toBeNull();
       });
 
-      // TEST_THEME's brand is the canonical Metabase blue. Trigger the
+      // TEST_THEME's brand is the canonical NubrixAI blue. Trigger the
       // generator and verify each derived color independently against the
       // harmony spec, without going through `suggestHarmonyColors` — this
       // catches regressions in either the algorithm or the wiring.

@@ -60,7 +60,7 @@ const init = async () => {
   if (runningFromJar) {
     if (isBackendRunning) {
       printBold("⚠️ Your backend is already running");
-      console.log(`You wanted to test against a pre-built Metabase JAR:
+      console.log(`You wanted to test against a pre-built NubrixAI JAR:
         - It will spin up both the backend and the frontend for you
         - Kill the backend pid ${backendPid} and run the script again
         - Alternatively, use a different MB_JETTY_PORT in this shell and try again
@@ -68,7 +68,7 @@ const init = async () => {
 
       process.exit(FAILURE_EXIT_CODE);
     } else {
-      printBold("⏳ Starting Metabase from a JAR");
+      printBold("⏳ Starting NubrixAI from a JAR");
       await CypressBackend.runFromJar(options.JAR_PATH);
     }
   } else {

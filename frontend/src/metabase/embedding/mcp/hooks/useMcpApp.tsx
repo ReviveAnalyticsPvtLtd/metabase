@@ -24,7 +24,7 @@ export interface McpAppState {
 
   /**
    * Original user prompt that triggered this visualization, retrieved
-   * from `construct_query`, e.g. "visualize orders with Metabase".
+   * from `construct_query`, e.g. "visualize orders with NubrixAI".
    */
   prompt: string | null;
 

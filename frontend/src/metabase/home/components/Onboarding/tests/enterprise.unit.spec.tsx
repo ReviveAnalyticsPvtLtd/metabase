@@ -22,7 +22,7 @@ describe("Onboarding (EE without token)", () => {
 
       expect(
         within(learning).getByRole("heading", {
-          name: "Get the most out of Metabase",
+          name: "Get the most out of NubrixAI",
         }),
       ).toBeInTheDocument();
       expect(

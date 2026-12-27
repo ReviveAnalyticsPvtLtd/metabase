@@ -40,7 +40,7 @@ export const openAgentMessage = (
     message?.role === "agent" &&
     (statusType === "streaming" || statusType === "in_progress");
   if (!isOpenAgentMessage) {
-    throw new Error("Metabot conversation has no open agent message");
+    throw new Error("Nubrix Bot conversation has no open agent message");
   }
   return message;
 };

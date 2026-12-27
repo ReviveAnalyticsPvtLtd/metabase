@@ -17,7 +17,7 @@ export const getHasAttachedDwh = (databases: Database[] | undefined) =>
   !!databases?.some((db) => db.is_attached_dwh);
 
 /**
- * Whether this instance has Metabase Storage, derived from the databases list.
+ * Whether this instance has NubrixAI Storage, derived from the databases list.
  *
  * Deliberately ungated on admin/hosted: non-admins such as settings managers
  * also need the answer, and the databases list is already fetched on every page.

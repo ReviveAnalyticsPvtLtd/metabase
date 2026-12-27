@@ -62,7 +62,7 @@ export const DownloadDiagnosticModal = ({
         />
         <Text>
           {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- this is a translation context string, not shown to users */}
-          {c("{0} is the name of the application, usually 'Metabase'")
+          {c("{0} is the name of the application, usually 'NubrixAI'")
             .t`This information helps ${applicationName} figure out what exactly caused the issue`}
         </Text>
         <DiagnosticCheckboxes

@@ -1,6 +1,6 @@
 const { H } = cy;
 
-// Captures the boot-time coverage of a signed-in Metabase session.
+// Captures the boot-time coverage of a signed-in NubrixAI session.
 // The manifest builder subtracts this baseline from every other spec's
 // coverage to strip eager-loaded modules that fire on every page load.
 describe("coverage baseline", () => {

@@ -635,7 +635,7 @@ describe("scenarios > dashboard > subscriptions", () => {
         .should("be.visible");
       cy.findAllByRole("link")
         .filter(":contains(Made with)")
-        .should("contain", "Metabase")
+        .should("contain", "NubrixAI")
         .and(
           "have.attr",
           "href",
@@ -902,12 +902,12 @@ describe("scenarios > dashboard > subscriptions", () => {
     });
 
     describe("modular embedding", () => {
-      it("should not include links to Metabase", () => {
+      it("should not include links to NubrixAI", () => {
         H.visitDashboard(ORDERS_DASHBOARD_ID);
 
         H.openSharingMenu();
         H.sharingMenu().findByRole("button", { name: "Embed" }).click();
-        cy.findByLabelText("Metabase account (SSO)").click();
+        cy.findByLabelText("NubrixAI account (SSO)").click();
         embedModalEnableEmbedding();
         cy.findByLabelText("Allow subscriptions").check().should("be.checked");
         H.getIframeBody().within(() => {

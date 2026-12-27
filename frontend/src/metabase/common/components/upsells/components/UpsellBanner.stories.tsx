@@ -9,7 +9,7 @@ import { UpsellBannerInner } from "./UpsellBanner";
 import S from "./Upsells.module.css";
 
 const args = {
-  children: "Discover the power of Metabase Enterprise.",
+  children: "Discover the power of NubrixAI Enterprise.",
   buttonLink: "https://www.metabase.com",
   buttonText: "Try for free",
   campaign: "upsell-banner",

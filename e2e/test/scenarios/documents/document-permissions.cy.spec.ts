@@ -25,7 +25,7 @@ describe("document permissions", () => {
     cy.visit("/");
 
     H.newButton("Document").click();
-    cy.title().should("eq", "New document · Metabase");
+    cy.title().should("eq", "New document · NubrixAI");
 
     cy.findByRole("textbox", { name: "Document Title" })
       .should("be.focused")
@@ -42,7 +42,7 @@ describe("document permissions", () => {
     H.entityPickerModal().findByRole("button", { name: "Select" }).click();
 
     cy.location("pathname").should("match", /^\/document\/\d+/);
-    cy.title().should("eq", "User Document · Metabase");
+    cy.title().should("eq", "User Document · NubrixAI");
 
     H.expectUnstructuredSnowplowEvent({ event: "document_created" });
 

@@ -110,13 +110,13 @@ export function SettingsNav() {
           <SettingsNavItem
             key="conceal"
             path="whitelabel/conceal-metabase"
-            label={t`Conceal Metabase`}
+            label={t`Conceal NubrixAI`}
           />,
         ]}
       </SettingsNavItem>
       <NavDivider />
       <SettingsNavItem path="uploads" label={t`Uploads`} icon="upload" />
-      {/* Python Runner settings are managed by Metabase Cloud for hosted instances */}
+      {/* Python Runner settings are managed by NubrixAI Cloud for hosted instances */}
       {hasPythonTransforms && !isHosted && (
         <SettingsNavItem
           path="python-runner"

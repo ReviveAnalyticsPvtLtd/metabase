@@ -47,7 +47,7 @@ const useFormattingLabel = ({
       () =>
         c(
           // eslint-disable-next-line metabase/no-literal-metabase-strings -- used for translation context
-          "Refers to formatting for a piece of data, like long or short form dates, or currency. {0} is the name of the application, typically Metabase.",
+          "Refers to formatting for a piece of data, like long or short form dates, or currency. {0} is the name of the application, typically NubrixAI.",
         ).t`E.g. September 6, 2024 or $187.50, like in ${applicationName}`,
     )
     .with(

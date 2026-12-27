@@ -3,7 +3,7 @@ import type { MetabaseEmbeddingThemeV2 } from "metabase/ui/colors/types";
 import type { MetabaseTheme } from "./MetabaseTheme";
 
 /**
- * Theme configuration for embedded Metabase components.
+ * Theme configuration for embedded NubrixAI components.
  *
  * @category Theming
  */

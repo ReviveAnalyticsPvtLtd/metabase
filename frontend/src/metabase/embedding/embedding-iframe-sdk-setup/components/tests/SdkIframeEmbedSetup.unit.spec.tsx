@@ -637,7 +637,7 @@ describe("Embed flow > Pro feature upsell indicators", () => {
   });
 });
 
-describe("Embed flow > Metabot", () => {
+describe("Embed flow > Nubrix Bot", () => {
   beforeEach(() => {
     PLUGIN_EMBEDDING_IFRAME_SDK_SETUP.isEnabled = jest.fn(() => true);
   });
@@ -646,13 +646,13 @@ describe("Embed flow > Metabot", () => {
     PLUGIN_EMBEDDING_IFRAME_SDK_SETUP.isEnabled = () => false;
   });
 
-  it("toggles the save option for Metabot", async () => {
+  it("toggles the save option for Nubrix Bot", async () => {
     setup({
       modularEmbeddingEnabled: true,
       metabotEnabled: true,
     });
 
-    // Switch to Metabot experience
+    // Switch to Nubrix Bot experience
     await userEvent.click(screen.getByRole("radio", { name: /Metabot/ }));
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
 

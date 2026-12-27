@@ -168,7 +168,7 @@ describe("AddDataModal", () => {
       expect(screen.queryByText("Manage uploads")).not.toBeInTheDocument();
       // Upsell banner should not show for self-hosted instances.
       expect(
-        screen.queryByText("Add Metabase Storage"),
+        screen.queryByText("Add NubrixAI Storage"),
       ).not.toBeInTheDocument();
     });
 
@@ -184,7 +184,7 @@ describe("AddDataModal", () => {
       expect(screen.queryByText("Manage uploads")).not.toBeInTheDocument();
 
       const storageButton = await screen.findByRole("button", {
-        name: /Add Metabase Storage/,
+        name: /Add NubrixAI Storage/,
       });
       expect(
         screen.getByText(/either enable file uploads in/),
@@ -192,7 +192,7 @@ describe("AddDataModal", () => {
 
       await userEvent.click(storageButton);
       const purchaseModal = await screen.findByRole("dialog", {
-        name: "Add Metabase Storage",
+        name: "Add NubrixAI Storage",
       });
 
       // The confirmation replaces the Add data modal instead of stacking on it.
@@ -220,7 +220,7 @@ describe("AddDataModal", () => {
       // The in-app purchase isn't available, but storage is still offered as a
       // link out to the store.
       expect(
-        await screen.findByRole("link", { name: /Add Metabase Storage/ }),
+        await screen.findByRole("link", { name: /Add NubrixAI Storage/ }),
       ).toHaveAttribute("href", expect.stringContaining("/account/storage"));
     });
 
@@ -250,7 +250,7 @@ describe("AddDataModal", () => {
     });
 
     it("still offers the CSV tab to a regular user who cannot upload to any database", async () => {
-      // The tabs advertise what Metabase can do, so CSV stays visible and the
+      // The tabs advertise what NubrixAI can do, so CSV stays visible and the
       // panel explains what is missing, the same way Google Sheets does.
       setup({ isAdmin: false, uploadsEnabled: true, canUpload: false });
 

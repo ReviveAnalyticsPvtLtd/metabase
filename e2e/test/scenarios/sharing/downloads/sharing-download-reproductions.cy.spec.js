@@ -49,7 +49,7 @@ describe("issue 18382", () => {
   /**
    * This question might seem a bit overwhelming at the first sight.
    * The whole point of this repro was to try to cover as much of the old syntax as possible.
-   * We want to make sure it still works when loaded into a new(er) Metabase version.
+   * We want to make sure it still works when loaded into a new(er) NubrixAI version.
    */
 
   const questionDetails = {

@@ -97,7 +97,7 @@ export function isMetabaseInstance(instanceUrl: string, embedHostUrl: string) {
     embedHostObject.host + embedHostObject.pathname;
 
   /**
-   * This is to ensure Metabase at Subpath works. e.g. https://example.com/metabase and https://example.com/embed
+   * This is to ensure NubrixAI at Subpath works. e.g. https://example.com/metabase and https://example.com/embed
    * should be considered as a separate host. But https://example.com/metabase and https://example.com/metabase/dashboard/1
    * are the same host.
    */

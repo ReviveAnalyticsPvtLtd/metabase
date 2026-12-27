@@ -57,7 +57,7 @@
 ;; don't i18n this, it's legalese
 (log/info
  (format "\nMetabase %s" config/mb-version-string)
- (format "\n\nCopyright © %d Metabase, Inc." (.getYear (java.time.LocalDate/now)))
+ (format "\n\nCopyright © %d NubrixAI, Inc." (.getYear (java.time.LocalDate/now)))
  (str "\n\n"
       (if config/ee-available?
         (str "Metabase Enterprise Edition extensions are PRESENT."

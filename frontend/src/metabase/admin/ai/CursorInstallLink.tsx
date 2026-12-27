@@ -6,7 +6,7 @@ import { useMCPServerURL } from "./useMCPServerURL";
 
 const CURSOR_DEEPLINK = {
   url: "cursor://anysphere.cursor-deeplink/mcp/install",
-  mcpName: "Metabase",
+  mcpName: "NubrixAI",
 } as const;
 
 const buildCursorInstallUrl = (mcpUrl: string): string => {

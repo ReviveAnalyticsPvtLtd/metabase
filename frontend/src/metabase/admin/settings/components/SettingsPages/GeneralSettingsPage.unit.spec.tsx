@@ -121,7 +121,7 @@ describe("GeneralSettingsPage", () => {
       "Redirect to HTTPS",
       "Homepage",
       "Email address for help requests",
-      "Send anonymous tracking data to Metabase",
+      "Send anonymous tracking data to NubrixAI",
       "Collect user data to display in usage analytics",
       "Friendly table and field names",
       "Enable X-Ray features",
@@ -202,7 +202,7 @@ describe("GeneralSettingsPage", () => {
     await setup({ isCloudPlan: false });
 
     expect(
-      screen.getByText("Send anonymous tracking data to Metabase"),
+      screen.getByText("Send anonymous tracking data to NubrixAI"),
     ).toBeInTheDocument();
   });
 
@@ -210,7 +210,7 @@ describe("GeneralSettingsPage", () => {
     await setup({ isCloudPlan: true });
 
     expect(
-      screen.queryByText("Send anonymous tracking data to Metabase"),
+      screen.queryByText("Send anonymous tracking data to NubrixAI"),
     ).not.toBeInTheDocument();
   });
 
@@ -263,7 +263,7 @@ describe("GeneralSettingsPage", () => {
       expect(screen.getByText("Version pinning")).toBeInTheDocument();
       expect(
         screen.getByText(
-          /Metabase Cloud instances are automatically upgraded to new releases/i,
+          /NubrixAI Cloud instances are automatically upgraded to new releases/i,
         ),
       ).toBeInTheDocument();
       expect(

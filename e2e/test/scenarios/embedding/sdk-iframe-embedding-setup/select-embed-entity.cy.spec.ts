@@ -110,7 +110,7 @@ describe(suiteTitle, () => {
     });
 
     cy.log(
-      'Embed preview requests should not have "X-Metabase-Client" header (EMB-945)',
+      'Embed preview requests should not have "X-NubrixAI-Client" header (EMB-945)',
     );
     cy.wait("@previewEmbed").then(({ request }) => {
       expect(request?.headers?.["x-metabase-embedded-preview"]).to.equal(
@@ -237,7 +237,7 @@ describe(suiteTitle, () => {
     visitNewEmbedPage();
 
     getEmbedSidebar().within(() => {
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
     });
 
     embedModalEnableEmbedding();

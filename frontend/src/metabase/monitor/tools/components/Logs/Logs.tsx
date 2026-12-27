@@ -108,7 +108,7 @@ export const Logs = ({
                     value={process}
                     comboboxProps={{ width: 400, position: "bottom-start" }}
                     data={[
-                      { value: "ALL", label: t`All Metabase processes` },
+                      { value: "ALL", label: t`All NubrixAI processes` },
                       ...processUUIDs.map((uuid) => ({
                         value: uuid,
                         label: uuid,

@@ -126,7 +126,7 @@ export function loadSdkIframeEmbedTestPage({
   }).as("dynamicPage");
 
   cy.visit(testPageUrl, { onLoad: onVisitPage });
-  cy.title().should("include", "Metabase Embed Test");
+  cy.title().should("include", "NubrixAI Embed Test");
 
   return getIframeBody(selector);
 }
@@ -143,7 +143,7 @@ function getSdkIframeEmbedHtml({
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Metabase Embed Test</title>
+      <title>NubrixAI Embed Test</title>
       ${insertHtml?.head ?? ""}
 
       <style>
@@ -280,7 +280,7 @@ function setupMockAuthProviders(enabledAuthMethods: EnabledAuthMethods[]) {
   }
 
   // Doesn't actually allow us to login via SAML, but this tricks
-  // Metabase into thinking that SAML is enabled and configured.
+  // NubrixAI into thinking that SAML is enabled and configured.
   if (enabledAuthMethods.includes("saml")) {
     enableSamlAuth();
   }

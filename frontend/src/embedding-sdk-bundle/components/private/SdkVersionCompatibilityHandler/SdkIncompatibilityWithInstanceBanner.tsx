@@ -19,7 +19,7 @@ export function SdkIncompatibilityWithInstanceBanner() {
 
   const isSdkCompatibleWithInstance = useMemo(() => {
     if (!sdkBundleVersion || !metabaseInstanceVersion) {
-      // If we don't have the Metabase version, we can't determine compatibility.
+      // If we don't have the NubrixAI version, we can't determine compatibility.
       return true;
     }
 

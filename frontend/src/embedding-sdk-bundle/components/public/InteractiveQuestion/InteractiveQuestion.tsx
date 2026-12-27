@@ -121,7 +121,7 @@ function InteractiveQuestionInner(props: InteractiveQuestionInternalProps) {
     [card, query],
   );
 
-  // When rendered via the `query` prop (Metabot `navigate_to`), no questionId is
+  // When rendered via the `query` prop (Nubrix Bot `navigate_to`), no questionId is
   // passed. Derive it from the card so a native query opens the SQL editor,
   // matching SdkAdHocQuestion / MetabotQuestion. See EMB-2042.
   const resolvedQuestionId = query

@@ -298,7 +298,7 @@ describe("AIProviderSettingsSection", () => {
     expect(screen.getByText("Connect to an AI provider")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Select your AI provider to use AI explorations, SQL generation and Metabot.",
+        "Select your AI provider to use AI explorations, SQL generation and Nubrix Bot.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -315,7 +315,7 @@ describe("AIProviderSettingsSection", () => {
 
     expect(screen.getByText("AI providers")).toBeInTheDocument();
     expect(
-      screen.getByText("Metabot can use models from any of these providers."),
+      screen.getByText("Nubrix Bot can use models from any of these providers."),
     ).toBeInTheDocument();
     expect(screen.getByText("Anthropic")).toBeInTheDocument();
     expect(screen.getByText("Azure prod")).toBeInTheDocument();

@@ -46,7 +46,7 @@ export function SummarizeSidebar({
   return (
     <SidebarContent
       className={cx(SummarizeSidebarS.SidebarView, className)}
-      title={t`Summarize by`}
+      title={t`Measure and group by`}
       color={color("core-summarize")}
       onDone={handleDoneClick}
     >

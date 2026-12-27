@@ -24,8 +24,8 @@ export const UpsellUploads = ({ location }: { location: string }) => {
 
   const upgrade = (
     <strong key="upgrade">{c(
-      "in the sentence 'Upgrade to Metabase Pro to manage your uploaded files and available storage space.'",
-    ).t`Upgrade to Metabase Pro`}</strong>
+      "in the sentence 'Upgrade to NubrixAI Pro to manage your uploaded files and available storage space.'",
+    ).t`Upgrade to NubrixAI Pro`}</strong>
   );
 
   return (
@@ -37,7 +37,7 @@ export const UpsellUploads = ({ location }: { location: string }) => {
       location={location}
       onClick={triggerUpsellFlow}
     >
-      {c("{0} is the string 'Upgrade to Metabase Pro'").jt`${upgrade}
+      {c("{0} is the string 'Upgrade to NubrixAI Pro'").jt`${upgrade}
        to manage your uploaded files and available storage space.`}
     </UpsellCard>
   );

@@ -195,7 +195,7 @@ describe("getChartFileName", () => {
 
   it("should return a branded filename when question has a name", () => {
     const fileName = getChartFileName(namedQuestion, true);
-    expect(fileName).toBe(`Metabase-Test Question-${getDatePart()}.png`);
+    expect(fileName).toBe(`NubrixAI-Test Question-${getDatePart()}.png`);
   });
 
   it("should return an unbranded filename when question has a name", () => {
@@ -205,7 +205,7 @@ describe("getChartFileName", () => {
 
   it("should return a branded filename with default name when question has no name", () => {
     const fileName = getChartFileName(noNameQuestion, true);
-    expect(fileName).toBe(`Metabase-New question-${getDatePart()}.png`);
+    expect(fileName).toBe(`NubrixAI-New question-${getDatePart()}.png`);
   });
 
   it("should return an unbranded filename with default name when question has no name", () => {

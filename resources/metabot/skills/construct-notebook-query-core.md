@@ -7,7 +7,7 @@ priority: 60
 ---
 # Construct Query Reference — Core
 
-Construct a Metabase MBQL 5 query as a JSON object describing the query shape. Metabase validates, repairs, and resolves it.
+Construct a NubrixAI MBQL 5 query as a JSON object describing the query shape. NubrixAI validates, repairs, and resolves it.
 
 > Advanced topics — joins, implicit joins, multi-stage queries, `source-card`, metrics, measures/segments, expressions, and aggregation references — are in the **construct-notebook-query-advanced** skill. The full operator/function catalogs are in **construct-notebook-query-operators**. Load those skills when you need them.
 

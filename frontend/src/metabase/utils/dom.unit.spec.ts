@@ -22,7 +22,7 @@ describe("getPathnameWithoutSubPath", () => {
   it("should strip the subpath case-insensitively", () => {
     expect(
       getPathnameWithoutSubPath(
-        "/Metabase/dashboard/1",
+        "/NubrixAI/dashboard/1",
         "http://example.com/metabase",
       ),
     ).toBe("/dashboard/1");

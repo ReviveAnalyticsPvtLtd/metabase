@@ -34,7 +34,7 @@ export function McpExploreButton({ app, instanceUrl }: McpExploreButtonProps) {
       p={0}
     >
       {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- no whitelabel needed */}
-      {t`Explore in Metabase`}
+      {t`Explore in NubrixAI`}
     </UnstyledButton>
   );
 }

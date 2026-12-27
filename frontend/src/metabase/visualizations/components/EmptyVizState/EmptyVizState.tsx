@@ -92,13 +92,13 @@ export const EmptyVizState = ({
             <Text>
               {c(
                 "{0} refers to the 'Summarize'. {1} refers to the follow up instructions.",
-              ).jt`Click on ${
+              ).jt`Use ${
                 isSummarizeSidebarOpen ? (
-                  <strong key="summarize">{t`Summarize`}</strong>
+                  <strong key="summarize">{t`Measure & group by`}</strong>
                 ) : (
                   <SummarizeCTA onClick={editSummary} key="summarize-cta" />
                 )
-              } at the top right corner. ${primaryText}`}
+              } in the panel on the left. ${primaryText}`}
             </Text>
             <Text c="text-disabled">{secondaryText}</Text>
           </>
@@ -122,11 +122,11 @@ export const EmptyVizState = ({
 
 const SummarizeCTA = ({ onClick }: { onClick: () => void }) => (
   <strong
-    aria-label={t`Open summarize sidebar`}
+    aria-label={t`Open measure and group by panel`}
     className={CS.link}
     onClick={onClick}
     role="button"
   >
-    {t`Summarize`}
+    {t`Measure & group by`}
   </strong>
 );

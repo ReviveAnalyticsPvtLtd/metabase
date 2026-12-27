@@ -305,7 +305,7 @@ describe("CollectionHeader", () => {
       await userEvent.click(screen.getByLabelText("Upload data"));
 
       expect(await screen.findByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText("Upload CSVs to Metabase")).toBeInTheDocument();
+      expect(screen.getByText("Upload CSVs to NubrixAI")).toBeInTheDocument();
     });
 
     it("should show an informational modal with a link to settings for admins", async () => {

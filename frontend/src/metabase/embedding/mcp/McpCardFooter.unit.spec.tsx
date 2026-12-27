@@ -3,7 +3,7 @@ import { renderWithProviders, screen } from "__support__/ui";
 import { McpCardFooter } from "./McpCardFooter";
 
 jest.mock("./McpExploreButton", () => ({
-  McpExploreButton: () => <button>Explore in Metabase</button>,
+  McpExploreButton: () => <button>Explore in NubrixAI</button>,
 }));
 
 function setup({ isFeedbackEnabled }: { isFeedbackEnabled: boolean }) {

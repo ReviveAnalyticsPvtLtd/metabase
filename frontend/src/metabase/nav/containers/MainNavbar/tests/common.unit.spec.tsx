@@ -49,7 +49,7 @@ describe("nav > containers > MainNavbar", () => {
         name: /^Getting Started/i,
       });
       const onboardingLink = screen.queryByRole("link", {
-        name: /How to use Metabase/i,
+        name: /How to use NubrixAI/i,
       });
 
       expect(section).not.toBeInTheDocument();
@@ -65,7 +65,7 @@ describe("nav > containers > MainNavbar", () => {
         name: /^Getting Started/i,
       });
       const onboardingLink = within(section).getByRole("link", {
-        name: /How to use Metabase/i,
+        name: /How to use NubrixAI/i,
       });
 
       expect(section).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("nav > containers > MainNavbar", () => {
         name: /^Getting Started/i,
       });
       const onboardingLink = screen.queryByRole("link", {
-        name: /How to use Metabase/i,
+        name: /How to use NubrixAI/i,
       });
 
       expect(section).not.toBeInTheDocument();
@@ -104,22 +104,22 @@ describe("nav > containers > MainNavbar", () => {
       });
 
       expect(sectionTitle).toBeInTheDocument();
-      expect(screen.getByText(/How to use Metabase/i)).toBeInTheDocument();
+      expect(screen.getByText(/How to use NubrixAI/i)).toBeInTheDocument();
 
       await userEvent.click(sectionTitle);
       expect(sectionTitle).toBeInTheDocument();
       expect(
-        screen.queryByText(/How to use Metabase/i),
+        screen.queryByText(/How to use NubrixAI/i),
       ).not.toBeInTheDocument();
     });
 
-    it("'How to use Metabase' link should be highlighted if selected", async () => {
+    it("'How to use NubrixAI' link should be highlighted if selected", async () => {
       await setup({
         pathname: "/getting-started",
         user: createMockUser({ is_superuser: true }),
       });
       const link = screen.getByRole("listitem", {
-        name: /How to use Metabase/i,
+        name: /How to use NubrixAI/i,
       });
       expect(link).toHaveAttribute("aria-selected", "true");
     });

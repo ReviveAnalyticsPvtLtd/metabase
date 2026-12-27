@@ -63,7 +63,7 @@ const OPENAI_TYPE = createMockLlmProviderType({
 
 const METABASE_TYPE = createMockLlmProviderType({
   type: "metabase",
-  label: "Metabase AI service",
+  label: "NubrixAI AI service",
   managed: true,
   singleton: true,
   fields: [],
@@ -84,7 +84,7 @@ const OPENAI_CONNECTION = createMockLlmProviderConnection({
 const METABASE_CONNECTION = createMockLlmProviderConnection({
   key: "metabase",
   type: "metabase",
-  name: "Metabase AI service",
+  name: "NubrixAI AI service",
 });
 
 interface SetupOpts {
@@ -194,7 +194,7 @@ describe("AIConfigStep", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "OpenAI" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Metabase AI service" }),
+      screen.queryByRole("button", { name: "NubrixAI AI service" }),
     ).not.toBeInTheDocument();
   });
 
@@ -206,17 +206,17 @@ describe("AIConfigStep", () => {
     });
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Metabase AI service" }),
+      await screen.findByRole("button", { name: "NubrixAI AI service" }),
     );
 
     expect(
       await screen.findByText(
-        /The simplest way to get started with AI in Metabase/,
+        /The simplest way to get started with AI in NubrixAI/,
       ),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("checkbox", {
-        name: /I agree with the Metabase AI Service/i,
+        name: /I agree with the NubrixAI AI Service/i,
       }),
     ).toBeInTheDocument();
   });
@@ -264,7 +264,7 @@ describe("AIConfigStep", () => {
 
   it("should advance to the next step after confirming the connection", async () => {
     // the properties the client refetches after connecting already carry the reference the
-    // backend wrote when it pointed Metabot at the new connection
+    // backend wrote when it pointed Nubrix Bot at the new connection
     setup({
       settings: { "llm-metabot-provider": "anthropic/claude-sonnet-4-6" },
     });
@@ -293,11 +293,11 @@ describe("AIConfigStep", () => {
     });
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Metabase AI service" }),
+      await screen.findByRole("button", { name: "NubrixAI AI service" }),
     );
     expect(
       await screen.findByText(
-        /The simplest way to get started with AI in Metabase/,
+        /The simplest way to get started with AI in NubrixAI/,
       ),
     ).toBeInTheDocument();
 
@@ -305,7 +305,7 @@ describe("AIConfigStep", () => {
     await userEvent.click(screen.getByRole("button", { name: "Connect" }));
 
     expect(
-      await screen.findByText("Connected to Metabase AI service"),
+      await screen.findByText("Connected to NubrixAI AI service"),
     ).toBeInTheDocument();
     expect(
       fetchMock.callHistory.called("path:/api/llm/providers", {

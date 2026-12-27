@@ -58,7 +58,7 @@ describe("MetabotEmbed", () => {
       await userEvent.hover(runButton);
       const tooltip = await screen.findByRole("tooltip");
       expect(
-        within(tooltip).getByText("Metabot is disabled"),
+        within(tooltip).getByText("Nubrix Bot is disabled"),
       ).toBeInTheDocument();
     });
   });

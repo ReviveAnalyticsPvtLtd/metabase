@@ -83,7 +83,7 @@ export function isEmbedding() {
 }
 
 /**
- * Detect if this page is self embed within Metabase (embed preview).
+ * Detect if this page is self embed within NubrixAI (embed preview).
  * As data apps are also rendered inside metabase, we check that it's not the data app environment
  */
 export function isEmbedPreview() {

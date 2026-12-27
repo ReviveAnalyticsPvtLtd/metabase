@@ -251,14 +251,14 @@ describe("ProfileLink", () => {
   });
 
   describe("help submenu", () => {
-    describe("'How to use Metabase' link", () => {
+    describe("'How to use NubrixAI' link", () => {
       it("should render if the instance was created more than 30 days ago", async () => {
         await setup({
           instanceCreationDate: dayjs().subtract(42, "days").toISOString(),
         });
         await openHelpSubmenu();
 
-        expect(screen.getByText("How to use Metabase")).toBeInTheDocument();
+        expect(screen.getByText("How to use NubrixAI")).toBeInTheDocument();
       });
 
       it("should not render for new instances (younger than 30 days)", async () => {
@@ -268,7 +268,7 @@ describe("ProfileLink", () => {
         await openHelpSubmenu();
 
         expect(
-          screen.queryByText("How to use Metabase"),
+          screen.queryByText("How to use NubrixAI"),
         ).not.toBeInTheDocument();
       });
     });

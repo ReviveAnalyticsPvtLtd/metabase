@@ -152,7 +152,7 @@ describe("scenarios > embedding > sdk iframe embedding > authentication", () => 
     frame.within(() => {
       cy.findByTestId("sdk-error-container")
         .findByText(
-          "Failed to authenticate using an existing Metabase user session.",
+          "Failed to authenticate using an existing NubrixAI user session.",
         )
         .should("be.visible");
 

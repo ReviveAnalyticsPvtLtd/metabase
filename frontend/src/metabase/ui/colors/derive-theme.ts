@@ -33,7 +33,7 @@ export function deriveFullMetabaseTheme({
   const baseTheme = getThemeFromColorScheme(colorScheme);
 
   // Filter out protected colors from embedding theme overrides.
-  // Some colors (such as the Metabase brand color) should not be modifiable.
+  // Some colors (such as the NubrixAI brand color) should not be modifiable.
   const filteredEmbeddingColors = _.omit(
     embeddingThemeOverride?.colors,
     ...PROTECTED_COLORS,

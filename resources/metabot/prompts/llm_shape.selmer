@@ -276,7 +276,7 @@ The question is visualized as follows:
 {% if user_glossary_rows %}
 
 ### Glossary Terms
-The user's company has the following glossary terms defined in Metabase. Use these to understand specific terminology
+The user's company has the following glossary terms defined in NubrixAI. Use these to understand specific terminology
 or jargon that may be relevant to the user's questions.
 | term | definition |
 |---|---|

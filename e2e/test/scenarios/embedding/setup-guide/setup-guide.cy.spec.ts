@@ -23,7 +23,7 @@ describe("scenarios - setup guide", () => {
         .click();
 
       cy.findByTestId("embedding-hub-main")
-        .findByRole("heading", { name: "Get started with Metabase Embedding" })
+        .findByRole("heading", { name: "Get started with NubrixAI Embedding" })
         .should("exist");
     });
 
@@ -1483,7 +1483,7 @@ describe("scenarios - setup guide", () => {
 
       H.main()
         .findByText(
-          "None of your databases support connection impersonation. Pick a different data segregation strategy in the previous step, or connect a new database in the Database settings before proceeding. Metabase connects to more than 15 popular databases.",
+          "None of your databases support connection impersonation. Pick a different data segregation strategy in the previous step, or connect a new database in the Database settings before proceeding. NubrixAI connects to more than 15 popular databases.",
         )
         .should("be.visible");
 

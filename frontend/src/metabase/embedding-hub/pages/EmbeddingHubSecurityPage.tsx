@@ -50,7 +50,7 @@ export function EmbeddingHubSecurityPage() {
 
       {!hasSimpleEmbedding && (
         <EmbeddingHubUpsellBanner
-          title={t`Upgrade to Metabase Pro to access the SDK for React and more advanced options.`}
+          title={t`Upgrade to NubrixAI Pro to access the SDK for React and more advanced options.`}
           campaign={UPSELL_CAMPAIGN}
           location={UPSELL_LOCATION}
         />

@@ -109,7 +109,7 @@ describe("useInlineSQLPrompt", () => {
     setup();
 
     expect(await screen.findByText("SELECT")).toBeInTheDocument();
-    const button = await screen.findByLabelText("Ask Metabot");
+    const button = await screen.findByLabelText("Ask Nubrix Bot");
     expect(button).toHaveAttribute("aria-pressed", "false");
     expect(
       screen.queryByTestId("metabot-inline-sql-prompt"),
@@ -145,6 +145,6 @@ describe("useInlineSQLPrompt", () => {
     setup({ isMetabotEnabled: false });
 
     expect(await screen.findByLabelText("Auto-format")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Ask Metabot")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ask Nubrix Bot")).not.toBeInTheDocument();
   });
 });

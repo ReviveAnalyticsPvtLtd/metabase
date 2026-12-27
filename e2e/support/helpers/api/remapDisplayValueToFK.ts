@@ -2,7 +2,7 @@
  * API helper.
  * @see {@link https://www.metabase.com/docs/latest/api/field#post-apifieldiddimension API Documentation}
  *
- * @summary Remap a field display value to a foreign key using Metabase API.
+ * @summary Remap a field display value to a foreign key using NubrixAI API.
  *
  * Both `display_value` and `fk` are expected to be field IDs.
  * You can get them from `e2e/support/cypress_sample_database.json`

@@ -571,7 +571,7 @@ describe("MonitorLayout", () => {
     ["AI features are disabled", { aiFeaturesEnabled: false }],
     ["the AI provider is not configured", { isConfigured: false }],
   ])(
-    "keeps Metabot analytics links visible when %s",
+    "keeps Nubrix Bot analytics links visible when %s",
     async (_label, settings) => {
       setup({
         tokenFeatures: { audit_app: true, ai_controls: true },

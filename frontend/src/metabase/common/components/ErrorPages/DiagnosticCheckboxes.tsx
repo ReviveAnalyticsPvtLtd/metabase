@@ -49,7 +49,7 @@ export const DiagnosticCheckboxes = ({
     <FormCheckbox
       name="bugReportDetails"
       // eslint-disable-next-line metabase/no-literal-metabase-strings -- this is a hidden section of bug report
-      label={c("{0} is the name of the application, usually 'Metabase'")
+      label={c("{0} is the name of the application, usually 'NubrixAI'")
         .t`${applicationName} instance version information`}
     />
   </Stack>

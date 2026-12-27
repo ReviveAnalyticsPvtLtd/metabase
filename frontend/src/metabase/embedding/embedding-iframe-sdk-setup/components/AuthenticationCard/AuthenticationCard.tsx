@@ -58,7 +58,7 @@ export const AuthenticationCard = () => {
                 value="sso"
                 label={
                   // eslint-disable-next-line metabase/no-literal-metabase-strings -- Public Facing string
-                  t`Metabase account (SSO)`
+                  t`NubrixAI account (SSO)`
                 }
                 disabled={!isSimpleEmbedFeatureAvailable}
               />

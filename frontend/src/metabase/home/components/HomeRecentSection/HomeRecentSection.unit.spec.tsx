@@ -45,7 +45,7 @@ describe("HomeRecentSection", () => {
         }),
       });
 
-      expect(screen.getByText("Metabase tips")).toBeInTheDocument();
+      expect(screen.getByText("NubrixAI tips")).toBeInTheDocument();
     });
 
     it("should not show a help link for regular users", async () => {
@@ -56,7 +56,7 @@ describe("HomeRecentSection", () => {
         }),
       });
 
-      expect(screen.queryByText("Metabase tips")).not.toBeInTheDocument();
+      expect(screen.queryByText("NubrixAI tips")).not.toBeInTheDocument();
     });
   });
 

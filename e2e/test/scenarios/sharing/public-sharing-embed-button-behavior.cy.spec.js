@@ -195,7 +195,7 @@ describe("Embed JS modal display", () => {
 
       H.openSharingMenu("Embed");
 
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
 
       H.embedModalEnableEmbeddingCard().within(() => {
         cy.findByText(/modular embedding/).should("be.visible");

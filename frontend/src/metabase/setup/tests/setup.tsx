@@ -49,7 +49,7 @@ const ANTHROPIC_TYPE = createMockLlmProviderType({
 
 const METABASE_TYPE = createMockLlmProviderType({
   type: "metabase",
-  label: "Metabase AI service",
+  label: "NubrixAI AI service",
   managed: true,
   singleton: true,
   fields: [],

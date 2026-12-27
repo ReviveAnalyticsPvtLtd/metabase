@@ -496,7 +496,7 @@ describe("scenarios > embedding-sdk > editable-dashboard", () => {
       cy.signOut();
     });
 
-    it("should not include links to Metabase", () => {
+    it("should not include links to NubrixAI", () => {
       cy.get<string>("@dashboardId").then((dashboardId) => {
         mountSdkContent(
           <EditableDashboard dashboardId={dashboardId} withSubscriptions />,

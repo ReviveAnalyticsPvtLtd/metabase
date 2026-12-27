@@ -407,9 +407,9 @@ describe('questionId: "new"', () => {
 });
 
 // Regression test for EMB-2042: the `useMetabot` hook renders `CurrentChart`
-// via `InteractiveQuestionInternal` with a `query` prop (Metabot's
+// via `InteractiveQuestionInternal` with a `query` prop (Nubrix Bot's
 // `navigate_to` path). When that card is native, the SQL editor must open.
-describe("native query prop (Metabot SQL editor)", () => {
+describe("native query prop (Nubrix Bot SQL editor)", () => {
   const NATIVE_QUERY_PATH = `/question#${utf8_to_b64url(
     JSON.stringify({
       dataset_query: {

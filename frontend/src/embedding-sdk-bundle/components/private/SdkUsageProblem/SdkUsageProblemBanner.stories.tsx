@@ -31,7 +31,7 @@ export const Warning = {
   args: {
     problem: {
       severity: "warning",
-      title: "This embed is powered by the Metabase SDK",
+      title: "This embed is powered by the NubrixAI SDK",
       message: MESSAGE,
     },
   },

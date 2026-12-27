@@ -39,7 +39,7 @@ describe("Inaccessible Onboarding checklist", () => {
     H.visitFullAppEmbeddingUrl({ url: "/", qs: {} });
     cy.findByTestId("main-navbar-root").within(() => {
       cy.findByRole("listitem", { name: "Home" }).should("be.visible");
-      cy.findByRole("listitem", { name: "How to use Metabase" }).should(
+      cy.findByRole("listitem", { name: "How to use NubrixAI" }).should(
         "not.exist",
       );
     });
@@ -55,7 +55,7 @@ describe("Inaccessible Onboarding checklist", () => {
     cy.visit("/");
     cy.findByTestId("main-navbar-root").within(() => {
       cy.findByRole("listitem", { name: "Home" }).should("be.visible");
-      cy.findByRole("listitem", { name: "How to use Metabase" }).should(
+      cy.findByRole("listitem", { name: "How to use NubrixAI" }).should(
         "not.exist",
       );
     });
@@ -70,7 +70,7 @@ describe("Inaccessible Onboarding checklist", () => {
 
     cy.findByTestId("help-submenu")
       .should("contain", "About Acme, corp.")
-      .and("not.contain", "How to use Metabase");
+      .and("not.contain", "How to use NubrixAI");
   });
 });
 
@@ -89,10 +89,10 @@ describe("Onboarding checklist events", () => {
     H.expectNoBadSnowplowEvents();
   });
 
-  it('should track clicking on "How to use Metabase" button', () => {
+  it('should track clicking on "How to use NubrixAI" button', () => {
     cy.visit("/");
     cy.findByTestId("main-navbar-root")
-      .findByRole("listitem", { name: "How to use Metabase" })
+      .findByRole("listitem", { name: "How to use NubrixAI" })
       .click();
     cy.location("pathname").should("eq", "/getting-started");
     H.expectUnstructuredSnowplowEvent({
@@ -129,7 +129,7 @@ describe("Onboarding checklist events", () => {
       // Not strictly necessary but reduces the flakiness by allowing the page to load fully
       cy.findByTestId("main-navbar-root")
         .findByRole("listitem", {
-          name: "How to use Metabase",
+          name: "How to use NubrixAI",
         })
         .should("have.attr", "aria-selected", "true");
 

@@ -322,7 +322,7 @@ const MODEL_NAME = "Test Action Model";
            * `Actions are not enabled for this database` for disabled actions
            */
           cy.findByRole("main").findByText("Create").should("not.exist");
-          cy.findByRole("link", { name: "Powered by Metabase" }).should(
+          cy.findByRole("link", { name: "Powered by NubrixAI" }).should(
             "be.visible",
           );
         });
@@ -382,7 +382,7 @@ const MODEL_NAME = "Test Action Model";
            * `Actions are not enabled for this database` for disabled actions
            */
           cy.findByRole("main").findByText("Create").should("not.exist");
-          cy.findByRole("link", { name: "Powered by Metabase" }).should(
+          cy.findByRole("link", { name: "Powered by NubrixAI" }).should(
             "be.visible",
           );
         });

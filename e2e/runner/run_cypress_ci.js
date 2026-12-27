@@ -53,7 +53,7 @@ if (command === "snapshot") {
   );
 }
 
-// Metabase component or e2e tests
+// NubrixAI component or e2e tests
 if (command === "component") {
   runTests(
     {

@@ -72,7 +72,7 @@ describe("scenarios > data apps > sandbox isolation", () => {
     runProbeExpectingGuard("isolation-react-about-blank");
   });
 
-  it("gates an iframe pointing at Metabase itself", () => {
+  it("gates an iframe pointing at NubrixAI itself", () => {
     setUp();
     runProbeExpectingGuard("isolation-react-src");
   });

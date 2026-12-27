@@ -20,7 +20,7 @@ export const SettingsLicense = () => {
         <SettingHeader
           id="upsell"
           title={t`Looking for more?`}
-          description={t`Metabase is open source and will be free forever – but by upgrading you can have priority support, more tools to help you share your insights with your teams and powerful options to help you create seamless, interactive data experiences for your customers.`}
+          description={t`NubrixAI is open source and will be free forever – but by upgrading you can have priority support, more tools to help you share your insights with your teams and powerful options to help you create seamless, interactive data experiences for your customers.`}
         />
         <Text fw="bold" mt="xxl">{t`Want to know more?`}</Text>
         <Flex mt="lg" justify="space-between">

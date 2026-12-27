@@ -347,7 +347,7 @@ describe("Notebook Editor > Join Step", () => {
     ).toHaveAttribute("data-disabled", "true");
   });
 
-  it("questions from another database should not appear in recents (Metabase#44974)", async () => {
+  it("questions from another database should not appear in recents (NubrixAI#44974)", async () => {
     setup({
       readOnly: false,
       recentItems: [

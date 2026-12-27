@@ -237,7 +237,7 @@ describe("scenarios > dashboard > dashboard cards > click behavior", () => {
 
       // When the default menu is selected, it should've visual cue (metabase#34848)
       cy.get("aside")
-        .findByText("Open the Metabase drill-through menu")
+        .findByText("Open the NubrixAI drill-through menu")
         .parent()
         .parent()
         .should("have.attr", "aria-selected", "true")
@@ -1831,7 +1831,7 @@ describe("scenarios > dashboard > dashboard cards > click behavior", () => {
       clickLineChartPoint();
     });
 
-    it("allows opening custom URL destination that is not a Metabase instance URL using link (metabase#33379)", () => {
+    it("allows opening custom URL destination that is not a NubrixAI instance URL using link (metabase#33379)", () => {
       H.updateSetting("site-url", "https://localhost:4000/subpath");
       const dashboardDetails = {
         enable_embedding: true,
@@ -2923,7 +2923,7 @@ const testChangingBackToDefaultBehavior = () => {
 
   H.getDashboardCard().realHover().icon("click").click();
   cy.get("aside").icon("close").first().click();
-  cy.get("aside").findByText("Open the Metabase drill-through menu").click();
+  cy.get("aside").findByText("Open the NubrixAI drill-through menu").click();
   cy.get("aside").button("Done").click();
 
   H.saveDashboard();

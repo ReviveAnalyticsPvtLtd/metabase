@@ -2,10 +2,10 @@ import type { MetabaseColorKey } from "../types/color-keys";
 
 /**
  * Colors that should not be exposed to modular embedding.
- * For example, the Metabase brand color must not be modifiable.
+ * For example, the NubrixAI brand color must not be modifiable.
  */
 export const PROTECTED_COLORS = [
-  // Metabase's own brand
+  // NubrixAI's own brand
   "metabase-brand", // Legacy
   "core-metabase_brand",
 

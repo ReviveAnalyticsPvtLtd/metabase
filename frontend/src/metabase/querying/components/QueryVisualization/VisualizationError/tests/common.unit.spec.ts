@@ -71,9 +71,9 @@ describe("VisualizationError (OSS)", () => {
           },
         },
       });
-      setup({ database, card, errorAction: "Have Metabot fix it" });
+      setup({ database, card, errorAction: "Have Nubrix Bot fix it" });
 
-      expect(screen.getByText("Have Metabot fix it")).toBeInTheDocument();
+      expect(screen.getByText("Have Nubrix Bot fix it")).toBeInTheDocument();
     });
   });
 

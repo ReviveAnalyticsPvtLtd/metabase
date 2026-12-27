@@ -33,7 +33,7 @@ describe("scenarios > admin > permissions > application", () => {
       cy.findAllByText("Applications permissions");
 
       cy.findByText(
-        "Application settings are useful for granting groups access to some, but not all, of Metabase’s administrative features.",
+        "Application settings are useful for granting groups access to some, but not all, of NubrixAI’s administrative features.",
       );
       cy.findByLabelText("Close").click();
     });

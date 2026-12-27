@@ -239,7 +239,7 @@ describe("admin > custom visualizations", () => {
       });
 
       H.main()
-        .findByText(/^Requires Metabase /)
+        .findByText(/^Requires NubrixAI /)
         .should("be.visible");
     });
 
@@ -678,7 +678,7 @@ describe("admin > custom visualizations", () => {
       });
     });
 
-    it("keeps plugin writes to Metabase settings inside the plugin's namespace", () => {
+    it("keeps plugin writes to NubrixAI settings inside the plugin's namespace", () => {
       H.visitQuestion("@questionId");
       switchToDemoViz();
 

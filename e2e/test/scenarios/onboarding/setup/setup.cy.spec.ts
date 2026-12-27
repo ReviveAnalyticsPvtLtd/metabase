@@ -116,7 +116,7 @@ describe("scenarios > setup", () => {
           cy.findByText("All collection is completely anonymous.");
           // turn collection off, which hides data collection description
           cy.findByLabelText(
-            "Allow Metabase to anonymously collect usage events",
+            "Allow NubrixAI to anonymously collect usage events",
           ).click({ force: true });
 
           cy.findByText("All collection is completely anonymous.").should(
@@ -134,7 +134,7 @@ describe("scenarios > setup", () => {
             "Get infrequent emails about new releases and feature updates.",
           );
 
-          cy.findByText("Take me to Metabase").click();
+          cy.findByText("Take me to NubrixAI").click();
         });
 
         cy.location("pathname").should("eq", "/");
@@ -142,7 +142,7 @@ describe("scenarios > setup", () => {
     );
   });
 
-  it("should set up Metabase without first name and last name (metabase#22754)", () => {
+  it("should set up NubrixAI without first name and last name (metabase#22754)", () => {
     // This is a simplified version of the "scenarios > setup" test
     cy.visit("/");
 
@@ -171,7 +171,7 @@ describe("scenarios > setup", () => {
 
       // Turns off anonymous data collection
       cy.findByLabelText(
-        "Allow Metabase to anonymously collect usage events",
+        "Allow NubrixAI to anonymously collect usage events",
       ).click({ force: true });
 
       cy.findByText("All collection is completely anonymous.").should(
@@ -187,12 +187,12 @@ describe("scenarios > setup", () => {
         "Get infrequent emails about new releases and feature updates.",
       ).click();
 
-      cy.findByText("Take me to Metabase").click();
+      cy.findByText("Take me to NubrixAI").click();
     });
 
     cy.location("pathname").should("eq", "/");
 
-    H.main().findByText("Embed Metabase in your app").should("not.exist");
+    H.main().findByText("Embed NubrixAI in your app").should("not.exist");
 
     cy.wait("@subscribe").then(({ request }) => {
       const formData = request.body;
@@ -287,12 +287,12 @@ describe("scenarios > setup", () => {
 
       cy.findByText("Finish").click();
       cy.findByText("You're all set up!").should("be.visible");
-      cy.findByText("Take me to Metabase").click();
+      cy.findByText("Take me to NubrixAI").click();
     });
 
     cy.location("pathname").should("eq", "/");
     H.main()
-      .findByText("Get started with Embedding Metabase in your app")
+      .findByText("Get started with Embedding NubrixAI in your app")
       .should("be.visible");
   });
 
@@ -336,13 +336,13 @@ describe("scenarios > setup", () => {
       }
 
       cy.findByText("[zz] Finish").click();
-      cy.findByText("[zz] Take me to Metabase").click();
+      cy.findByText("[zz] Take me to NubrixAI").click();
     });
 
     cy.log("Locale is preserved upon successful setup");
     cy.location("pathname").should("eq", "/");
     H.main()
-      .findByText("[zz] Get started with Embedding Metabase in your app")
+      .findByText("[zz] Get started with Embedding NubrixAI in your app")
       .should("be.visible");
   });
 
@@ -389,14 +389,14 @@ describe("scenarios > setup", () => {
         cy.findByText("[zz] I'll activate later").click();
       }
       cy.findByText("[zz] Finish").click();
-      cy.findByText("[zz] Take me to Metabase").click();
+      cy.findByText("[zz] Take me to NubrixAI").click();
     });
 
     cy.location("pathname").should("eq", "/");
 
     cy.log("Verify the final language English (ZZ) is preserved");
     H.main()
-      .findByText("[zz] Get started with Embedding Metabase in your app")
+      .findByText("[zz] Get started with Embedding NubrixAI in your app")
       .should("be.visible");
   });
 
@@ -438,7 +438,7 @@ describe("scenarios > setup", () => {
     // eslint-disable-next-line metabase/no-unsafe-element-filtering
     cy.get("section")
       .last()
-      .findByRole("link", { name: "Take me to Metabase" })
+      .findByRole("link", { name: "Take me to NubrixAI" })
       .click();
 
     // in app
@@ -486,7 +486,7 @@ describe("scenarios > setup", () => {
 
       // Turns off anonymous data collection
       cy.findByLabelText(
-        "Allow Metabase to anonymously collect usage events",
+        "Allow NubrixAI to anonymously collect usage events",
       ).click({ force: true });
 
       cy.findByText("All collection is completely anonymous.").should(
@@ -505,14 +505,14 @@ describe("scenarios > setup", () => {
       // eslint-disable-next-line metabase/no-unsafe-element-filtering
       cy.get("section")
         .last()
-        .findByRole("link", { name: "Take me to Metabase" })
+        .findByRole("link", { name: "Take me to NubrixAI" })
         .click();
     });
 
     cy.location("pathname").should("eq", "/");
 
     H.main()
-      .findByText("Get started with Embedding Metabase in your app")
+      .findByText("Get started with Embedding NubrixAI in your app")
       .should("exist");
 
     // should persist page loads
@@ -525,7 +525,7 @@ describe("scenarios > setup", () => {
     ]);
 
     H.main()
-      .findByText("Get started with Embedding Metabase in your app")
+      .findByText("Get started with Embedding NubrixAI in your app")
       .should("be.visible");
 
     H.main().scrollTo("top");
@@ -535,7 +535,7 @@ describe("scenarios > setup", () => {
     H.popover().findByText("Embedding done, all good").click();
 
     H.main()
-      .findByText("Get started with Embedding Metabase in your app")
+      .findByText("Get started with Embedding NubrixAI in your app")
       .should("not.exist");
   });
 });
@@ -570,7 +570,7 @@ describe("scenarios > setup > AI config step", () => {
       cy.findByRole("button", { name: /Amazon Bedrock/ }).should("be.visible");
       // the managed provider is offered but not connectable without the LLM proxy,
       // which e2e does not configure
-      cy.findByRole("button", { name: /Metabase/ }).should("be.disabled");
+      cy.findByRole("button", { name: /NubrixAI/ }).should("be.disabled");
 
       cy.findByRole("button", { name: /Anthropic/ }).click();
       cy.findByLabelText(/API key/).should("be.visible");
@@ -614,8 +614,8 @@ describe("scenarios > setup > AI config step", () => {
     cy.findByLabelText("Connected to Anthropic").should("be.visible");
   });
 
-  it("should connect the Metabase managed provider during setup", () => {
-    // The "Metabase" provider option is gated on token features read at page
+  it("should connect the NubrixAI managed provider during setup", () => {
+    // The "NubrixAI" provider option is gated on token features read at page
     // bootstrap (plugin init), before any interceptable API call — so patch
     // the server-embedded payload as it is assigned. We can't use
     // `H.activateToken` here because the endpoint requires a user.. which
@@ -647,7 +647,7 @@ describe("scenarios > setup > AI config step", () => {
     const managedConnection = {
       key: "metabase",
       type: "metabase",
-      name: "Metabase AI service",
+      name: "NubrixAI AI service",
       source: "db",
       usable: true,
       env_vars: [],
@@ -698,10 +698,10 @@ describe("scenarios > setup > AI config step", () => {
         default_total_units: 1,
         description: null,
         is_metered: true,
-        name: "Metabase AI Managed",
+        name: "NubrixAI AI Managed",
         product_tiers: [],
         product_type: "metabase-ai-managed",
-        short_name: "Metabase AI Managed",
+        short_name: "NubrixAI AI Managed",
         token_features: [],
         trial_days: null,
       },
@@ -731,7 +731,7 @@ describe("scenarios > setup > AI config step", () => {
       cy.findByLabelText("Confirm your password").type(password);
       cy.button("Next").click();
 
-      cy.findByLabelText("What will you use Metabase for?").should(
+      cy.findByLabelText("What will you use NubrixAI for?").should(
         "be.visible",
       );
       cy.button("Next").click();
@@ -746,9 +746,9 @@ describe("scenarios > setup > AI config step", () => {
     startAiConfigStep();
 
     cy.findByLabelText("Connect to an AI provider").within(() => {
-      cy.findByRole("button", { name: /Metabase/ }).click();
+      cy.findByRole("button", { name: /NubrixAI/ }).click();
       cy.findByText(
-        /The simplest way to get started with AI in Metabase/,
+        /The simplest way to get started with AI in NubrixAI/,
       ).should("be.visible");
       cy.findByText(/You get 1M tokens for free/).should("be.visible");
       cy.button("Connect").click();
@@ -757,7 +757,7 @@ describe("scenarios > setup > AI config step", () => {
     cy.wait("@connectManaged")
       .its("request.body")
       .should("deep.equal", { type: "metabase" });
-    cy.findByLabelText("Connected to Metabase AI service").should("be.visible");
+    cy.findByLabelText("Connected to NubrixAI AI service").should("be.visible");
   });
 
   it("should not offer the step when AI features are disabled", () => {
@@ -807,7 +807,7 @@ describe("scenarios > setup (EE)", () => {
       cy.button("Activate").click();
 
       cy.findByText("Finish").click();
-      cy.findByText("Take me to Metabase").click();
+      cy.findByText("Take me to NubrixAI").click();
     });
 
     cy.intercept("/api/premium-features/token/status").as("tokenStatus");
@@ -854,7 +854,7 @@ describe("scenarios > setup", () => {
         company_name: "Epic team",
       });
 
-      cy.findByText("What will you use Metabase for?").should("exist");
+      cy.findByText("What will you use NubrixAI for?").should("exist");
       H.expectUnstructuredSnowplowEvent({
         event: "step_seen",
         step_number: 2,
@@ -961,7 +961,7 @@ describe("scenarios > setup", () => {
 
 const skipWelcomePage = () => {
   cy.findByTestId("welcome-page").within(() => {
-    cy.findByText("Welcome to Metabase");
+    cy.findByText("Welcome to NubrixAI");
     cy.findByText("Let's get started").click();
   });
 };
@@ -1044,7 +1044,7 @@ const navigateToDatabaseStep = () => {
     cy.button("Next").click();
 
     cy.log("Just go through the usage questionnaire");
-    cy.findByLabelText("What will you use Metabase for?").should("be.visible");
+    cy.findByLabelText("What will you use NubrixAI for?").should("be.visible");
     cy.button("Next").click();
   });
 

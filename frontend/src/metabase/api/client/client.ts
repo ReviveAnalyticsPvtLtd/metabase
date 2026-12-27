@@ -48,7 +48,7 @@ export class ApiClient extends EventEmitter<EventMap> {
 
     const locale = getLocaleHeader();
     if (locale) {
-      headers["X-Metabase-Locale"] = locale;
+      headers["X-NubrixAI-Locale"] = locale;
     }
 
     const traceparent = getTraceparentHeader();
@@ -114,7 +114,7 @@ export class ApiClient extends EventEmitter<EventMap> {
       }
 
       if (!ok) {
-        const metabaseVersion = response.headers.get("X-Metabase-Version");
+        const metabaseVersion = response.headers.get("X-NubrixAI-Version");
         this.emit("responseError", { metabaseVersion });
         throw { status, data: body };
       }

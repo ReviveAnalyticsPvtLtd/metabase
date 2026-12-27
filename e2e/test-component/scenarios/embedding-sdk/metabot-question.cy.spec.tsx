@@ -39,7 +39,7 @@ const adHocQuestionPath = `/question#${btoa(
 const metabotResponse = H.createMetabotSSEBody(
   H.metabotTextPart(`Here is the [question link](${adHocQuestionPath})`),
 );
-// Metabot surfaces a chart to the SDK via a `generated_entity` card data part.
+// Nubrix Bot surfaces a chart to the SDK via a `generated_entity` card data part.
 const metabotResponseWithChart = H.createMetabotSSEBody(
   H.metabotTextPart(`Here is the [question link](${adHocQuestionPath})`),
   H.metabotDataPart("generated_entity", generatedCard),
@@ -100,7 +100,7 @@ describe("scenarios > embedding-sdk > metabot-question", () => {
     mockAuthProviderAndJwtSignIn();
   };
 
-  it("should show the SQL editor when Metabot generates a native query", () => {
+  it("should show the SQL editor when Nubrix Bot generates a native query", () => {
     setup(metabotResponseWithSqlEditor);
 
     mountSdkContent(<MetabotQuestion />);
@@ -392,7 +392,7 @@ describe("scenarios > embedding-sdk > metabot-question > enablement", () => {
     mountSdkContent(<MetabotQuestion />);
 
     getSdkRoot().within(() => {
-      cy.findByText("Metabot is not enabled for embedded analytics.").should(
+      cy.findByText("Nubrix Bot is not enabled for embedded analytics.").should(
         "be.visible",
       );
       cy.findByTestId("metabot-question-container").should("not.exist");

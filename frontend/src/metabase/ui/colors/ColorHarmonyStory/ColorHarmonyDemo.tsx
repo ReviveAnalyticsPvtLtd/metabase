@@ -109,7 +109,7 @@ export function ColorHarmonyDemo() {
               <Text size="xs" c="text-secondary" lh={1.5}>
                 The embedding theme editor (Admin → Embedding → Themes) lets
                 admins create named themes that their customers&apos; embedded
-                Metabase will adopt. Hand-picking twelve colors that work
+                NubrixAI will adopt. Hand-picking twelve colors that work
                 together is tedious and easy to get wrong, so the editor seeds
                 the secondary palette from the brand color via this harmony:
                 filter and summarize sit on perpendicular axes (square), charts

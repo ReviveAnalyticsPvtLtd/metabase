@@ -56,7 +56,7 @@ describe("Admin Settings Routing - Enterprise without features", () => {
       async ({ path }) => {
         await setup({ isAdmin: true, initialRoute: path });
         expect(
-          await screen.findByText("Make Metabase look like you"),
+          await screen.findByText("Make NubrixAI look like you"),
         ).toBeInTheDocument();
       },
     );

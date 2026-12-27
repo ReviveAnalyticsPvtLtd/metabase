@@ -611,7 +611,7 @@ describe("scenarios > embedding > dashboard parameters", () => {
     cy.findByTestId("export-as-pdf-button").should("be.visible").click();
   });
 
-  it("should send 'X-Metabase-Client' header for api requests", () => {
+  it("should send 'X-NubrixAI-Client' header for api requests", () => {
     cy.intercept("GET", "api/embed/dashboard/*").as("getEmbeddedDashboard");
 
     cy.get("@dashboardId").then((dashboardId) => {
@@ -842,7 +842,7 @@ describe("scenarios > embedding > dashboard appearance", () => {
       cy.get("@previewEmbedSpy").should("have.callCount", 1);
 
       cy.log(
-        'Embed preview requests should not have "X-Metabase-Client: embedding-iframe" header (EMB-930)',
+        'Embed preview requests should not have "X-NubrixAI-Client: embedding-iframe" header (EMB-930)',
       );
       cy.get("@previewEmbed").then(({ request }) => {
         expect(request?.headers?.["x-metabase-client"]).to.not.equal(

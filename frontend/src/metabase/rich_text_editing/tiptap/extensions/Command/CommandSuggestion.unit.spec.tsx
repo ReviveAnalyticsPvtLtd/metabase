@@ -435,19 +435,19 @@ describe("CommandSuggestion", () => {
     });
 
     describe("when no metabot command is provided", () => {
-      it("should show all available commands except Metabot", async () => {
+      it("should show all available commands except Nubrix Bot", async () => {
         setup({ metabotCommand: null });
 
-        expect(screen.queryByText("Ask Metabot")).not.toBeInTheDocument();
+        expect(screen.queryByText("Ask Nubrix Bot")).not.toBeInTheDocument();
         await expectStandardCommandsToBePresent();
       });
     });
 
     describe("when a metabot command is provided", () => {
-      it("should show all available commands including Metabot", async () => {
-        setup({ metabotCommand: { name: "Metabot" } });
+      it("should show all available commands including Nubrix Bot", async () => {
+        setup({ metabotCommand: { name: "Nubrix Bot" } });
 
-        expect(await screen.findByText("Ask Metabot")).toBeInTheDocument();
+        expect(await screen.findByText("Ask Nubrix Bot")).toBeInTheDocument();
         await expectStandardCommandsToBePresent();
       });
 

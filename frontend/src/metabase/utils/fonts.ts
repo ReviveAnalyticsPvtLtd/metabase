@@ -2,7 +2,7 @@ import type { MetabaseFontFamily } from "metabase-types/api/fonts";
 
 type PredefinedFontName = Exclude<MetabaseFontFamily, "Custom">;
 
-// NOTE: This map is NOT the source of truth for the fonts Metabase ships.
+// NOTE: This map is NOT the source of truth for the fonts NubrixAI ships.
 // The canonical list is computed by `src/metabase/util/fonts.clj`, which
 // scans `resources/frontend_client/app/fonts/` at runtime and exposes the
 // result via the `available-fonts` setting — that's what populates the

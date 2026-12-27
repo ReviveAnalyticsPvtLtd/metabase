@@ -15,7 +15,7 @@ describe("ProviderTypeIcon", () => {
     reinitialize();
   });
 
-  it("renders the Metabase logo for the managed provider", () => {
+  it("renders the NubrixAI logo for the managed provider", () => {
     renderWithProviders(<ProviderTypeIcon type="metabase" />);
 
     expect(screen.getByTestId("main-logo")).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("ProviderTypeIcon", () => {
     expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
   });
 
-  it("keeps the Metabase mark on a whitelabelled instance", () => {
+  it("keeps the NubrixAI mark on a whitelabelled instance", () => {
     // mockSettings feeds the settings singleton hasPremiumFeature reads, so the token has to
     // land before the plugin initializes or it never registers its logo
     const settingsState = mockSettings(

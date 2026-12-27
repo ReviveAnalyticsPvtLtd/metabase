@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { t } from "ttag";
 
-import { ForwardRefLink } from "metabase/common/components/Link";
 import { getUserCanWriteToCollections } from "metabase/current-user";
 import { NewMenuItemAIExploration } from "metabase/metabot/components/NewMenuItemAIExploration";
 import { useUserMetabotPermissions } from "metabase/metabot/hooks";
@@ -54,35 +53,41 @@ export const NewItemMenuView = ({
     }
 
     if (hasDataAccess) {
+      const chartUrl = Urls.newQuestion({
+        mode: "notebook",
+        creationType: "custom_question",
+        collectionId,
+        cardType: "question",
+      });
       items.push(
         <Menu.Item
-          key="question"
-          component={ForwardRefLink}
-          to={Urls.newQuestion({
-            mode: "notebook",
-            creationType: "custom_question",
-            collectionId,
-            cardType: "question",
-          })}
+          key="chart"
+          onClick={() => {
+            trackNewMenuItemClicked("question");
+            window.location.assign(chartUrl);
+          }}
           leftSection={<Icon name="insight" />}
         >
-          {t`Analysis`}
+          {t`Chart`}
         </Menu.Item>,
       );
     }
 
     if (hasNativeWrite) {
+      const nativeUrl = Urls.newQuestion({
+        DEPRECATED_RAW_MBQL_type: "native",
+        creationType: "native_question",
+        collectionId,
+        cardType: "question",
+        DEPRECATED_RAW_MBQL_databaseId: lastUsedDatabaseId || undefined,
+      });
       items.push(
         <Menu.Item
           key="native"
-          component={ForwardRefLink}
-          to={Urls.newQuestion({
-            DEPRECATED_RAW_MBQL_type: "native",
-            creationType: "native_question",
-            collectionId,
-            cardType: "question",
-            DEPRECATED_RAW_MBQL_databaseId: lastUsedDatabaseId || undefined,
-          })}
+          onClick={() => {
+            trackNewMenuItemClicked("native-query");
+            window.location.assign(nativeUrl);
+          }}
           leftSection={<Icon name="sql" />}
         >
           {hasDatabaseWithJsonEngine ? t`Native query` : t`SQL query`}
@@ -108,8 +113,7 @@ export const NewItemMenuView = ({
     items.push(
       <Menu.Item
         key="document"
-        component={ForwardRefLink}
-        to="/document/new"
+        onClick={() => window.location.assign("/document/new")}
         leftSection={<Icon name="document" />}
       >
         {t`Document`}

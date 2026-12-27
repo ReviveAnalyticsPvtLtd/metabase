@@ -29,7 +29,7 @@ export const Markdown = {
   render: Template,
 
   args: {
-    children: `![Metabase logo](https://www.metabase.com/images/logo.svg)
+    children: `![NubrixAI logo](https://www.metabase.com/images/logo.svg)
 
   # New version
 

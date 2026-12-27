@@ -18,7 +18,7 @@ describe("Add data modal (Starter: hosted instance without the attached DWH)", (
       // A single button matching the CSV tab, not the old bulleted banner. With
       // no in-app add-on it links to the store.
       const upsellLink = await screen.findByRole("link", {
-        name: /Add Metabase Storage/,
+        name: /Add NubrixAI Storage/,
       });
       const href = new URL(upsellLink.getAttribute("href") ?? "");
       expect(href.origin + href.pathname).toBe(
@@ -43,12 +43,12 @@ describe("Add data modal (Starter: hosted instance without the attached DWH)", (
 
       // Purchasable in-app: opens the confirmation instead of linking out.
       const addButton = await screen.findByRole("button", {
-        name: /Add Metabase Storage/,
+        name: /Add NubrixAI Storage/,
       });
       await userEvent.click(addButton);
 
       const modal = await screen.findByRole("dialog", {
-        name: "Add Metabase Storage",
+        name: "Add NubrixAI Storage",
       });
       expect(
         within(modal).getByText(
@@ -99,7 +99,7 @@ describe("Add data modal (Pro: hosted instance with the attached DWH)", () => {
     ).toBeInTheDocument();
     expect(
       within(alert).getByText(
-        "Please check that the folder is shared with the Metabase Service Account.",
+        "Please check that the folder is shared with the NubrixAI Service Account.",
       ),
     ).toBeInTheDocument();
   });
@@ -156,7 +156,7 @@ describe("Add data modal (Pro: hosted instance with the attached DWH)", () => {
     ).toBeInTheDocument();
     expect(
       within(alert).getByText(
-        "Please check that the folder is shared with the Metabase Service Account.",
+        "Please check that the folder is shared with the NubrixAI Service Account.",
       ),
     ).toBeInTheDocument();
   });
@@ -178,7 +178,7 @@ describe("Add data modal (Pro: hosted instance with the attached DWH)", () => {
     ).toBeInTheDocument();
     expect(
       within(alert).getByText(
-        "Metabase Storage is full. Add more storage to continue syncing.",
+        "NubrixAI Storage is full. Add more storage to continue syncing.",
       ),
     ).toBeInTheDocument();
 
@@ -247,10 +247,10 @@ describe("Add data modal (hosted instance whose storage never materialized)", ()
     ).not.toBeInTheDocument();
     // Already bought, so it must be offered neither as button nor store link.
     expect(
-      screen.queryByRole("button", { name: /Add Metabase Storage/ }),
+      screen.queryByRole("button", { name: /Add NubrixAI Storage/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /Add Metabase Storage/ }),
+      screen.queryByRole("link", { name: /Add NubrixAI Storage/ }),
     ).not.toBeInTheDocument();
   });
 

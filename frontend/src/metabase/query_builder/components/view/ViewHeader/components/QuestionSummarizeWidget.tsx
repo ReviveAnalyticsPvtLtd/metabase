@@ -51,7 +51,7 @@ export function QuestionSummarizeWidget({
         section: ViewTitleHeaderS.ActionButtonSection,
       }}
     >
-      {t`Summarize`}
+      {t`Measure & group by`}
     </Button>
   );
 }

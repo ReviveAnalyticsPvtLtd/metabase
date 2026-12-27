@@ -27,7 +27,6 @@
 /.babel_cache
 /.env*
 !/.env.example
-/resources/nubrix/connectors.edn
 /.envrc
 /.workmux.yaml
 /.lein-env
@@ -218,3 +217,6 @@ dependency-graph.json
 
 # mage modules-tree --html output
 /modules.html
+
+/resources/nubrix/connectors.edn
+._*

@@ -21,7 +21,7 @@ export function AIModelSettingsSection({ id }: { id?: string }) {
         <LlmModelPicker
           settingKey="llm-metabot-provider"
           label={t`Default model`}
-          description={t`Metabot, AI explorations and SQL generation all run on this model.`}
+          description={t`Nubrix Bot, AI explorations and SQL generation all run on this model.`}
         />
         {supportsFastMode && (
           <AdminSettingInput

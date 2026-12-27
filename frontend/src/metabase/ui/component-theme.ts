@@ -21,7 +21,7 @@ export type ChartColor =
     };
 
 /**
- * Theme options for customizing specific Metabase
+ * Theme options for customizing specific NubrixAI
  * components and visualizations.
  *
  * @privateRemarks
@@ -197,7 +197,7 @@ const FONT_SIZES = {
 };
 
 /**
- * Default theme options for Metabase components.
+ * Default theme options for NubrixAI components.
  *
  * While these theme options are primarily used by the React Embedding SDK
  * to provide extra customization for SDK users,

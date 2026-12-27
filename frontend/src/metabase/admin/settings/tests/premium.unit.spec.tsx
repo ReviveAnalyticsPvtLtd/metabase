@@ -63,7 +63,7 @@ describe("Admin Settings Routing - Enterprise with all features", () => {
       features: { hosting: false },
     });
     expect(
-      await screen.findByText("Migrate to Metabase Cloud"),
+      await screen.findByText("Migrate to NubrixAI Cloud"),
     ).toBeInTheDocument();
   });
 

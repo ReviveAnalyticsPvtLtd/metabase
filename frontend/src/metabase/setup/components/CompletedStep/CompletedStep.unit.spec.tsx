@@ -44,13 +44,13 @@ describe("CompletedStep", () => {
         "Get infrequent emails about new releases and feature updates.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Take me to Metabase")).toBeInTheDocument();
+    expect(screen.getByText("Take me to NubrixAI")).toBeInTheDocument();
   });
 
   it("should offer to set up AI", () => {
     setup();
 
-    expect(screen.getByText("Want to use AI in Metabase?")).toBeInTheDocument();
+    expect(screen.getByText("Want to use AI in NubrixAI?")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Set up AI" })).toBeEnabled();
   });
 

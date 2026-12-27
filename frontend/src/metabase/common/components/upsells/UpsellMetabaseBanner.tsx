@@ -22,8 +22,8 @@ export function UpsellMetabaseBanner() {
       fullWidth
       onClick={triggerUpsellFlow}
     >
-      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell referencing the Metabase brand, only visible to admins */}
-      {t`The “Powered by Metabase” banner appears on all guest embeds created with your current version. Upgrade to remove it (and customize a lot more)`}
+      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell referencing the NubrixAI brand, only visible to admins */}
+      {t`The “Powered by NubrixAI” banner appears on all guest embeds created with your current version. Upgrade to remove it (and customize a lot more)`}
     </UpsellCard>
   );
 }

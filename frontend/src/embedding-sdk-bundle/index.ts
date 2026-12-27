@@ -1,7 +1,7 @@
 /* eslint-disable import/order */
 
 // Must run before any dynamic import(): sets webpack's runtime publicPath so
-// on-demand chunks load from the Metabase-hosted SDK asset directory.
+// on-demand chunks load from the NubrixAI-hosted SDK asset directory.
 import "./lib/sdk-public-path";
 
 import { EMBEDDING_SDK_CONFIG } from "metabase/embedding-sdk/config";

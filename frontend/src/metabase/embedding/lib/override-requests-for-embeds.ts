@@ -221,7 +221,7 @@ const EMBED_API_BASE_PATTERN = /^\/api\/embed(?=\/|$)/;
 const EMBED_PREVIEW_API_BASE = "/api/preview_embed";
 
 /**
- * In an embed preview (Metabase iframed in itself) the embed endpoints live
+ * In an embed preview (NubrixAI iframed in itself) the embed endpoints live
  * under `/api/preview_embed` instead of `/api/embed`. Rewriting the base here
  * lets call sites hardcode `/api/embed` and stay preview-agnostic. The pattern
  * is anchored at the start so only the base path is replaced.

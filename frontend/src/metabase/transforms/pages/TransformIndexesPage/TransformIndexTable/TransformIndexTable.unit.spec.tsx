@@ -126,7 +126,7 @@ describe("TransformIndexTable", () => {
     await userEvent.hover(getIcon("info_outline"));
     expect(
       await screen.findByText(
-        "This index was created by Metabase and is reapplied each time the transform runs",
+        "This index was created by NubrixAI and is reapplied each time the transform runs",
       ),
     ).toBeInTheDocument();
   });
@@ -145,7 +145,7 @@ describe("TransformIndexTable", () => {
     expect(screen.getByText("Unmanaged")).toBeInTheDocument();
     await userEvent.hover(getIcon("info_outline"));
     expect(
-      await screen.findByText("This index was created outside of Metabase"),
+      await screen.findByText("This index was created outside of NubrixAI"),
     ).toBeInTheDocument();
   });
 

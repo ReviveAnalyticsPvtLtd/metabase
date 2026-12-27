@@ -24,7 +24,7 @@ export type {
 } from "metabase/embedding-sdk/types/question";
 
 /**
- * Represents the identifier for a question in the Metabase SDK.
+ * Represents the identifier for a question in the NubrixAI SDK.
  *
  * @example
  * ```typescript

@@ -52,8 +52,8 @@ export const UpsellUsageAnalytics = (
         lh="1.5rem"
         styles={{ root: { paddingInlineStart: "var(--mantine-spacing-xxl)" } }}
       >
-        {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for Metabase Pro, only visible to admins */}
-        {t`Get detailed reports for tracking Metabase content usage, performance, and configuration changes.`}{" "}
+        {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for NubrixAI Pro, only visible to admins */}
+        {t`Get detailed reports for tracking NubrixAI content usage, performance, and configuration changes.`}{" "}
         <ExternalLink href={usageAnalyticsUrl}>{t`Learn more`}</ExternalLink>
       </Text>
     </Box>

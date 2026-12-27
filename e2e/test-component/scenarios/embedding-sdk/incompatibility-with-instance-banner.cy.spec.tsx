@@ -14,7 +14,7 @@ const mockIncompatibleMetabaseVersion = () => {
     req.reply({
       statusCode: 500,
       headers: {
-        "X-Metabase-Version": "v0.0.0", // incompatible version
+        "X-NubrixAI-Version": "v0.0.0", // incompatible version
       },
       body: req.body,
     });

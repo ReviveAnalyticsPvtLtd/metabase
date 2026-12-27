@@ -73,12 +73,12 @@ export const ossRoutes: RouteMap = {
   license: { path: "/license", testPattern: /Looking for more/i },
   appearance: {
     path: "/appearance",
-    testPattern: /Make Metabase look like you/i,
+    testPattern: /Make NubrixAI look like you/i,
   },
-  cloud: { path: "/cloud", testPattern: /Migrate to Metabase Cloud/i },
+  cloud: { path: "/cloud", testPattern: /Migrate to NubrixAI Cloud/i },
   remoteSync: {
     path: "/remote-sync",
-    testPattern: /Manage your Metabase content in Git/i,
+    testPattern: /Manage your NubrixAI content in Git/i,
   },
 };
 

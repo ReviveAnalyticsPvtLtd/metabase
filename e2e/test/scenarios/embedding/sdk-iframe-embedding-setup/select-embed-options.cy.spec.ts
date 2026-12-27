@@ -232,7 +232,7 @@ describe(suiteTitle, () => {
       cy.button("Back").click();
       cy.button("Back").click();
 
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
     });
 
     embedModalEnableEmbedding();
@@ -605,7 +605,7 @@ describe(suiteTitle, () => {
       cy.button("Back").click();
       cy.button("Back").click();
 
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
     });
 
     embedModalEnableEmbedding();
@@ -726,7 +726,7 @@ describe(suiteTitle, () => {
 
       cy.findByText("Back").click();
 
-      cy.findByText("Metabot").click();
+      cy.findByText("Nubrix Bot").click();
       cy.findByText("Next").click();
 
       cy.findByTestId("behavior-docs-link").should("not.exist");
@@ -1007,7 +1007,7 @@ describe(suiteTitle, () => {
     cy.wait("@persistSettings");
   });
 
-  it("can toggle the Metabot layout from auto to stacked to sidebar", () => {
+  it("can toggle the Nubrix Bot layout from auto to stacked to sidebar", () => {
     navigateToEmbedOptionsStep({ experience: "metabot" });
 
     getEmbedSidebar().findByLabelText("Auto").should("be.checked");

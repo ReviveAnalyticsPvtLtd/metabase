@@ -361,7 +361,7 @@ describe("ProviderConnectionForm editing a fixed-catalog connection", () => {
     );
   });
 
-  it("starts the model picker on the probed model when Metabot points at another connection", async () => {
+  it("starts the model picker on the probed model when Nubrix Bot points at another connection", async () => {
     setupGoogle(
       createMockLlmProviderConnection({
         key: "google",

@@ -185,7 +185,7 @@ export const createMockSettings = (
   "application-font": "Lato",
   "application-font-files": [],
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- This is a mock
-  "application-name": "Metabase",
+  "application-name": "NubrixAI",
   "application-favicon-url": "",
   "available-fonts": [],
   "available-locales": [
@@ -383,7 +383,7 @@ export const createMockSettings = (
   "ai-features-enabled?": true,
   "agent-api-enabled?": true,
   "metabot-enabled?": true,
-  "metabot-name": "Metabot",
+  "metabot-name": "Nubrix Bot",
   "metabot-icon": "metabot",
   "metabot-show-illustrations": true,
   "metabot-limit-unit": "tokens",

@@ -60,7 +60,7 @@ export async function requestAsAdmin({
 
   return send(url, {
     method,
-    headers: { "X-Metabase-Session": sessionId },
+    headers: { "X-NubrixAI-Session": sessionId },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }

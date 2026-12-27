@@ -25,7 +25,7 @@ export const UI_CREDENTIAL_VALIDITY_MS = 4.5 * 60 * 1000;
  */
 export const UI_CREDENTIAL_REFRESH_MAX_FAILURES = 2;
 
-/** Server tool that issues a fresh scoped credential for any Metabase MCP App. */
+/** Server tool that issues a fresh scoped credential for any NubrixAI MCP App. */
 export const UI_CREDENTIAL_REFRESH_TOOL = "refresh_ui_credential";
 
 /** Metadata key that stores UI credential for MCP Apps. */

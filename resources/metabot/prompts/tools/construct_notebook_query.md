@@ -1,6 +1,6 @@
 # Construct Query Reference
 
-Construct a Metabase MBQL 5 query as a JSON object describing the query shape. Metabase validates, repairs, and resolves it.
+Construct a NubrixAI MBQL 5 query as a JSON object describing the query shape. NubrixAI validates, repairs, and resolves it.
 
 Return:
 - `query`: a JSON **object** (never a quoted string). The target database is inferred from the first stage's `source-table` (or `source-card`) — use the **exact** database name reported by search / `read_resource` / metadata tools.

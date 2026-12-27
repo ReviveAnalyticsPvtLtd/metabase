@@ -25,7 +25,7 @@ export function loadInteractiveIframeEmbedTestPage({
   }).as("dynamicPage");
 
   cy.visit(testPageUrl);
-  cy.title().should("include", "Metabase Embed Test");
+  cy.title().should("include", "NubrixAI Embed Test");
 
   return getIframeBody(iframeSelector);
 }
@@ -86,7 +86,7 @@ function getInteractiveHtml({ dashboardId }: BaseEmbedTestPageOptions) {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Metabase Embed Test</title>
+      <title>NubrixAI Embed Test</title>
 
       <style>
         body {

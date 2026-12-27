@@ -372,7 +372,7 @@ describe("scenarios > documents > public", () => {
     });
   });
 
-  it("should display 'Powered by Metabase' link in footer", () => {
+  it("should display 'Powered by NubrixAI' link in footer", () => {
     // Create a document
     createTestDocument(
       "Test Document with Footer",
@@ -385,8 +385,8 @@ describe("scenarios > documents > public", () => {
     cy.log("Verify document content is visible");
     H.documentContent().should("contain", "Testing footer branding link");
 
-    cy.log("Verify 'Powered by Metabase' link exists in footer");
-    cy.findByRole("link", { name: "Powered by Metabase" })
+    cy.log("Verify 'Powered by NubrixAI' link exists in footer");
+    cy.findByRole("link", { name: "Powered by NubrixAI" })
       .should("exist")
       .should("be.visible")
       .should("have.attr", "href")

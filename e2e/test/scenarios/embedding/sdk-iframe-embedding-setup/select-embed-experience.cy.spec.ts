@@ -109,7 +109,7 @@ describe(suiteTitle, () => {
       visitNewEmbedPage();
 
       getEmbedSidebar().within(() => {
-        cy.findByLabelText("Metabase account (SSO)").click();
+        cy.findByLabelText("NubrixAI account (SSO)").click();
       });
 
       embedModalEnableEmbedding();
@@ -232,7 +232,7 @@ describe(suiteTitle, () => {
     visitNewEmbedPage({ waitForResource: false });
 
     getEmbedSidebar().within(() => {
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
     });
 
     cy.wait("@emptyRecentItems");
@@ -240,17 +240,17 @@ describe(suiteTitle, () => {
     cy.findByAltText("No results").should("be.visible");
   });
 
-  it("shows Metabot experience when selected", () => {
+  it("shows Nubrix Bot experience when selected", () => {
     visitNewEmbedPage();
 
     getEmbedSidebar().within(() => {
-      cy.findByLabelText("Metabase account (SSO)").click();
+      cy.findByLabelText("NubrixAI account (SSO)").click();
     });
 
     embedModalEnableEmbedding();
 
     getEmbedSidebar().within(() => {
-      cy.findByText("Metabot").click();
+      cy.findByText("Nubrix Bot").click();
       cy.findByText("Next").click();
     });
 

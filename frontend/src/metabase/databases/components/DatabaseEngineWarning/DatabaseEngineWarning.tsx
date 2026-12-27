@@ -114,8 +114,8 @@ const OldEngineWarning = ({ engineName, onChange }: OldEngineWarningProps) => (
 const CommunityEngineWarning = () => (
   <Box mb="xxl">
     <Alert variant="light" icon={<Icon name="info" />}>
-      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Metabase settings */}
-      {t`This is a community-developed driver and not supported by Metabase. `}
+      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- NubrixAI settings */}
+      {t`This is a community-developed driver and not supported by NubrixAI. `}
     </Alert>
   </Box>
 );

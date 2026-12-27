@@ -146,7 +146,7 @@ export const setupSamlPopup = () => {
 
 /**
  * Call setupMockJwtEndpoints() to mock a successful JWT login flow.
- * This sets up the 3-step process: get provider URL, fetch JWT from provider, validate JWT with Metabase.
+ * This sets up the 3-step process: get provider URL, fetch JWT from provider, validate JWT with NubrixAI.
  *
  * The default setup uses TEST_JWT_TOKEN and automatically mocks the validation endpoint for it.
  * If you need a different JWT token, you have two options:

@@ -65,7 +65,7 @@ const AddDataModalContent = ({
   const isHosted = useSetting("is-hosted?");
 
   // Both CSV and Google Sheets stay visible even when the panel can only say
-  // "contact an admin" — the tabs advertise what Metabase can do. Google Sheets
+  // "contact an admin" — the tabs advertise what NubrixAI can do. Google Sheets
   // is conditional only on the instance being hosted.
   const tabs = useMemo(() => {
     const result: Tabs[] = [

@@ -23,12 +23,12 @@ const DATA_BY_EMBEDDING_TYPE = {
   modular: {
     path: "/embedding/security",
     token: "bleeding-edge",
-    authMethodLabel: "Metabase account (SSO)",
+    authMethodLabel: "NubrixAI account (SSO)",
     cardText:
       "To continue, enable modular embedding and agree to the usage conditions.",
     embeddingSettingName: "enable-embedding-modular",
     showTermsSettingName: "show-modular-embed-terms",
-    tooltipText: /Sharing Metabase accounts is a security risk/,
+    tooltipText: /Sharing NubrixAI accounts is a security risk/,
   },
 } as const;
 

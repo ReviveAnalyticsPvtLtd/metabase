@@ -80,7 +80,7 @@ function toExecutableActionId(input: SdkActionInput): SdkActionId {
 }
 
 /**
- * Triggers a pre-existing Metabase action. The curried `(store) => fn` shape
+ * Triggers a pre-existing NubrixAI action. The curried `(store) => fn` shape
  * mirrors `createDashboard` / `queryQuestion` so the package
  * hook can read `executeAction(reduxStore)({...})` off
  * `window.METABASE_EMBEDDING_SDK_BUNDLE`. The action runs by dispatching the

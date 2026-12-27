@@ -30,8 +30,8 @@ interface MigrationInProgressProps {
 }
 
 const getProgressMessages = (): Record<InProgressStates, string> => ({
-  init: t`Talking to Metabase Cloud...`,
-  setup: t`Talking to Metabase Cloud...`,
+  init: t`Talking to NubrixAI Cloud...`,
+  setup: t`Talking to NubrixAI Cloud...`,
   dump: t`Taking a snapshot of this instance...`,
   upload: t`Uploading the snapshot to the cloud...`,
 });
@@ -56,7 +56,7 @@ export const MigrationInProgress = ({
     dispatch(
       addUndo({
         icon: "info",
-        message: t`Migration to Metabase Cloud has been canceled.`,
+        message: t`Migration to NubrixAI Cloud has been canceled.`,
       }),
     );
   };
@@ -77,14 +77,14 @@ export const MigrationInProgress = ({
             <Icon name="cloud_filled" size="2.375rem" c="core-brand" />
           </Flex>
           <Box style={{ flex: "1 0 0" }}>
-            <Text fw="bold">{t`Migrating to Metabase Cloud…`}</Text>
+            <Text fw="bold">{t`Migrating to NubrixAI Cloud…`}</Text>
             {readOnly ? (
               <List size="md" mt="lg">
-                <List.Item>{t`To complete the migration, set up your account in the Metabase Store`}</List.Item>
-                <List.Item>{t`While we snapshot your Metabase data, people will be able to view questions and dashboards, but they won't be able to edit or create anything new. It should only take up to 30 minutes`}</List.Item>
+                <List.Item>{t`To complete the migration, set up your account in the NubrixAI Store`}</List.Item>
+                <List.Item>{t`While we snapshot your NubrixAI data, people will be able to view questions and dashboards, but they won't be able to edit or create anything new. It should only take up to 30 minutes`}</List.Item>
               </List>
             ) : (
-              <Text mt="lg">{t`To complete the migration, set up your account in the Metabase Store`}</Text>
+              <Text mt="lg">{t`To complete the migration, set up your account in the NubrixAI Store`}</Text>
             )}
 
             <Box mt="xl" mb="lg">
@@ -105,7 +105,7 @@ export const MigrationInProgress = ({
                 component={ExternalLink}
                 href={migrationUrl}
                 variant="filled"
-              >{t`Go to Metabase Store`}</Button>
+              >{t`Go to NubrixAI Store`}</Button>
             </Flex>
           </Box>
         </Flex>

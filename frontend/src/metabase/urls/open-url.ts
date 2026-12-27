@@ -91,7 +91,7 @@ export type OpenUrlOptions = {
 
 /**
  * Opens a URL using the most appropriate strategy: in the current window,
- * a new tab, or via client-side navigation when it's an in-app Metabase URL.
+ * a new tab, or via client-side navigation when it's an in-app NubrixAI URL.
  * Honours the embedding SDK's `handleLink` plugin if installed.
  */
 export async function openUrl(

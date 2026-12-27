@@ -4,7 +4,7 @@
 import type { ALL_ACCENT_COLOR_NAMES } from "../constants/accents";
 
 /**
- * All color keys available in Metabase themes.
+ * All color keys available in NubrixAI themes.
  *
  * Both the light and dark theme must define all of these colors.
  *

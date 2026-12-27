@@ -26,7 +26,7 @@ export type MetabotFeedbackType =
   | "incorrect_result"
   | "invalid_sql";
 
-/* Metabot v3 - Base Types */
+/* Nubrix Bot v3 - Base Types */
 
 export type MetabotCodeEditorBufferContext = {
   id: string;
@@ -151,7 +151,7 @@ export type MetabotCodeEdit = {
   active?: boolean;
 };
 
-/* Metabot v3 - API Request Types */
+/* Nubrix Bot v3 - API Request Types */
 
 export type MetabotAgentRequest = {
   message: string;
@@ -194,7 +194,7 @@ export type ListMetabotConversationsResponse = PaginationResponse & {
   data: MetabotConversation[];
 };
 
-/* Metabot - Suggested Prompts */
+/* Nubrix Bot - Suggested Prompts */
 
 export type SuggestedMetabotPrompt = {
   id: number;
@@ -332,7 +332,7 @@ export type McpAppsBootstrapResponse = {
   settings: EnterpriseSettings;
 };
 
-/* Metabot v3 - Entity Types */
+/* Nubrix Bot v3 - Entity Types */
 
 export type MetabotId = number;
 export type MetabotName = string;
@@ -348,7 +348,7 @@ export type MetabotInfo = {
   updated_at: string;
 };
 
-/* Metabot v3 - Document Types */
+/* Nubrix Bot v3 - Document Types */
 
 export interface MetabotGenerateContentRequest {
   instructions: string;
@@ -361,7 +361,7 @@ export interface MetabotGenerateContentResponse {
   error: string | null;
 }
 
-/* Metabot v3 - Conversations */
+/* Nubrix Bot v3 - Conversations */
 
 export interface SaveMetabotEntityRequest {
   conversation_id: string;
@@ -374,7 +374,7 @@ export interface ForkMetabotConversationRequest {
   message_id: string;
 }
 
-/* Metabot v3 - Data Part Types */
+/* Nubrix Bot v3 - Data Part Types */
 
 export type MetabotTodoItem = {
   id: string;
@@ -383,7 +383,7 @@ export type MetabotTodoItem = {
   priority: "high" | "medium" | "low";
 };
 
-/* Metabot v3 - Slack Settings */
+/* Nubrix Bot v3 - Slack Settings */
 
 export type MetabotSlackSettings =
   | {
@@ -397,7 +397,7 @@ export type MetabotSlackSettings =
       "metabot-slack-signing-secret": null;
     };
 
-/* Metabot v3 - Group Permissions */
+/* Nubrix Bot v3 - Group Permissions */
 
 export enum AIToolKey {
   Metabot = "permission/metabot",
@@ -435,7 +435,7 @@ export type UserMetabotPermissionsResponse = {
 export type MetabotLimitPeriod = "daily" | "weekly" | "monthly";
 export type MetabotLimitType = "tokens" | "messages";
 
-/* Metabot v3 - Usage Limits */
+/* Nubrix Bot v3 - Usage Limits */
 
 export type MetabotInstanceLimit = { max_usage: number | null };
 export type MetabotGroupLimit = { group_id: number; max_usage: number };

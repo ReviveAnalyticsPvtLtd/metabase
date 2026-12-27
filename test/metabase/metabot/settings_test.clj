@@ -46,7 +46,7 @@
   (testing "without :ai-controls feature, customization settings return defaults and reject writes"
     (mt/with-premium-features #{}
       (testing "branding settings return defaults"
-        (is (= "Metabot" (metabot.settings/metabot-name)))
+        (is (= "Nubrix Bot" (metabot.settings/metabot-name)))
         (is (= "metabot" (metabot.settings/metabot-icon)))
         (is (true? (metabot.settings/metabot-show-illustrations))))
       (testing "system prompt settings return defaults"

@@ -11,7 +11,7 @@ const IS_ENTERPRISE = Cypress.expose("IS_ENTERPRISE");
 const throwIfNotEnterprise = () => {
   if (!IS_ENTERPRISE) {
     throw new Error(
-      "You must run Metabase® Enterprise Edition™ for token to make sense.\nMake sure you have `MB_EDITION=ee` in your environment variables.",
+      "You must run NubrixAI® Enterprise Edition™ for token to make sense.\nMake sure you have `MB_EDITION=ee` in your environment variables.",
     );
   }
 };

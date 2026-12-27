@@ -44,7 +44,7 @@ describe("DataUsageStep", () => {
     setup({ step: "data_usage" });
     fetchMock.put(TRACKING_PATH, 204);
 
-    const toggle = screen.getByRole("switch", { name: /Allow Metabase/ });
+    const toggle = screen.getByRole("switch", { name: /Allow NubrixAI/ });
     expect(toggle).toBeChecked();
     await userEvent.click(toggle);
 
@@ -61,7 +61,7 @@ describe("DataUsageStep", () => {
     setup({ step: "data_usage" });
     fetchMock.put(TRACKING_PATH, 400);
 
-    const toggle = screen.getByRole("switch", { name: /Allow Metabase/ });
+    const toggle = screen.getByRole("switch", { name: /Allow NubrixAI/ });
     expect(toggle).toBeChecked();
     await userEvent.click(toggle);
 

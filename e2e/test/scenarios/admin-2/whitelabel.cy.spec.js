@@ -35,7 +35,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
     cy.log("Should show the upsell if the feature is missing");
     H.deleteToken();
     cy.visit("/admin/settings/appearance");
-    cy.findByRole("heading", { name: "Make Metabase look like you" }).should(
+    cy.findByRole("heading", { name: "Make NubrixAI look like you" }).should(
       "be.visible",
     );
     cy.findByRole("link", { name: "Learn more" })
@@ -537,7 +537,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
   describe("metabot", () => {
     it("should toggle metabot visibility", () => {
       cy.visit("/");
-      cy.findAllByRole("img", { name: "Metabot" }).should("have.length", 2);
+      cy.findAllByRole("img", { name: "Nubrix Bot" }).should("have.length", 2);
 
       cy.visit("/admin/settings/whitelabel/conceal-metabase");
       cy.findByRole("main")
@@ -548,7 +548,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
 
       cy.visit("/");
       cy.findByRole("link", { name: /home/ }).should("exist");
-      cy.findByRole("img", { name: "Metabot" }).should("not.exist");
+      cy.findByRole("img", { name: "Nubrix Bot" }).should("not.exist");
     });
   });
 
@@ -606,7 +606,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
       cy.signInAsAdmin();
       cy.visit("/admin/settings/whitelabel/conceal-metabase");
 
-      cy.findByLabelText("Link to Metabase help").should("be.checked");
+      cy.findByLabelText("Link to NubrixAI help").should("be.checked");
 
       cy.findByTestId("help-link-setting").findByText("Hide it").click();
       cy.wait("@putHelpLink");
@@ -658,7 +658,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
       cy.visit("/admin/settings/whitelabel/conceal-metabase");
 
       cy.findByTestId("help-link-setting")
-        .findByText("Link to Metabase help")
+        .findByText("Link to NubrixAI help")
         .click();
 
       cy.wait("@putHelpLink");
@@ -744,7 +744,7 @@ describe("formatting > whitelabel", { tags: "@EE" }, () => {
       // Anchor on a positive signal so the negative assertion can't pass while
       // the page is still loading.
       cy.findByTestId("homepage-setting")
-        .findByRole("radio", { name: "Default Metabase home" })
+        .findByRole("radio", { name: "Default NubrixAI home" })
         .should("be.visible");
       cy.findByTestId("homepage-setting")
         .findByRole("radio", { name: "Custom URL" })

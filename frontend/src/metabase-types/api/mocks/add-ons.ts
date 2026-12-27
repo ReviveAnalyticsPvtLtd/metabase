@@ -54,12 +54,12 @@ export const mockStorageCloudAddOn: ICloudAddOnProduct = {
   default_total_units: 1_000_000,
   deployment: "hosting",
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- test mock fixture
-  description: "Metabase Storage (Monthly) - metered",
+  description: "NubrixAI Storage (Monthly) - metered",
   free_units: 0,
   id: 200,
   is_metered: true,
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- test mock fixture
-  name: "Metabase Storage metered",
+  name: "NubrixAI Storage metered",
   product_tiers: [],
   product_type: "dwh-rent",
   self_service: true,

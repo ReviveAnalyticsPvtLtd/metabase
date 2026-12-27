@@ -37,7 +37,7 @@ const createColorVars = (
 };
 
 /**
- * Defines the CSS variables used across Metabase.
+ * Defines the CSS variables used across NubrixAI.
  */
 export function getMetabaseCssVariables({
   theme,

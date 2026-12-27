@@ -81,7 +81,7 @@ describe("DatabaseForm", () => {
                 type: "boolean",
                 "display-name": "Choose when syncs and scans happen",
                 description:
-                  "By default, Metabase does a lightweight hourly sync and an intensive daily scan of field values. If you have a large database, turn this on to make changes.",
+                  "By default, NubrixAI does a lightweight hourly sync and an intensive daily scan of field values. If you have a large database, turn this on to make changes.",
                 "visible-if": {
                   "advanced-options": true,
                   "is-destination-database": false,
@@ -212,7 +212,7 @@ describe("DatabaseForm with provider name", () => {
         isAdvanced,
       });
     };
-    const errorMessage = /Metabase tried, but couldn't connect/;
+    const errorMessage = /NubrixAI tried, but couldn't connect/;
 
     beforeEach(() => {
       jest.spyOn(utils, "useHasConnectionError").mockImplementation(() => true);

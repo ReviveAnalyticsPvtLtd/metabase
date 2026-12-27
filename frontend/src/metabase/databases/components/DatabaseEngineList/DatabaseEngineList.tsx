@@ -209,7 +209,7 @@ const SampleDatabaseIndicator = () => {
   const hasSampleDatabase = useSetting("has-sample-database?");
 
   // This only ever applies to the setup step where we don't have the info about databases yet.
-  // Unless someone explicitly starts Metabase with env `MB_LOAD_SAMPLE_CONTENT` set to false,
+  // Unless someone explicitly starts NubrixAI with env `MB_LOAD_SAMPLE_CONTENT` set to false,
   // we will include the Sample Database.
   if (hasSampleDatabase === false) {
     return;
@@ -227,7 +227,7 @@ const SampleDatabaseIndicator = () => {
           {t`Sample Database for testing`}
         </Text>
         {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- only shown to admins during setup */}
-        <Text inline c="text-disabled">{t`(by Metabase)`}</Text>
+        <Text inline c="text-disabled">{t`(by NubrixAI)`}</Text>
       </Flex>
       <Group gap="xxs">
         <Icon name="check_filled" c="feedback-positive" />

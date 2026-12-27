@@ -104,7 +104,7 @@ describe("HelpText (OSS)", () => {
     });
   });
 
-  describe("Metabase links", () => {
+  describe("NubrixAI links", () => {
     it("should show a help link when `show-metabase-links: true`", async () => {
       await setup({
         enclosingFunction: {

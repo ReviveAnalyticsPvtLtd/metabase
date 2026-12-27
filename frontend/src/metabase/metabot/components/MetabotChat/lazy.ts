@@ -1,7 +1,7 @@
 import { lazy } from "react";
 
 // The chat panel reaches the prompt editor, and through it the whole tiptap and
-// prosemirror stack. `Metabot` is mounted for the whole session, so a direct
+// prosemirror stack. `Nubrix Bot` is mounted for the whole session, so a direct
 // import ships that stack on first paint. Loading the panel lazily moves it into
 // its own async chunk instead.
 const importMetabotChat = () => import("./MetabotChat");

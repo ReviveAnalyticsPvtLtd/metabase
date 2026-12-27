@@ -104,8 +104,8 @@ describe("UpgradeModal", () => {
       });
       setupGetPlanEndpoint({
         id: 16,
-        name: "Metabase Pro Cloud",
-        description: "Metabase Pro Cloud",
+        name: "NubrixAI Pro Cloud",
+        description: "NubrixAI Pro Cloud",
         alias: "pro-cloud",
         product: "prod_K79Voj2md354w8",
         price: "$575.00",
@@ -123,7 +123,7 @@ describe("UpgradeModal", () => {
       setup();
 
       expect(
-        await screen.findByText("Upgrade to Metabase Pro"),
+        await screen.findByText("Upgrade to NubrixAI Pro"),
       ).toBeInTheDocument();
       expect(screen.getByText("$0")).toBeInTheDocument();
       expect(screen.getByText(/After your trial ends:/)).toBeInTheDocument();
@@ -136,7 +136,7 @@ describe("UpgradeModal", () => {
     it("should call all 3 APIs", async () => {
       setup();
 
-      await screen.findByText("Upgrade to Metabase Pro");
+      await screen.findByText("Upgrade to NubrixAI Pro");
 
       expect(
         fetchMock.callHistory.called(
@@ -173,7 +173,7 @@ describe("UpgradeModal", () => {
       setup();
 
       expect(
-        await screen.findByText("Upgrade to Metabase Pro"),
+        await screen.findByText("Upgrade to NubrixAI Pro"),
       ).toBeInTheDocument();
       expect(screen.getByText("$500")).toBeInTheDocument();
       expect(
@@ -184,7 +184,7 @@ describe("UpgradeModal", () => {
     it("should not show plan pricing", async () => {
       setup();
 
-      await screen.findByText("Upgrade to Metabase Pro");
+      await screen.findByText("Upgrade to NubrixAI Pro");
 
       expect(
         screen.queryByText(/After your trial ends:/),
@@ -194,7 +194,7 @@ describe("UpgradeModal", () => {
     it("should only call trial-up-available and preview APIs", async () => {
       setup();
 
-      await screen.findByText("Upgrade to Metabase Pro");
+      await screen.findByText("Upgrade to NubrixAI Pro");
 
       expect(
         fetchMock.callHistory.called(
@@ -214,7 +214,7 @@ describe("UpgradeModal", () => {
     it("should use plan_alias from trial check for preview request", async () => {
       setup();
 
-      await screen.findByText("Upgrade to Metabase Pro");
+      await screen.findByText("Upgrade to NubrixAI Pro");
 
       const call = fetchMock.callHistory.lastCall(
         "path:/api/ee/cloud-proxy/mb-plan-change-plan-preview",

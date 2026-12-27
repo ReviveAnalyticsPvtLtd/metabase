@@ -172,7 +172,7 @@ export function EmbeddingHubGetStartedPage() {
   return (
     <Stack gap="2.5rem">
       <Title order={1} c="text-primary">
-        {t`Get started with Metabase Embedding`}
+        {t`Get started with NubrixAI Embedding`}
       </Title>
 
       <Stack gap="lg">
@@ -181,7 +181,7 @@ export function EmbeddingHubGetStartedPage() {
           <Text c="text-secondary" mt={4}>
             {hasSimpleEmbedding
               ? t`If all you want is a simple embedded dashboard, these steps are all you need.`
-              : t`Start with the basics of Metabase embedding.`}
+              : t`Start with the basics of NubrixAI embedding.`}
           </Text>
         </Box>
 
@@ -203,7 +203,7 @@ export function EmbeddingHubGetStartedPage() {
           ) : (
             <Box mt="lg">
               <EmbeddingHubUpsellBanner
-                title={t`Upgrade to Metabase Pro to configure advanced options.`}
+                title={t`Upgrade to NubrixAI Pro to configure advanced options.`}
                 campaign={UTM_CAMPAIGN}
                 location={UTM_CONTENT}
               />
@@ -295,7 +295,7 @@ function getFineTuneSteps({
 
 /**
  * Steps 7 and 8 are specific to the embedding hub: they are not in the shared
- * checklist, which also drives `SetupGuideHomePage` -- the stepper Metabase
+ * checklist, which also drives `SetupGuideHomePage` -- the stepper NubrixAI
  * puts on the home page for admins while the `embedding-homepage` setting is
  * visible. That page keeps the shared steps only, so these two live here.
  */

@@ -25,7 +25,7 @@ const productsQuery = {
   limit: 2,
 };
 
-// Metabot surfaces a chart to the SDK via a `generated_entity` card data part.
+// Nubrix Bot surfaces a chart to the SDK via a `generated_entity` card data part.
 const buildGeneratedCardResponse = (query: Record<string, unknown>) =>
   H.createMetabotSSEBody([
     ...H.metabotTextPart("Here are the results"),
@@ -41,7 +41,7 @@ const buildGeneratedCardResponse = (query: Record<string, unknown>) =>
     }),
   ]);
 
-// A native card produces a path with no numeric slug — the shape Metabot emits
+// A native card produces a path with no numeric slug — the shape Nubrix Bot emits
 // when it opens the SQL editor. `CurrentChart drills` must render the editor,
 // not just the result window. Regression coverage for EMB-2042.
 const buildNativeCardResponse = () =>
@@ -118,7 +118,7 @@ describe("scenarios > embedding-sdk > use-metabot hook", () => {
     mockAuthProviderAndJwtSignIn();
   });
 
-  it("exposes Metabot and renders CurrentChart after a chart is generated", () => {
+  it("exposes Nubrix Bot and renders CurrentChart after a chart is generated", () => {
     H.mockMetabotResponse({
       statusCode: 200,
       body: buildGeneratedCardResponse(ordersQuery),
@@ -143,7 +143,7 @@ describe("scenarios > embedding-sdk > use-metabot hook", () => {
     });
   });
 
-  it("opens the SQL editor when Metabot generates a native question (EMB-2042)", () => {
+  it("opens the SQL editor when Nubrix Bot generates a native question (EMB-2042)", () => {
     H.mockMetabotResponse({
       statusCode: 200,
       body: buildNativeCardResponse(),

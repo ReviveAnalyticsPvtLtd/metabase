@@ -76,7 +76,7 @@ describe("Embedding SDK: data-app dev diagnostics", () => {
       );
     });
 
-    it("lists the app's real Metabase calls in the Queries tab", () => {
+    it("lists the app's real NubrixAI calls in the Queries tab", () => {
       cy.findByTestId("table-body", { timeout: TIMEOUT_MS }).should("exist");
 
       openDevToolbar();

@@ -95,7 +95,7 @@ function setup() {
 }
 
 describe("McpExploreButton", () => {
-  it("opens the current question in Metabase", async () => {
+  it("opens the current question in NubrixAI", async () => {
     const user = userEvent.setup();
     const { app, instanceUrl } = setup();
 

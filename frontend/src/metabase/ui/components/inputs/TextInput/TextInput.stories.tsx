@@ -13,7 +13,7 @@ const args = {
 };
 
 const sampleArgs = {
-  value: "Metabase",
+  value: "NubrixAI",
   label: "Company or team name",
   description: "Name used for this instance",
   placeholder: "Department of awesome",

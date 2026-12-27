@@ -4,5 +4,5 @@ import type { OnBeforeRequestHandlerConfig } from "metabase/api/client";
 export const getSessionTokenHeaders = (
   sessionToken: string,
 ): Partial<OnBeforeRequestHandlerConfig> => ({
-  headers: { "X-Metabase-Session": sessionToken },
+  headers: { "X-NubrixAI-Session": sessionToken },
 });

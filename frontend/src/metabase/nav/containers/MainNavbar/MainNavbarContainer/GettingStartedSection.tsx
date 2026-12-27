@@ -59,7 +59,7 @@ export const GettingStartedSection = ({
           onClick={() => trackOnboardingChecklistOpened()}
         >
           {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- We only show this to non-whitelabelled instances */}
-          {t`How to use Metabase`}
+          {t`How to use NubrixAI`}
         </PaddedSidebarLink>
 
         {children}

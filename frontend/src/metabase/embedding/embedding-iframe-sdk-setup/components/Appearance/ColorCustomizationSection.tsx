@@ -41,7 +41,7 @@ export const ColorCustomizationSection = ({
   return (
     <Group align="start" gap="xxl">
       {getConfigurableThemeColors().map(({ key, name, originalColorKey }) => {
-        // Use the default from appearance settings. If not set, use the default Metabase color.
+        // Use the default from appearance settings. If not set, use the default NubrixAI color.
         const originalColor =
           applicationColors?.[originalColorKey] ??
           defaultMetabaseColorsWithoutAlpha[originalColorKey];

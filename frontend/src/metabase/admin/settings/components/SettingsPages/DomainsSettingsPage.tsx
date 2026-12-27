@@ -134,8 +134,8 @@ export function DomainsSettingsPage() {
                                 </Link>
                               )} before disabling this setting.`
                             : customVizAvailable
-                              ? jt`Restrict the browser's Content Security Policy so images can only load from this Metabase instance or the domains you list below. Required to enable Custom Visualizations. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
-                              : t`Restrict the browser's Content Security Policy so images can only load from this Metabase instance or the domains you list below.`
+                              ? jt`Restrict the browser's Content Security Policy so images can only load from this NubrixAI instance or the domains you list below. Required to enable Custom Visualizations. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
+                              : t`Restrict the browser's Content Security Policy so images can only load from this NubrixAI instance or the domains you list below.`
                         }
                       />
                       {isSettingSetFromEnvVar(details["csp-img-enabled"]) ? (
@@ -160,8 +160,8 @@ export function DomainsSettingsPage() {
                         description={
                           values["csp-img-enabled"]
                             ? customVizAvailable
-                              ? jt`Domains that images can be loaded from in dashboard text, entity descriptions, and custom visualizations. Leave empty to only allow images hosted by this Metabase instance. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
-                              : jt`Domains that images can be loaded from in dashboard text and entity descriptions. Leave empty to only allow images hosted by this Metabase instance. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
+                              ? jt`Domains that images can be loaded from in dashboard text, entity descriptions, and custom visualizations. Leave empty to only allow images hosted by this NubrixAI instance. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
+                              : jt`Domains that images can be loaded from in dashboard text and entity descriptions. Leave empty to only allow images hosted by this NubrixAI instance. ${<ExternalLink key="img-docs" href={imgDocsUrl}>{t`Learn more`}</ExternalLink>}`
                             : t`Turn on the "Restrict image domains" setting above to enforce this allowlist.`
                         }
                       />

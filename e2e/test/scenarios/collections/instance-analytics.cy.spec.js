@@ -7,9 +7,9 @@ import {
 const ANALYTICS_COLLECTION_NAME = "Usage analytics";
 const CUSTOM_REPORTS_COLLECTION_NAME = "Custom reports";
 const PEOPLE_MODEL_NAME = "People";
-const METRICS_DASHBOARD_NAME = "Metabase metrics";
+const METRICS_DASHBOARD_NAME = "NubrixAI metrics";
 
-describe("scenarios > Metabase Analytics Collection (AuditV2) ", () => {
+describe("scenarios > NubrixAI Analytics Collection (AuditV2) ", () => {
   describe("admin", () => {
     beforeEach(() => {
       cy.intercept("GET", "/api/field/*/values").as("fieldValues");
@@ -32,7 +32,7 @@ describe("scenarios > Metabase Analytics Collection (AuditV2) ", () => {
       H.openNavigationSidebar();
       cy.findByRole("link", { name: /Usage analytics/i }).click();
       H.getPinnedSection()
-        .findByRole("link", { name: /Metabase metrics/i })
+        .findByRole("link", { name: /NubrixAI metrics/i })
         .click();
       cy.findByRole("link", { name: /Question views last week/i }).click();
 
@@ -162,7 +162,7 @@ describe("scenarios > Metabase Analytics Collection (AuditV2) ", () => {
       });
 
       cy.log(
-        "**-- Metabase Analytics collection should not be archivable or movable --**",
+        "**-- NubrixAI Analytics collection should not be archivable or movable --**",
       );
       visitCollection(ANALYTICS_COLLECTION_NAME);
 
@@ -365,7 +365,7 @@ describe("question and dashboard links", () => {
         });
     });
 
-    it("should not show option for users with no access to Metabase Analytics", () => {
+    it("should not show option for users with no access to NubrixAI Analytics", () => {
       cy.signInAsNormalUser();
       H.visitQuestion(ORDERS_QUESTION_ID);
 

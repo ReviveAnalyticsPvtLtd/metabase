@@ -103,7 +103,7 @@ describe("useTroubleshootingTips", () => {
       );
     };
     const expectedLinks = [
-      /Metabase Cloud IP addresses/,
+      /NubrixAI Cloud IP addresses/,
       /SSL certificate/,
       /correct permissions/,
     ];

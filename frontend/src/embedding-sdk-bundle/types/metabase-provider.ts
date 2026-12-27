@@ -25,7 +25,7 @@ export interface MetabaseProviderProps {
   children: ReactNode;
 
   /**
-   * Defines how to authenticate with Metabase.
+   * Defines how to authenticate with NubrixAI.
    */
   authConfig: MetabaseAuthConfig;
 

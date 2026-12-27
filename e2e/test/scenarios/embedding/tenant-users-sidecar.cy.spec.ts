@@ -46,7 +46,7 @@ const GIZMO_USER: TenantUser = {
 };
 
 // Tests for when a tenant user is given SSO logins to
-// login to the internal Metabase instances, aka sidecar.
+// login to the internal NubrixAI instances, aka sidecar.
 describe("scenarios > sidecar > tenant users", () => {
   beforeEach(() => {
     H.restore();

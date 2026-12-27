@@ -5,7 +5,7 @@ import {
 
 const { H } = cy;
 
-describe("AI Controls > Metabot access and customization", () => {
+describe("AI Controls > Nubrix Bot access and customization", () => {
   beforeEach(() => {
     H.restore();
     cy.signInAsAdmin();
@@ -78,7 +78,7 @@ describe("AI Controls > Metabot access and customization", () => {
   });
 
   describe("Group access controls", () => {
-    it("should not show the Metabot chat icon for users in a group without Metabot access", () => {
+    it("should not show the Nubrix Bot chat icon for users in a group without Nubrix Bot access", () => {
       // First, get the current permissions so we can update only the All Users group
       cy.request("GET", "/api/ee/ai-controls/permissions").then((response) => {
         const currentPermissions: Array<{
@@ -110,13 +110,13 @@ describe("AI Controls > Metabot access and customization", () => {
       // Wait for the navigation bar to be present
       cy.findByLabelText("Navigation bar").should("be.visible");
 
-      // The Metabot chat icon should not be present
+      // The Nubrix Bot chat icon should not be present
       H.appBar().find('[aria-label*="Chat with"]').should("not.exist");
     });
   });
 
   describe("Customization", () => {
-    it("should save a custom Metabot name", () => {
+    it("should save a custom Nubrix Bot name", () => {
       cy.intercept("PUT", "/api/setting/metabot-name").as("saveName");
 
       cy.visit("/admin/metabot/customization");
@@ -137,7 +137,7 @@ describe("AI Controls > Metabot access and customization", () => {
       cy.findByLabelText("AI agent's name").should("have.value", "HAL 9000");
     });
 
-    it("should upload a custom Metabot icon and show the illustrations section", () => {
+    it("should upload a custom Nubrix Bot icon and show the illustrations section", () => {
       cy.intercept("PUT", "/api/setting/metabot-icon").as("saveIcon");
 
       cy.visit("/admin/metabot/customization");
@@ -148,7 +148,7 @@ describe("AI Controls > Metabot access and customization", () => {
       );
 
       // The illustrations section is hidden until a custom icon is set
-      H.main().findByText("Metabot illustrations").should("not.exist");
+      H.main().findByText("Nubrix Bot illustrations").should("not.exist");
 
       // Upload a tiny PNG via the hidden file input
       cy.get('input[type="file"]').selectFile(
@@ -166,7 +166,7 @@ describe("AI Controls > Metabot access and customization", () => {
       cy.wait("@saveIcon").its("response.statusCode").should("eq", 204);
 
       // The illustrations section should now appear
-      H.main().findByText("Metabot illustrations").should("be.visible");
+      H.main().findByText("Nubrix Bot illustrations").should("be.visible");
       cy.findByRole("switch", { name: /Show Metabot illustrations/ })
         .parent()
         .should("be.visible");
@@ -175,7 +175,7 @@ describe("AI Controls > Metabot access and customization", () => {
       cy.findByLabelText("Remove custom icon").should("be.visible");
     });
 
-    it("should hide Metabot illustrations when the toggle is switched off", () => {
+    it("should hide Nubrix Bot illustrations when the toggle is switched off", () => {
       // Set a custom icon via API so the illustrations toggle is visible
       H.updateEnterpriseSettings({
         "metabot-icon": TINY_PNG_DATA_URI,
@@ -189,10 +189,10 @@ describe("AI Controls > Metabot access and customization", () => {
 
       cy.visit("/admin/metabot/customization");
 
-      H.main().findByText("Metabot illustrations").should("be.visible");
+      H.main().findByText("Nubrix Bot illustrations").should("be.visible");
 
       // The switch should be ON
-      cy.findByRole("switch", { name: "Show Metabot illustrations" }).should(
+      cy.findByRole("switch", { name: "Show Nubrix Bot illustrations" }).should(
         "have.attr",
         "data-checked",
         "true",
@@ -200,14 +200,14 @@ describe("AI Controls > Metabot access and customization", () => {
 
       // Toggle illustrations off
       cy.findByRole("switch", {
-        name: "Show Metabot illustrations",
+        name: "Show Nubrix Bot illustrations",
       }).click({ force: true });
 
       cy.wait("@saveIllustrations")
         .its("response.statusCode")
         .should("eq", 204);
 
-      // Navigate to the home page and open Metabot chat to verify illustrations are hidden
+      // Navigate to the home page and open Nubrix Bot chat to verify illustrations are hidden
       cy.visit("/");
       // Can't use H.openMetabotViaSearchButton() because custom icon replaces .Icon-metabot
       H.appBar()
@@ -225,7 +225,7 @@ describe("AI Controls > Metabot access and customization", () => {
         .should("be.visible");
     });
 
-    it("should show the custom Metabot name in the app bar button tooltip", () => {
+    it("should show the custom Nubrix Bot name in the app bar button tooltip", () => {
       H.updateSetting("metabot-name", "Aria");
 
       cy.visit("/");
@@ -237,7 +237,7 @@ describe("AI Controls > Metabot access and customization", () => {
         .should("be.visible");
     });
 
-    it("should show a custom Metabot icon in the app bar when metabot-icon is set", () => {
+    it("should show a custom Nubrix Bot icon in the app bar when metabot-icon is set", () => {
       H.updateEnterpriseSettings({ "metabot-icon": TINY_PNG_DATA_URI });
 
       cy.visit("/");
@@ -254,7 +254,7 @@ describe("AI Controls > Metabot access and customization", () => {
   });
 
   describe("System Prompts pages", () => {
-    it("should save a custom Metabot chat system prompt", () => {
+    it("should save a custom Nubrix Bot chat system prompt", () => {
       cy.intercept("PUT", "/api/setting/metabot-chat-system-prompt").as(
         "savePrompt",
       );
@@ -402,7 +402,7 @@ describe("AI controls > AI usage limits", () => {
 
   describe("When instance limit is set to 0", () => {
     beforeEach(() => {
-      // Enable Metabot with a configured LLM key
+      // Enable Nubrix Bot with a configured LLM key
       H.updateSetting("metabot-enabled?", true);
 
       // Set messages as the limit type (easier to trigger with 0)
@@ -433,7 +433,7 @@ describe("AI controls > AI usage limits", () => {
       llmMockServerTeardown();
     });
 
-    it("should show the quota-reached message when the user sends a message to Metabot", () => {
+    it("should show the quota-reached message when the user sends a message to Nubrix Bot", () => {
       cy.visit("/");
       cy.wait("@xrayCandidates");
 

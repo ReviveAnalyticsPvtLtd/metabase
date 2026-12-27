@@ -24,7 +24,7 @@ describe("scenarios > admin > settings", () => {
       cy.visit("/admin/settings/cloud");
 
       cy.findByTestId("upsell-big-card").findByText(
-        /Migrate to Metabase Cloud/,
+        /Migrate to NubrixAI Cloud/,
       );
       cy.findByTestId("upsell-big-card")
         .findAllByRole("link", { name: "Learn more" })
@@ -269,7 +269,7 @@ describe("scenarios > admin > settings (OSS)", { tags: "@OSS" }, () => {
     cy.signInAsAdmin();
   });
 
-  it("should show the store link when running Metabase OSS", () => {
+  it("should show the store link when running NubrixAI OSS", () => {
     cy.visit("/admin/settings/general");
 
     cy.findByLabelText("Navigation bar").findByLabelText("store icon");
@@ -283,7 +283,7 @@ describe("scenarios > admin > settings (EE)", () => {
     H.activateToken("pro-self-hosted");
   });
 
-  it("should hide the store link when running Metabase EE", () => {
+  it("should hide the store link when running NubrixAI EE", () => {
     cy.visit("/admin/settings/license");
 
     cy.findByTestId("admin-layout-content")
@@ -298,7 +298,7 @@ describe("Cloud settings section", () => {
     cy.signInAsAdmin();
   });
 
-  it("should be visible when running Metabase Cloud", () => {
+  it("should be visible when running NubrixAI Cloud", () => {
     // Setting to none will give us an instance where token-features.hosting is set to true
     // Allowing us to pretend that we are a hosted instance (seems backwards though haha)
     H.activateToken("pro-cloud");
@@ -306,7 +306,7 @@ describe("Cloud settings section", () => {
     cy.visit("/admin/settings");
     cy.findByTestId("admin-layout-sidebar").findByText(/Cloud/i).click();
     cy.findByTestId("admin-layout-content")
-      .findByText("Go to the Metabase Store")
+      .findByText("Go to the NubrixAI Store")
       .should("have.attr", "href", "https://test-store.metabase.com/");
   });
 
@@ -318,7 +318,7 @@ describe("Cloud settings section", () => {
       .should("have.descendants", ".Icon-gem")
       .click();
 
-    cy.findByRole("heading", { name: "Migrate to Metabase Cloud" }).should(
+    cy.findByRole("heading", { name: "Migrate to NubrixAI Cloud" }).should(
       "exist",
     );
     cy.button("Try for free").should("exist");
@@ -434,7 +434,7 @@ describe("scenarios > admin > settings > email settings", () => {
       // Reuse Email setup without relying on the previous test
       cy.request("PUT", "/api/setting", {
         "email-from-address": "admin@metabase.test",
-        "email-from-name": "Metabase Admin",
+        "email-from-name": "NubrixAI Admin",
         "email-reply-to": ["reply-to@metabase.test"],
         "email-smtp-host": "localhost",
         "email-smtp-password": null,
@@ -463,7 +463,7 @@ describe("scenarios > admin > settings > email settings", () => {
         cy.request("GET", `http://localhost:${WEB_PORT}/email`).then(
           ({ body }) => {
             const emailBody = body[0].text;
-            expect(emailBody).to.include("Your Metabase emails are working");
+            expect(emailBody).to.include("Your NubrixAI emails are working");
           },
         );
       },
@@ -615,7 +615,7 @@ describe("scenarios > admin > license and billing", () => {
     it("should show the user a link to the store for an unlincensed enterprise instance", () => {
       cy.visit("/admin/settings/license");
       cy.findByTestId("license-and-billing-content")
-        .findByText("Go to the Metabase Store")
+        .findByText("Go to the NubrixAI Store")
         .should("have.prop", "tagName", "A");
     });
   });
@@ -1106,7 +1106,7 @@ describe("admin > settings > updates", () => {
 
     cy.findByTestId("settings-updates").within(() => {
       cy.findByText(
-        "Metabase 1.56.4 is available. You're running 1.55.2.",
+        "NubrixAI 1.56.4 is available. You're running 1.55.2.",
       ).should("be.visible");
 
       cy.findByText("Changelog").should("be.visible").click();

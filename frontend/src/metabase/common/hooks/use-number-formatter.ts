@@ -17,7 +17,7 @@ export type NumberFormatter = (
 
 /**
  * Returns a function that formats a number using the given options,
- * but additionally respects the Metabase instance formatting settings.
+ * but additionally respects the NubrixAI instance formatting settings.
  */
 export function useNumberFormatter(
   options?: UseFormatNumberOptions,

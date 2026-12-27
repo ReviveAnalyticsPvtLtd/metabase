@@ -25,7 +25,7 @@ export const isWithinIframe = function (): boolean {
 export const selectIsWithinIframe = (_state: unknown): boolean =>
   isWithinIframe();
 
-// check that we're both iframed, and the parent is a Metabase instance
+// check that we're both iframed, and the parent is a NubrixAI instance
 // used for detecting if we're previewing an embed
 export const IFRAMED_IN_SELF = (function () {
   try {

@@ -1,7 +1,7 @@
 /**
  * Cross-version test: Instance setup
  *
- * This must be the first test to run. It completes the Metabase setup wizard
+ * This must be the first test to run. It completes the NubrixAI setup wizard
  * in the source phase, and verifies the admin can authenticate in both phases.
  *
  * Uses credentials from e2e/support/cypress_data.js so cy.signInAsAdmin() works.

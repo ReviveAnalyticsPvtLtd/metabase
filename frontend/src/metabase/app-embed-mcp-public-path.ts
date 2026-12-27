@@ -1,7 +1,7 @@
 /**
  * Sets webpack's runtime `publicPath` (`__webpack_require__.p`) so on-demand
  * chunks (loaded via dynamic `import()` — e.g. the leaflet map renderer and the
- * echarts renderer) are fetched from the Metabase instance.
+ * echarts renderer) are fetched from the NubrixAI instance.
  *
  * The MCP app runs inside a sandboxed `about:srcdoc` iframe. The initial bundle
  * scripts load fine because HtmlWebpackPlugin writes them with an absolute,

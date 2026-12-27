@@ -78,7 +78,7 @@ const args: Partial<SelectProps<string>> = {
 
 const sampleArgs = {
   value: dataWithNoGroups[0].value,
-  description: "Determines how Metabase displays the field",
+  description: "Determines how NubrixAI displays the field",
   error: "required",
 };
 

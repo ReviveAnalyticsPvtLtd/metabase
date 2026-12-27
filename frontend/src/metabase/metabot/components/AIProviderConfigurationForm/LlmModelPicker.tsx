@@ -11,7 +11,7 @@ export type LlmModelSettingKey = "llm-metabot-provider" | "llm-mini-model";
 export function LlmModelPicker({
   settingKey = "llm-metabot-provider",
   label = t`Model`,
-  description = t`Metabot uses this model by default. Models are listed per connected provider.`,
+  description = t`Nubrix Bot uses this model by default. Models are listed per connected provider.`,
 }: {
   settingKey?: LlmModelSettingKey;
   label?: string;

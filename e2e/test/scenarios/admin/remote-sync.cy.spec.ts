@@ -1041,7 +1041,7 @@ describe("Remote Sync", () => {
         "CREATE TABLE IF NOT EXISTS imported_transform (column1 INT);",
       );
 
-      // Resync the database so Metabase knows about the new table
+      // Resync the database so NubrixAI knows about the new table
       H.resyncDatabase({
         dbId: WRITABLE_DB_ID,
         tableName: "imported_transform",

@@ -39,27 +39,27 @@ async function openMenu() {
 }
 
 describe("CreateTransformMenu", () => {
-  it("shows the Metabot item as the first option when Metabot is available", async () => {
+  it("shows the Nubrix Bot item as the first option when Nubrix Bot is available", async () => {
     setup({ isMetabotEnabled: true });
     await openMenu();
 
     const items = await screen.findAllByRole("menuitem");
-    expect(items[0]).toHaveTextContent("Metabot");
+    expect(items[0]).toHaveTextContent("Nubrix Bot");
   });
 
-  it("hides the Metabot item when Metabot is disabled", async () => {
+  it("hides the Nubrix Bot item when Nubrix Bot is disabled", async () => {
     setup({ isMetabotEnabled: false });
     await openMenu();
 
     expect(await screen.findByText("SQL query")).toBeInTheDocument();
-    expect(screen.queryByText("Metabot")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nubrix Bot")).not.toBeInTheDocument();
   });
 
-  it("opens Metabot with a pre-seeded prompt when the Metabot item is clicked", async () => {
+  it("opens Nubrix Bot with a pre-seeded prompt when the Nubrix Bot item is clicked", async () => {
     setup({ isMetabotEnabled: true });
     await openMenu();
 
-    await userEvent.click(await screen.findByText("Metabot"));
+    await userEvent.click(await screen.findByText("Nubrix Bot"));
 
     await assertMetabotVisible();
     expect(await metabotInput()).toHaveTextContent("Create a transform that");

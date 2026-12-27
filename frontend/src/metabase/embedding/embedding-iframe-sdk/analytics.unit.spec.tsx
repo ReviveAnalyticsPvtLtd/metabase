@@ -16,7 +16,7 @@ describe("createEmbeddedAnalyticsJsUsage", () => {
     delete (window as any).metabaseConfig;
   });
 
-  describe("Metabase configuration", () => {
+  describe("NubrixAI configuration", () => {
     it('should capture "session" auth method', () => {
       defineMetabaseConfig({
         useExistingUserSession: true,

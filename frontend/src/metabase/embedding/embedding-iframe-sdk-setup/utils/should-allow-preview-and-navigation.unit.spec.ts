@@ -56,7 +56,7 @@ describe("shouldAllowPreviewAndNavigation", () => {
     });
   });
 
-  describe("when Metabase Account auth type is selected", () => {
+  describe("when NubrixAI Account auth type is selected", () => {
     describe("when simple embed feature is available", () => {
       it("should return true when simple embedding is enabled and terms are accepted", () => {
         expect(

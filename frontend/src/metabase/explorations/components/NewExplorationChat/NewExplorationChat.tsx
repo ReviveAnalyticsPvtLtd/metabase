@@ -65,7 +65,7 @@ export function NewExplorationChat({ selection }: NewExplorationChatProps) {
   } = selection;
   const { canUseNlq, hasNlqAccess } = useUserMetabotPermissions();
 
-  // Surface the in-progress draft plan to Metabot each turn so it can read and edit it.
+  // Surface the in-progress draft plan to Nubrix Bot each turn so it can read and edit it.
   useRegisterMetabotContextProvider(
     async () => ({
       research_plan: selectionToResearchPlanContext({

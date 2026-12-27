@@ -110,7 +110,7 @@ export async function setup({
   isEmbeddingIframe,
   hasWhitelabelToken,
   hasEmbeddingFeature,
-  applicationName = "Metabase",
+  applicationName = "NubrixAI",
 }: SetupOpts = {}) {
   if (isEmbeddingIframe) {
     jest.spyOn(iframeUtils, "isWithinIframe").mockReturnValue(true);

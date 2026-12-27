@@ -49,7 +49,7 @@ const defaultMetabots = [
   }),
   createMockMetabotInfo({
     id: FIXED_METABOT_IDS.EMBEDDED,
-    name: "Embedded Metabot",
+    name: "Embedded Nubrix Bot",
     entity_id: FIXED_METABOT_ENTITY_IDS.EMBEDDED,
     collection_id: 21,
   }),
@@ -171,17 +171,17 @@ describe("MetabotSettingsPanel", () => {
 
   it("should render the default metabot settings", async () => {
     await setup();
-    expect(screen.getByText("Enable Metabot")).toBeInTheDocument();
+    expect(screen.getByText("Enable Nubrix Bot")).toBeInTheDocument();
   });
 
   it("should toggle default metabot enabled state", async () => {
     await setup();
 
-    expect(await screen.findByText("Enable Metabot")).toBeInTheDocument();
+    expect(await screen.findByText("Enable Nubrix Bot")).toBeInTheDocument();
     expect(
-      await screen.findByText(/Metabot is Metabase's AI assistant/),
+      await screen.findByText(/Metabot is NubrixAI's AI assistant/),
     ).toBeInTheDocument();
-    expect(await screen.findByText("Metabot is enabled")).toBeInTheDocument();
+    expect(await screen.findByText("Nubrix Bot is enabled")).toBeInTheDocument();
 
     await userEvent.click(await enabledToggle());
     await waitForRequest(() => getLastSettingUpdateCall("metabot-enabled?"));
@@ -207,7 +207,7 @@ describe("MetabotSettingsPanel", () => {
     await setup(FIXED_METABOT_IDS.EMBEDDED, [
       createMockMetabotInfo({
         id: FIXED_METABOT_IDS.EMBEDDED,
-        name: "Embedded Metabot",
+        name: "Embedded Nubrix Bot",
         entity_id: FIXED_METABOT_ENTITY_IDS.EMBEDDED,
         collection_id: null,
       }),
@@ -261,10 +261,10 @@ describe("MetabotSettingsPanel", () => {
 
     // Shows title but NOT description for embedded
     expect(
-      await screen.findByText("Enable Embedded Metabot"),
+      await screen.findByText("Enable Embedded Nubrix Bot"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(/Metabot is Metabase's AI assistant/),
+      screen.queryByText(/Metabot is NubrixAI's AI assistant/),
     ).not.toBeInTheDocument();
 
     // Toggle calls correct setting

@@ -29,7 +29,7 @@ interface AppThemeProviderProps {
   children: ReactNode;
 
   /**
-   * Extend Metabase's theme overrides.
+   * Extend NubrixAI's theme overrides.
    */
   theme?: MantineThemeOverride;
 

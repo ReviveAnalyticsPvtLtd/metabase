@@ -19,6 +19,6 @@ export const shouldAllowPreviewAndNavigation = ({
 
   return isSimpleEmbedFeatureAvailable
     ? isSimpleEmbeddingEnabled && isSimpleEmbeddingTermsAccepted
-    : // For Metabase Account SSO auth type we disable navigation/preview as this auth type is non-supported in OSS/Starter editions
+    : // For NubrixAI Account SSO auth type we disable navigation/preview as this auth type is non-supported in OSS/Starter editions
       false;
 };

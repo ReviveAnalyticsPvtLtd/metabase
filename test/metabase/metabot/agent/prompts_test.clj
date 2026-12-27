@@ -85,7 +85,7 @@
       (is (some? content))
       (is (string? content))
       (is (> (count content) 100))
-      (is (re-find #"Metabot" content))
+      (is (re-find #"Nubrix Bot" content))
       (is (not (str/includes? content "2024-01-15 14:30:00"))
           "current time is not in system message (moved to message injection)"))))
 
@@ -108,7 +108,7 @@
           tools {}
           content (prompts/build-system-message-content profile context tools [])]
       (is (some? content))
-      (is (= "You are Metabot, a data analysis assistant for Metabase." content)))))
+      (is (= "You are Nubrix Bot, a data analysis assistant for NubrixAI." content)))))
 
 (deftest ^:parallel build-system-message-content-test-4
   (testing "uses default template name if not specified"

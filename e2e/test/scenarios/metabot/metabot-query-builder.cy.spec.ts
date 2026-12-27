@@ -15,7 +15,7 @@ const allOrdersQuestion = {
   visualization_settings: {},
 };
 
-describe("Metabot Query Builder", () => {
+describe("Nubrix Bot Query Builder", () => {
   beforeEach(() => {
     H.restore();
     cy.signInAsAdmin();

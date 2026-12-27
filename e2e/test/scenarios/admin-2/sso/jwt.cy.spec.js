@@ -230,7 +230,7 @@ const mappingRow = (name) =>
 
 const newMappingButton = () => cy.button("New mapping");
 
-const groupsPicker = () => cy.findByLabelText("Metabase groups");
+const groupsPicker = () => cy.findByLabelText("NubrixAI groups");
 
 // the segmented control keeps its radio inputs hidden, so the visible label takes the click
 const selectGroupMappingMode = (mode) => {

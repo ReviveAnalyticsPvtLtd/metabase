@@ -369,7 +369,7 @@ export const getRoutes = (
           </Route>
         </Route>
 
-        {/* Metabot */}
+        {/* Nubrix Bot */}
         <Route
           path="metabot"
           element={createElement(createAdminRouteGuard("metabot"))}

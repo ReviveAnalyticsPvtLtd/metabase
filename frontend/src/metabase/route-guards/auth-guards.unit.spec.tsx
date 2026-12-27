@@ -291,7 +291,7 @@ describe("route-guards", () => {
       expect(router?.location.pathname).toBe("/auth/login");
     });
 
-    describe("when Metabase is hosted under a subpath (GIT-10551)", () => {
+    describe("when NubrixAI is hosted under a subpath (GIT-10551)", () => {
       beforeEach(() => {
         setBasename("/metabase");
       });

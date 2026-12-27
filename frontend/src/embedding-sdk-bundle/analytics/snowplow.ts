@@ -37,7 +37,7 @@ type EmbeddingSdkEvent =
 // The SDK runs inside the customer's app. A direct POST to the Snowplow
 // collector (`sp.metabase.com`) is cross-origin and blocked by a strict
 // `connect-src` CSP. We instead point the tracker at the customer's own
-// Metabase instance, which proxies the payload to the collector server-side.
+// NubrixAI instance, which proxies the payload to the collector server-side.
 // `connect-src` matches host (not path), so the instance origin — already
 // allowlisted for the SDK's data calls — passes with no extra customer config.
 

@@ -67,7 +67,7 @@ describe("AIMarkdown", () => {
     jest.mocked(navigator.clipboard.writeText).mockClear();
   });
 
-  it("should render internal links for Metabase protocol links", async () => {
+  it("should render internal links for NubrixAI protocol links", async () => {
     setup({ children: "[My Question](metabase://question/123)" });
 
     // Wait for the component to render

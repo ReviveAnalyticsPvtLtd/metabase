@@ -49,8 +49,8 @@ export const getEmbedExperiences = ({
       ? [
           {
             value: "metabot" as const,
-            title: t`Metabot`,
-            description: t`Embed a Metabot chat interface`,
+            title: t`Nubrix Bot`,
+            description: t`Embed a Nubrix Bot chat interface`,
             supportsOss: false,
             supportsGuestEmbed: false,
           },

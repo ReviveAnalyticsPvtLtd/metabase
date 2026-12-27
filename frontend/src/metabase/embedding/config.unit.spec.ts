@@ -57,8 +57,8 @@ describe("setDataApp", () => {
       ),
     ).toEqual({
       headers: {
-        "X-Metabase-Client": "data-app",
-        "X-Metabase-Client-Identifier": "sales",
+        "X-NubrixAI-Client": "data-app",
+        "X-NubrixAI-Client-Identifier": "sales",
       },
     });
   });
@@ -70,7 +70,7 @@ describe("setDataApp", () => {
       await runHandler(
         PLUGIN_API.onBeforeRequestHandlers.setRequestClientHeaders,
       ),
-    ).toEqual({ headers: { "X-Metabase-Client": "data-app" } });
+    ).toEqual({ headers: { "X-NubrixAI-Client": "data-app" } });
   });
 
   it("does not send the embed-preview header for a non-dev data app", async () => {
@@ -91,7 +91,7 @@ describe("setDataApp", () => {
       await runHandler(
         PLUGIN_API.onBeforeRequestHandlers.setEmbedPreviewHeader,
       ),
-    ).toEqual({ headers: { "X-Metabase-Embedded-Preview": "true" } });
+    ).toEqual({ headers: { "X-NubrixAI-Embedded-Preview": "true" } });
   });
 
   it("keeps the same headers when the SDK re-installs the handler from the config", async () => {
@@ -129,7 +129,7 @@ describe("isEmbedPreview", () => {
     expect(isEmbedPreview()).toBe(true);
   });
 
-  it("is false for a data app, which is always iframed into Metabase", () => {
+  it("is false for a data app, which is always iframed into NubrixAI", () => {
     iframeState.iframedInSelf = true;
     EMBEDDING_SDK_CONFIG.isDataApp = true;
 

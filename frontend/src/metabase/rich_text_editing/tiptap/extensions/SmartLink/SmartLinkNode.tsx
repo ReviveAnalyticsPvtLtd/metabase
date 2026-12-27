@@ -70,7 +70,7 @@ export function parseEntityUrl(
 
       // Check if origins match
       if (urlObj.origin !== siteUrlObj.origin) {
-        return null; // URL is not from this Metabase instance
+        return null; // URL is not from this NubrixAI instance
       }
 
       // Check if the path starts with the site-url path

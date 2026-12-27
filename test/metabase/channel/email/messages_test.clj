@@ -20,7 +20,7 @@
       (messages/send-password-reset-email! "test@test.com" nil "http://localhost/some/url" true)
       (is (= [{:from    "notifications@metabase.com",
                :to      ["test@test.com"],
-               :subject "[Metabase] Password Reset Request",
+               :subject "[NubrixAI] Password Reset Request",
                :body    [{:type "text/html; charset=utf-8"}]}]
              (-> (@et/inbox "test@test.com")
                  (update-in [0 :body 0] dissoc :content))))))

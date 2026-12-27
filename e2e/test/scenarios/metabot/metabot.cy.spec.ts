@@ -5,7 +5,7 @@ const { H } = cy;
 const loremIpsum =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer auctor id erat non sollicitudin. ";
 
-describe("Metabot UI", () => {
+describe("Nubrix Bot UI", () => {
   beforeEach(() => {
     H.restore();
     cy.signInAsAdmin();
@@ -130,7 +130,7 @@ describe("Metabot UI", () => {
       H.expectNoBadSnowplowEvents();
     });
 
-    describe("Metabot chat", () => {
+    describe("Nubrix Bot chat", () => {
       beforeEach(() => {
         cy.visit("/");
         cy.wait("@xrayCandidates");
@@ -203,7 +203,7 @@ describe("Metabot UI", () => {
   });
 });
 
-describe("Metabot in full-app embedding", () => {
+describe("Nubrix Bot in full-app embedding", () => {
   beforeEach(() => {
     H.restore();
     cy.signInAsAdmin();

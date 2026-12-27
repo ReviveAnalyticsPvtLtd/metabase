@@ -35,14 +35,14 @@ describe("scenarios > embedding > sdk iframe embed setup > common (oss and start
       cy.findByLabelText("Guest").should("be.enabled");
     });
 
-    it("does not allow to select the `Metabase Account`, when token feature is missing (oss)", () => {
+    it("does not allow to select the `NubrixAI Account`, when token feature is missing (oss)", () => {
       H.updateSetting("enable-embedding-modular", false);
 
       H.visitQuestion(ORDERS_COUNT_QUESTION_ID);
 
       visitNewEmbedPage({ waitForResource: false });
 
-      cy.findByLabelText("Metabase account (SSO)").should("be.disabled");
+      cy.findByLabelText("NubrixAI account (SSO)").should("be.disabled");
     });
   }
 });

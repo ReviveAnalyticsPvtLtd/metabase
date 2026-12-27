@@ -42,6 +42,7 @@ import { ViewSidebar } from "../../ViewSidebar";
 import { NotebookContainer } from "../NotebookContainer";
 import { ViewHeaderContainer } from "../ViewHeaderContainer";
 import { ViewLeftSidebarContainer } from "../ViewLeftSidebarContainer";
+import { CreateChartStart } from "../../CreateChartStart";
 import { ViewMainContainer } from "../ViewMainContainer";
 import { ViewRightSidebarContainer } from "../ViewRightSidebarContainer";
 
@@ -182,6 +183,8 @@ const ViewInner = forwardRef<HTMLDivElement, ViewInnerProps>(
     const { isNative } = Lib.queryDisplayInfo(question.query());
 
     const isNewQuestion = !isNative && Lib.sourceTableOrCardId(query) === null;
+    // Brand new charts start with a chart-type-first screen instead of the notebook.
+    const showCreateStart = isNewQuestion;
     const isModel = question.type() === "model";
     const isMetric = question.type() === "metric";
 
@@ -246,12 +249,13 @@ const ViewInner = forwardRef<HTMLDivElement, ViewInnerProps>(
       isNewQuestion || queryBuilderMode === "notebook";
 
     const showLeftSidebar =
-      isShowingChartSettingsSidebar || isShowingChartTypeSidebar;
+      isShowingChartSettingsSidebar ||
+      isShowingChartTypeSidebar ||
+      (!isNative && isShowingSummarySidebar);
     const showRightSidebar =
       isShowingTimelineSidebar ||
       isShowingQuestionInfoSidebar ||
       isShowingQuestionSettingsSidebar ||
-      (!isNative && isShowingSummarySidebar) ||
       (isNative &&
         (isShowingTemplateTagsEditor ||
           isShowingDataReference ||
@@ -272,10 +276,12 @@ const ViewInner = forwardRef<HTMLDivElement, ViewInnerProps>(
           className={cx(QueryBuilderS.QueryBuilder, S.QueryBuilderViewRoot)}
           data-testid="query-builder-root"
         >
-          {isHeaderVisible && <ViewHeaderContainer {...props} />}
+          {isHeaderVisible && !showCreateStart && (
+            <ViewHeaderContainer {...props} />
+          )}
 
           <Flex className={S.QueryBuilderContentContainer}>
-            {!isNative && (
+            {!isNative && !showCreateStart && (
               <NotebookContainer
                 isOpen={isNotebookContainerOpen}
                 updateQuestion={updateQuestion}
@@ -296,13 +302,18 @@ const ViewInner = forwardRef<HTMLDivElement, ViewInnerProps>(
                 result={result}
                 isShowingChartSettingsSidebar={isShowingChartSettingsSidebar}
                 isShowingChartTypeSidebar={isShowingChartTypeSidebar}
+                isShowingSummarySidebar={!isNative && isShowingSummarySidebar}
               />
             </ViewSidebar>
-            <ViewMainContainer
-              {...props}
-              showLeftSidebar={showLeftSidebar}
-              showRightSidebar={showRightSidebar}
-            />
+            {showCreateStart ? (
+              <CreateChartStart question={question} />
+            ) : (
+              <ViewMainContainer
+                {...props}
+                showLeftSidebar={showLeftSidebar}
+                showRightSidebar={showRightSidebar}
+              />
+            )}
             <ViewSidebar
               side="right"
               isOpen={showRightSidebar}

@@ -25,7 +25,7 @@ function resolveIconMaskColor(color: EntityIconProps["color"]): string {
 
 /**
  * Renders either a custom visualization icon (via iconUrl) or a standard
- * Metabase Icon (via name).  Drop-in replacement for `<Icon {...iconData} />`
+ * NubrixAI Icon (via name).  Drop-in replacement for `<Icon {...iconData} />`
  * wherever iconUrl may be present.
  */
 export function EntityIcon({

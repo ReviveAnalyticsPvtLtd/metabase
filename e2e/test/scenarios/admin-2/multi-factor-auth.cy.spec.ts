@@ -408,7 +408,7 @@ describe("scenarios > admin > settings > multi-factor authentication", () => {
         H.navigationSidebar().findByText("Our analytics").click();
 
         cy.log("should be brought to login screen");
-        cy.findByRole("heading", { name: "Sign in to Metabase" }).should(
+        cy.findByRole("heading", { name: "Sign in to NubrixAI" }).should(
           "be.visible",
         );
       });
@@ -436,7 +436,7 @@ describe("scenarios > admin > settings > multi-factor authentication", () => {
         H.navigationSidebar().findByText("Your personal collection").click();
 
         cy.log("should be brought to login screen");
-        cy.findByRole("heading", { name: "Sign in to Metabase" }).should(
+        cy.findByRole("heading", { name: "Sign in to NubrixAI" }).should(
           "be.visible",
         );
       });

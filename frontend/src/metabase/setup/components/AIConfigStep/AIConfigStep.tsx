@@ -22,7 +22,7 @@ export const AIConfigStep = ({ stepLabel }: NumberedStepProps) => {
   const { data: connections = [], isLoading } = useListLlmProvidersQuery();
   const { data: providerTypes = [] } = useListLlmProviderTypesQuery();
 
-  // The provider this step reports is the one Metabot actually landed on, not the first usable
+  // The provider this step reports is the one Nubrix Bot actually landed on, not the first usable
   // connection: with several connected, the model picked in the picker decides.
   const modelRef = useSetting("llm-metabot-provider");
   const modelRefConnectionKey = modelRef?.split("/")[0];
@@ -59,7 +59,7 @@ export const AIConfigStep = ({ stepLabel }: NumberedStepProps) => {
   return (
     <ActiveStep title={t`Connect to an AI provider`} label={stepLabel}>
       <Text mb="xl" c="text-secondary">
-        {t`Select your AI provider to use AI explorations, SQL generation and Metabot.`}
+        {t`Select your AI provider to use AI explorations, SQL generation and Nubrix Bot.`}
       </Text>
       <AIProviderSetup onDone={handleDone} />
       {!isLoading && connectedProvider == null && (

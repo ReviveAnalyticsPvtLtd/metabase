@@ -2,7 +2,7 @@ import { Suspense, lazy } from "react";
 
 import type { SuggestionPreviewContentProps } from "./SuggestionPreviewContent";
 
-// Metabot chat mounts with the app shell, but this diff preview only renders
+// Nubrix Bot chat mounts with the app shell, but this diff preview only renders
 // once the user expands a suggested transform. Keeping it lazy keeps CodeMirror
 // out of the initial bundle.
 const importSuggestionPreviewContent = () =>

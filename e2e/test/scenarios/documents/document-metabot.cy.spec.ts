@@ -33,9 +33,9 @@ describe("documents > metabot (#73690)", () => {
     cy.task("stopMockLlmServer");
   });
 
-  it("should create a chart from a document Metabot block", () => {
+  it("should create a chart from a document Nubrix Bot block", () => {
     H.createDocument({
-      name: "Document Metabot Chart",
+      name: "Document Nubrix Bot Chart",
       document: {
         content: [
           {
@@ -63,6 +63,6 @@ describe("documents > metabot (#73690)", () => {
       "contain.text",
       "Feature requests mentioned at least twice.",
     );
-    H.documentContent().should("contain.text", "Created with Metabot");
+    H.documentContent().should("contain.text", "Created with Nubrix Bot");
   });
 });

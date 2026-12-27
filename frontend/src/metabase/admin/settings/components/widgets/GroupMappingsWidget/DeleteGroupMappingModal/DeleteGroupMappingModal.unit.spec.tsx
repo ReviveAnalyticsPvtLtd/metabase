@@ -42,7 +42,7 @@ describe("DeleteGroupMappingModal", () => {
       screen.getByText("Also remove all members from this group"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Members keep their Metabase accounts."),
+      screen.getByText("Members keep their NubrixAI accounts."),
     ).toBeInTheDocument();
     expect(screen.getByText("Also delete the group")).toBeInTheDocument();
     expect(screen.queryByText(/Administrators group/)).not.toBeInTheDocument();

@@ -59,7 +59,7 @@ export const DatabaseConnectionInfoSection = ({
     <DatabaseInfoSection
       condensed
       name={t`Connection and sync`}
-      description={t`Manage details about the database connection and when Metabase ingests new data.`}
+      description={t`Manage details about the database connection and when NubrixAI ingests new data.`}
       data-testid="database-connection-info-section"
     >
       <Flex align="center" justify="space-between" gap="xl">

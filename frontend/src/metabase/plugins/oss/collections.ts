@@ -77,7 +77,7 @@ const getDefaultPluginCollections = () => ({
   CUSTOM_INSTANCE_ANALYTICS_COLLECTION_ENTITY_ID: "" as BaseEntityId | "",
   getInstanceAnalyticsAdminReadonlyMessage: () =>
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- This string only shows for admins.
-    t`Administrators always have the highest level of access to everything in Metabase.`,
+    t`Administrators always have the highest level of access to everything in NubrixAI.`,
   getAuthorityLevelMenuItems: (
     _collection: Collection,
     _onUpdate: (collection: Collection, values: Partial<Collection>) => void,

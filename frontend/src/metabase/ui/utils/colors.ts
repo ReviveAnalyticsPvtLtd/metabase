@@ -58,7 +58,7 @@ export function getMantineThemeColors(
 }
 
 /**
- * css color variable from Metabase's theme
+ * css color variable from NubrixAI's theme
  * @param colorName
  * @returns string referencing a css variable
  */

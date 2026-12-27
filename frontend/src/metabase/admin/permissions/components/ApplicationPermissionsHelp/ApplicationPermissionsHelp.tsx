@@ -9,12 +9,12 @@ export const ApplicationPermissionsHelp = () => {
   return (
     <Flex direction="column" py={rem(22)} px="xl">
       <Title order={3}>{t`Applications permissions`}</Title>
-      <Text my="1rem">{t`People can be members of multiple groups, and Metabase grants them the most permissive level of access across all of a person's groups.`}</Text>
+      <Text my="1rem">{t`People can be members of multiple groups, and NubrixAI grants them the most permissive level of access across all of a person's groups.`}</Text>
 
       <Title order={6} my="sm">{t`Applications permissions`}</Title>
 
       <Stack gap={10} mt="sm">
-        <Text>{t`Application settings are useful for granting groups access to some, but not all, of Metabase’s administrative features.`}</Text>
+        <Text>{t`Application settings are useful for granting groups access to some, but not all, of NubrixAI’s administrative features.`}</Text>
         <Text>
           {jt`${(
             <strong key="label">{t`Settings:`}</strong>

@@ -61,7 +61,7 @@ describe("AnonymousTrackingInput", () => {
   it("should show an anonymous tracking toggle", async () => {
     setup({ value: true });
     expect(
-      await screen.findByText("Send anonymous tracking data to Metabase"),
+      await screen.findByText("Send anonymous tracking data to NubrixAI"),
     ).toBeInTheDocument();
     expect(
       await screen.findByText(/Enable the collection of anonymous usage data/),

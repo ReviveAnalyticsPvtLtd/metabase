@@ -604,7 +604,7 @@ export const getChartFileName = (question: Question, branded: boolean) => {
   const date = new Date().toLocaleString();
   const fileName = `${name}-${date}.png`;
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- Used explicitly in non-whitelabeled instances
-  return branded ? `Metabase-${fileName}` : fileName;
+  return branded ? `NubrixAI-${fileName}` : fileName;
 };
 
 export const getDashboardPdfFileName = (
@@ -614,7 +614,7 @@ export const getDashboardPdfFileName = (
   const originalFileName = `${dashboard.name}.pdf`;
   const fileName = branded
     ? // eslint-disable-next-line metabase/no-literal-metabase-strings -- Used explicitly in non-whitelabeled instances
-      `Metabase - ${originalFileName}`
+      `NubrixAI - ${originalFileName}`
     : originalFileName;
   return fileName;
 };

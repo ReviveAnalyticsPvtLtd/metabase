@@ -108,14 +108,14 @@ describe("scenarios > embedding > sdk iframe embed setup > common", () => {
       cy.findByLabelText("Guest").should("be.enabled");
     });
 
-    it("allows to select the `Metabase Account` item even when modular embedding is disabled", () => {
+    it("allows to select the `NubrixAI Account` item even when modular embedding is disabled", () => {
       H.updateSetting("enable-embedding-modular", false);
 
       H.visitQuestion(ORDERS_COUNT_QUESTION_ID);
 
       visitNewEmbedPage({ waitForResource: false });
 
-      cy.findByLabelText("Metabase account (SSO)").should("be.enabled");
+      cy.findByLabelText("NubrixAI account (SSO)").should("be.enabled");
     });
 
     describe("default auth mode follows SSO configuration", () => {
@@ -140,7 +140,7 @@ describe("scenarios > embedding > sdk iframe embed setup > common", () => {
       };
 
       const assertCheckedAuth = (mode: "sso" | "guest") => {
-        const ssoLabel = "Metabase account (SSO)";
+        const ssoLabel = "NubrixAI account (SSO)";
         const guestLabel = "Guest";
         getEmbedSidebar().within(() => {
           cy.findByLabelText(mode === "sso" ? ssoLabel : guestLabel).should(
@@ -189,7 +189,7 @@ describe("scenarios > embedding > sdk iframe embed setup > common", () => {
           cy.findByText("Orders").should("be.visible");
         });
 
-        cy.findByLabelText("Metabase account (SSO)").click();
+        cy.findByLabelText("NubrixAI account (SSO)").click();
 
         H.waitForSimpleEmbedIframesToLoad();
 

@@ -3,5 +3,5 @@ import type { OnBeforeRequestHandler } from "metabase/api/client";
 
 export const setReactSdkEmbedReferrerHeader: OnBeforeRequestHandler =
   async () => {
-    return { headers: { "X-Metabase-Embed-Referrer": window.location.href } };
+    return { headers: { "X-NubrixAI-Embed-Referrer": window.location.href } };
   };

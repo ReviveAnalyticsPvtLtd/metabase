@@ -16,7 +16,7 @@ describe("NewModelOptions (EE with token)", () => {
     setup({ canCreateQueries: false });
 
     expect(
-      await screen.findByText("Metabase is no fun without any data"),
+      await screen.findByText("NubrixAI is no fun without any data"),
     ).toBeInTheDocument();
   });
 

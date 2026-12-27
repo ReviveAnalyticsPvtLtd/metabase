@@ -133,7 +133,7 @@ export const MetabotFeedbackModal = ({
 
             <Text size="sm" c="text-secondary">
               {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- this is a translation context string, not shown to users */}
-              {c("{0} is the name of the application, usually 'Metabase'")
+              {c("{0} is the name of the application, usually 'NubrixAI'")
                 .t`Please submit this report to ${applicationName}. Note that it may contain sensitive data from your conversation.`}
             </Text>
 

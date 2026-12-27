@@ -28,7 +28,7 @@ function navigatorInfo() {
 }
 
 // Returns an external-link URL (not an API call) so it goes through `basename`
-// to support Metabase deployments at a subpath.
+// to support NubrixAI deployments at a subpath.
 function getConnectionPoolDetailsUrl() {
   const path = "/api/bug-reporting/connection-pool-details";
   return new URL(getBasename() + path, location.origin).href;
@@ -54,13 +54,13 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Severity**
-How severe an issue is this bug to you? Is this annoying, blocking some users, blocking an upgrade or blocking your usage of Metabase entirely?
+How severe an issue is this bug to you? Is this annoying, blocking some users, blocking an upgrade or blocking your usage of NubrixAI entirely?
 Note: the more honest and specific you are here the more we will take you seriously.
 
 **Additional context**
 Add any other context about the problem here.
 
-**Metabase Diagnostic Info**
+**NubrixAI Diagnostic Info**
 `;
 
 function githubIssueLink(bugReportDetails: string) {

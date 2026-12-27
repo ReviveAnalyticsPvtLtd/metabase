@@ -386,10 +386,13 @@
                                metadata-provider
                                (some->> (:dataset-query metric-card) (lib/query metadata-provider))
                                (set (keep :id base-filterable-cols))))
+         ;; ponytail: keep these free of the presentation-only :table-reference key --
+         ;; add-table-reference assoc's a display-name string that breaks lib fns
+         ;; with closed column schemas (e.g. find-matching-column below). Enrich
+         ;; at the ->result-column step instead, like every other call site here.
          visible-cols (when query-needed?
                         (->> (lib/visible-columns base-query)
-                             permission-filter-columns
-                             (map #(metabot.tools.u/add-table-reference base-query %))))
+                             permission-filter-columns))
          default-temporal-breakout (when (and query-needed? with-default-temporal-breakout?)
                                      (->> breakouts
                                           (map #(lib/find-matching-column % visible-cols))
@@ -419,6 +422,7 @@
 
        (and source-table with-default-temporal-breakout?)
        (assoc :default_time_dimension_field_id (some-> default-temporal-breakout
+                                                       (->> (metabot.tools.u/add-table-reference base-query))
                                                        (->> (metabot.tools.u/->result-column metric-query))
                                                        :field_id))
 

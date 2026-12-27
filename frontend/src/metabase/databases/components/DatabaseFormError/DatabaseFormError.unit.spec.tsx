@@ -50,7 +50,7 @@ describe("DatabaseFormError", () => {
       setup(setupOptions);
       expect(
         within(screen.getByRole("alert")).getByText(
-          "Metabase tried, but couldn't connect",
+          "NubrixAI tried, but couldn't connect",
         ),
       ).toBeInTheDocument();
       expect(

@@ -28,7 +28,7 @@ export const useRunVisualization = ({
 
   // visualize switches the view to the question's visualization.
   const visualizeQuestion = async () => {
-    // Only cleanup the question if it's dirty, otherwise Metabase
+    // Only cleanup the question if it's dirty, otherwise NubrixAI
     // will incorrectly display the Save button, even though there are no changes to save.
     if (isDirty) {
       await cleanupQuestion();

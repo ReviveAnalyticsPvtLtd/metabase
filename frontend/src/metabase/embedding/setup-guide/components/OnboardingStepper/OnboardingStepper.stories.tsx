@@ -51,7 +51,7 @@ const DefaultExample = () => {
         >
           <Stack gap="xl">
             <Text>
-              Connect your database to start exploring your data. Metabase
+              Connect your database to start exploring your data. NubrixAI
               supports PostgreSQL, MySQL, and many other databases.
             </Text>
             <Box>
@@ -133,7 +133,7 @@ const LockedStepsExample = () => {
           stepId="step-1"
           title="Add a database connection"
         >
-          <Text>Connect your database to Metabase.</Text>
+          <Text>Connect your database to NubrixAI.</Text>
         </OnboardingStepper.Step>
 
         <OnboardingStepper.Step stepId="step-2" title="Configure SSO">

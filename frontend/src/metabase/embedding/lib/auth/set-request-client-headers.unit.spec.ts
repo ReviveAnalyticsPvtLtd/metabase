@@ -18,9 +18,9 @@ describe("setRequestClientHeaders", () => {
 
     expect(await handler(REQUEST)).toEqual({
       headers: {
-        "X-Metabase-Client": "data-app",
-        "X-Metabase-Client-Version": "1.2.3",
-        "X-Metabase-Client-Identifier": "sales",
+        "X-NubrixAI-Client": "data-app",
+        "X-NubrixAI-Client-Version": "1.2.3",
+        "X-NubrixAI-Client-Identifier": "sales",
       },
     });
   });
@@ -29,7 +29,7 @@ describe("setRequestClientHeaders", () => {
     const handler = setRequestClientHeaders({ name: "data-app" });
 
     expect(await handler(REQUEST)).toEqual({
-      headers: { "X-Metabase-Client": "data-app" },
+      headers: { "X-NubrixAI-Client": "data-app" },
     });
   });
 
@@ -40,7 +40,7 @@ describe("setRequestClientHeaders", () => {
     });
 
     expect(await handler(REQUEST)).toEqual({
-      headers: { "X-Metabase-Client": "data-app" },
+      headers: { "X-NubrixAI-Client": "data-app" },
     });
   });
 

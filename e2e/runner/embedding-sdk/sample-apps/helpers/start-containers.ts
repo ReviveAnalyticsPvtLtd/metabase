@@ -25,7 +25,7 @@ export async function startContainers({
 
     const healthcheckPromises = healthcheckPorts.map((port) => {
       if (port === env.MB_PORT) {
-        return waitForHealth(`http://localhost:${port}/api/health`, "Metabase");
+        return waitForHealth(`http://localhost:${port}/api/health`, "NubrixAI");
       }
 
       return waitForHealth(`http://localhost:${port}`, `Sample App: ${port}`);

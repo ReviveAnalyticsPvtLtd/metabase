@@ -16,7 +16,7 @@ import {
   sidesheet,
 } from "./e2e-ui-elements-helpers";
 
-// Metabase utility functions for commonly-used patterns
+// NubrixAI utility functions for commonly-used patterns
 export function selectDashboardFilter(
   selection: Cypress.Chainable<JQuery<HTMLElement>>,
   filterName: string,

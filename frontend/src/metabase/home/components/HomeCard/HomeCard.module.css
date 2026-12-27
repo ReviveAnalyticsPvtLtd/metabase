@@ -1,8 +1,13 @@
 .root {
-  box-shadow: 0 7px 20px var(--mb-color-shadow-default);
+  border: 1px solid var(--mb-color-border);
+  border-radius: 0.5rem;
+  box-shadow: none;
 
   &:hover {
-    box-shadow: 0 10px 22px
-      color-mix(in srgb, var(--mb-color-shadow-default) 50%, transparent);
+    box-shadow: 0 2px 8px color-mix(
+      in srgb,
+      var(--mb-color-shadow-default) 35%,
+      transparent
+    );
   }
 }

@@ -21,7 +21,7 @@ describe("scenarios > x-rays", { tags: "@slow" }, () => {
 
     // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
     cy.findByText(
-      "Try out these sample x-rays to see what Metabase can do.",
+      "Try out these sample x-rays to see what NubrixAI can do.",
     ).should("not.exist");
     // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
     cy.findByText(/^A summary of/).should("not.exist");

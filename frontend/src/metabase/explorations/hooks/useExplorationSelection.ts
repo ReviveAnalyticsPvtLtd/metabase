@@ -83,7 +83,7 @@ function buildExplorationBlock(
       .map((id) => dimensionsById.get(id))
       .filter((d): d is MetricDimension => d != null),
   );
-  // The explicitly-requested dimensions (e.g. Metabot's picks) that the metric actually has.
+  // The explicitly-requested dimensions (e.g. Nubrix Bot's picks) that the metric actually has.
   const requested = referencedDims.filter((d) =>
     additionalSelectedDimensionIds?.has(d.id),
   );

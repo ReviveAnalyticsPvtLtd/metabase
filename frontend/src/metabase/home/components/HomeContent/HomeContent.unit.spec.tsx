@@ -213,7 +213,7 @@ describe("HomeContent", () => {
         settings: { "embedding-homepage": "visible" },
       });
 
-      expect(screen.getByText("Embedding Metabase")).toBeInTheDocument();
+      expect(screen.getByText("Embedding NubrixAI")).toBeInTheDocument();
     });
 
     it("should not show it for non-admins even if 'embedding-homepage' is visible", async () => {
@@ -222,7 +222,7 @@ describe("HomeContent", () => {
         settings: { "embedding-homepage": "visible" },
       });
 
-      expect(screen.queryByText("Embedding Metabase")).not.toBeInTheDocument();
+      expect(screen.queryByText("Embedding NubrixAI")).not.toBeInTheDocument();
     });
 
     it("should not show it if 'embedding-homepage' is not 'visible'", async () => {
@@ -231,7 +231,7 @@ describe("HomeContent", () => {
         settings: { "embedding-homepage": "hidden" },
       });
 
-      expect(screen.queryByText("Embedding Metabase")).not.toBeInTheDocument();
+      expect(screen.queryByText("Embedding NubrixAI")).not.toBeInTheDocument();
     });
   });
 });

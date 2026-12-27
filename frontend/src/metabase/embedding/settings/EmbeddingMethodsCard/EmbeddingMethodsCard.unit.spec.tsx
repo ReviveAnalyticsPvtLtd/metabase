@@ -138,7 +138,7 @@ describe("EmbeddingMethodsCard", () => {
 
       expect(
         await screen.findByText(
-          "Each end user needs their own Metabase account",
+          "Each end user needs their own NubrixAI account",
         ),
       ).toBeInTheDocument();
       expect(await findRequests("PUT")).toHaveLength(0);
@@ -159,7 +159,7 @@ describe("EmbeddingMethodsCard", () => {
       const [{ body }] = await findRequests("PUT");
       expect(body).toEqual({ "enable-embedding-modular": true });
       expect(
-        screen.queryByText("Each end user needs their own Metabase account"),
+        screen.queryByText("Each end user needs their own NubrixAI account"),
       ).not.toBeInTheDocument();
     });
 

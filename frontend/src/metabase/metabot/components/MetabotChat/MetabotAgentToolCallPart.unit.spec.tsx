@@ -30,7 +30,7 @@ const setup = ({
 };
 
 describe("AgentToolCallPart", () => {
-  describe("without onSelect (normal Metabot chat)", () => {
+  describe("without onSelect (normal Nubrix Bot chat)", () => {
     it("opens the details modal on click", async () => {
       const { message } = setup();
 

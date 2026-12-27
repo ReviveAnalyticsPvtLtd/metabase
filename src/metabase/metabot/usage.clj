@@ -39,10 +39,12 @@
 
 (defenterprise valid-usage-profile-id
   "Return `profile-id` when usage logging accepts it, otherwise nil.
-  OSS accepts every profile because usage logging is disabled."
+  OSS accepts every profile because usage logging is disabled.
+  Keywordized: `log-ai-usage!` only accepts keyword profile ids, while callers
+  (e.g. the streaming endpoint) pass strings like \"internal\"."
   metabase-enterprise.metabot.usage
   [profile-id]
-  profile-id)
+  (some-> profile-id keyword))
 
 (defenterprise check-usage-limits!
   "Check all usage limits for the current user. Returns nil if all limits are within bounds,

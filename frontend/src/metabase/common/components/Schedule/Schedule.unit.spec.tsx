@@ -132,7 +132,7 @@ describe("Schedule", () => {
       "Day of the month",
       "Time",
       "AM/PM",
-      "Your Metabase timezone",
+      "Your NubrixAI timezone",
     ];
 
     it.each([
@@ -140,7 +140,7 @@ describe("Schedule", () => {
       [
         "daily",
         "0 0 8 * * ? *",
-        ["Frequency", "Time", "AM/PM", "Your Metabase timezone"],
+        ["Frequency", "Time", "AM/PM", "Your NubrixAI timezone"],
       ],
       [
         "weekly",
@@ -150,7 +150,7 @@ describe("Schedule", () => {
           "Day of the week",
           "Time",
           "AM/PM",
-          "Your Metabase timezone",
+          "Your NubrixAI timezone",
         ],
       ],
       [
@@ -162,7 +162,7 @@ describe("Schedule", () => {
           "Day of the month",
           "Time",
           "AM/PM",
-          "Your Metabase timezone",
+          "Your NubrixAI timezone",
         ],
       ],
       [
@@ -174,7 +174,7 @@ describe("Schedule", () => {
           "Day of the month",
           "Time",
           "AM/PM",
-          "Your Metabase timezone",
+          "Your NubrixAI timezone",
         ],
       ],
       [
@@ -185,7 +185,7 @@ describe("Schedule", () => {
           "First, 15th, or last of the month",
           "Time",
           "AM/PM",
-          "Your Metabase timezone",
+          "Your NubrixAI timezone",
         ],
       ],
     ])("renders the right fields for %s", (_label, cronString, expected) => {

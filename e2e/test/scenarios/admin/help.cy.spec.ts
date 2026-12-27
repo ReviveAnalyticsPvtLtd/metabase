@@ -12,7 +12,7 @@ describe("scenarios > admin > help", { tags: "@OSS" }, () => {
     cy.visit("/admin/help");
 
     // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
-    cy.findByText("Metabase Admin");
+    cy.findByText("NubrixAI Admin");
     // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
     cy.findByText("Get help")
       .parents("a")

@@ -15,6 +15,18 @@ import type { LocaleDataWithLanguage } from "metabase/utils/i18n";
  */
 const PBI_TERMINOLOGY: Record<string, string> = {
   Bookmarks: "Favorites",
+  Question: "Chart",
+  Questions: "Charts",
+  "New question": "New chart",
+  "Save question": "Save chart",
+  "Summarize": "Measure & group by",
+  "Summarize by": "Measure and group by",
+  Breakout: "Group by",
+  "Custom expression": "Formula",
+  Models: "Datasets",
+  Model: "Dataset",
+  Metrics: "Published measures",
+  Metric: "Published measure",
 };
 
 const PBI_GROUPED_TERMINOLOGY: Record<string, Record<string, string>> = {

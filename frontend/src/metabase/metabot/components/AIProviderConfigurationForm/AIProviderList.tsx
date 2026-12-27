@@ -182,7 +182,7 @@ export function AIProviderList() {
   );
 }
 
-// Features that read a fixed connection key directly rather than following the Metabot selection: deleting
+// Features that read a fixed connection key directly rather than following the Nubrix Bot selection: deleting
 // the connection they name turns them off, which the admin deserves to hear before confirming.
 const KEYED_DEPENDENTS: Record<string, () => string> = {
   anthropic: () =>
@@ -197,8 +197,8 @@ function getDeleteWarning(
 ) {
   const base = providerTypes.find((type) => type.type === deleting?.type)
     ?.managed
-    ? // eslint-disable-next-line metabase/no-literal-metabase-strings -- Metabase AI service
-      t`This cancels your Metabase AI service subscription, and its models will no longer be available.`
+    ? // eslint-disable-next-line metabase/no-literal-metabase-strings -- NubrixAI AI service
+      t`This cancels your NubrixAI AI service subscription, and its models will no longer be available.`
     : t`This provider's models will no longer be available, and its saved credentials will be deleted.`;
   const dependent = deleting && KEYED_DEPENDENTS[deleting.key]?.();
   return dependent ? `${base} ${dependent}` : base;
@@ -254,7 +254,7 @@ function ProviderConnectionRow({
           </Text>
           {!connection.usable && (
             <Tooltip
-              label={t`Some required settings are missing, so Metabot can't use this provider.`}
+              label={t`Some required settings are missing, so Nubrix Bot can't use this provider.`}
             >
               <Icon
                 name="warning"

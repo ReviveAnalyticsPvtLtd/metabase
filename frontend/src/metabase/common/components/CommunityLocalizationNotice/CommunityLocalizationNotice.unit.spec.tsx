@@ -15,7 +15,7 @@ function setup({
 }) {
   const state = createMockState({
     settings: mockSettings({
-      "application-name": isWhiteLabeling ? "Basemeta" : "Metabase",
+      "application-name": isWhiteLabeling ? "Basemeta" : "NubrixAI",
       "token-features": createMockTokenFeatures({
         whitelabel: isWhiteLabeling,
       }),
@@ -40,7 +40,7 @@ describe("CommunityLocalizationNotice", () => {
     setup({ isAdminView: false, isWhiteLabeling: false });
     expect(
       screen.getByText(
-        "Some translations are created by the Metabase community, and might not be perfect.",
+        "Some translations are created by the NubrixAI community, and might not be perfect.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/you can \./i)).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe("CommunityLocalizationNotice", () => {
     setup({ isAdminView: true, isWhiteLabeling: true });
     expect(
       screen.getByText(
-        "Some translations are created by the Metabase community, and might not be perfect.",
+        "Some translations are created by the NubrixAI community, and might not be perfect.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/you can \./i)).toBeInTheDocument();

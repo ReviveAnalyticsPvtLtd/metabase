@@ -9,7 +9,7 @@
 /**
  * Attributes for the `<metabase-dashboard>` web component.
  *
- * Embeds a Metabase dashboard. Provide either `dashboard-id` (for SSO embeds)
+ * Embeds a NubrixAI dashboard. Provide either `dashboard-id` (for SSO embeds)
  * or `token` (for guest embeds), plus optional display configuration.
  */
 export interface MetabaseDashboardAttributes {
@@ -62,7 +62,7 @@ export interface MetabaseDashboardAttributes {
   /**
    * Whether to let people set up
    * [dashboard subscriptions](https://www.metabase.com/docs/latest/dashboards/subscriptions).
-   * Subscriptions sent from embedded dashboards exclude links to Metabase items.
+   * Subscriptions sent from embedded dashboards exclude links to NubrixAI items.
    *
    * @remarks Pro/Enterprise
    */
@@ -112,7 +112,7 @@ export interface MetabaseDashboardAttributes {
 /**
  * Attributes for the `<metabase-question>` web component.
  *
- * Embeds a Metabase question (chart). Provide either `question-id` (for SSO embeds)
+ * Embeds a NubrixAI question (chart). Provide either `question-id` (for SSO embeds)
  * or `token` (for guest embeds), plus optional display configuration.
  * Use `question-id="new"` to embed the query builder exploration interface.
  * Use `question-id="new-native"` to embed the SQL editor interface.

@@ -274,7 +274,7 @@ describe("DashboardSubscriptionsSidebar", () => {
 
       expect(
         await screen.findByText(
-          "Slack messages will be sent at 8:00 AM UTC, your Metabase timezone.",
+          "Slack messages will be sent at 8:00 AM UTC, your NubrixAI timezone.",
         ),
       ).toBeInTheDocument();
     });
@@ -329,7 +329,7 @@ describe("DashboardSubscriptionsSidebar", () => {
 
       expect(
         await screen.findByText(
-          "Emails will be sent at 8:00 AM UTC, your Metabase timezone.",
+          "Emails will be sent at 8:00 AM UTC, your NubrixAI timezone.",
         ),
       ).toBeInTheDocument();
     });

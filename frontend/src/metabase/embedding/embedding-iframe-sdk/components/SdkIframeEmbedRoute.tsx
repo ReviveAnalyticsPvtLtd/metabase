@@ -55,7 +55,7 @@ const embedReferrerHandler: OnBeforeRequestHandler = async (config) => {
       headers: {
         ...config.headers,
         // eslint-disable-next-line metabase/no-literal-metabase-strings -- header name
-        "X-Metabase-Embed-Referrer": _embedReferrer,
+        "X-NubrixAI-Embed-Referrer": _embedReferrer,
       },
     };
   }
@@ -69,7 +69,7 @@ const onSettingsChanged = (settings: SdkIframeEmbedSettings) => {
   EMBEDDING_SDK_IFRAME_EMBEDDING_CONFIG.useExistingUserSession =
     settings?.useExistingUserSession || false;
 
-  // Forward the host page URL so it's sent as X-Metabase-Embed-Referrer on API requests.
+  // Forward the host page URL so it's sent as X-NubrixAI-Embed-Referrer on API requests.
   _embedReferrer = settings?._embedReferrer;
 
   // Custom viz allowlist, read by the plugin loaders via the props store.
@@ -189,7 +189,7 @@ const SdkIframeEmbedView = ({
         ),
       )
       .with(
-        // Embedding based on a dashboardId (Metabase Account auth type) with disabled drills
+        // Embedding based on a dashboardId (NubrixAI Account auth type) with disabled drills
         {
           componentName: "metabase-dashboard",
           dashboardId: P.nonNullable,
@@ -239,7 +239,7 @@ const SdkIframeEmbedView = ({
         },
       )
       .with(
-        // Embedding based on a dashboardId (Metabase Account auth type) with default/enabled drills
+        // Embedding based on a dashboardId (NubrixAI Account auth type) with default/enabled drills
         {
           componentName: "metabase-dashboard",
           dashboardId: P.nonNullable,
@@ -278,7 +278,7 @@ const SdkIframeEmbedView = ({
         () => null,
       )
       .with(
-        // Embedding based on a questionId (Metabase Account auth type) with disabled drills
+        // Embedding based on a questionId (NubrixAI Account auth type) with disabled drills
         {
           componentName: "metabase-question",
           questionId: P.intersection(
@@ -333,7 +333,7 @@ const SdkIframeEmbedView = ({
       )
       // Guest Embed of a question
       .with(
-        // Embedding based on a questionId (Metabase Account auth type) with default/enabled drills
+        // Embedding based on a questionId (NubrixAI Account auth type) with default/enabled drills
         {
           componentName: "metabase-question",
           questionId: P.nonNullable,

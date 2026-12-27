@@ -66,7 +66,7 @@ describe("VersionUpdateNotice", () => {
     setup({ isHosted: false, versionTag: "v1.53.9" });
     expect(
       await screen.findByText(
-        "You're running Metabase 1.53.9 which is the latest and greatest!",
+        "You're running NubrixAI 1.53.9 which is the latest and greatest!",
       ),
     ).toBeInTheDocument();
   });
@@ -75,7 +75,7 @@ describe("VersionUpdateNotice", () => {
     setup({ isHosted: false, versionTag: "v1.53.8" });
     expect(
       await screen.findByText(
-        "Metabase 1.53.9 is available. You're running 1.53.8.",
+        "NubrixAI 1.53.9 is available. You're running 1.53.8.",
       ),
     ).toBeInTheDocument();
   });
@@ -86,7 +86,7 @@ describe("VersionUpdateNotice", () => {
       versionTag: "notaversion",
     });
     expect(
-      await screen.findByText("You're running Metabase notaversion"),
+      await screen.findByText("You're running NubrixAI notaversion"),
     ).toBeInTheDocument();
   });
 });

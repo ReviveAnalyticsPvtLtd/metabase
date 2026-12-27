@@ -1,7 +1,7 @@
 /**
  * Sets webpack's runtime `publicPath` (`__webpack_require__.p`) so that
  * on-demand chunks (created by dynamic `import()` — e.g. PDF/image export) are
- * fetched from the Metabase-hosted SDK asset directory rather than the host
+ * fetched from the NubrixAI-hosted SDK asset directory rather than the host
  * application's origin.
  *
  * Without this, an on-demand chunk would be requested relative to the host

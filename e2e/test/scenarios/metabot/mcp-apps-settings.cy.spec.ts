@@ -34,7 +34,7 @@ describe("admin > MCP apps settings > Cursor install link", () => {
           const query = (href as string).split("?", 2)[1];
           const params = new URLSearchParams(query);
 
-          expect(params.get("name")).to.eq("Metabase");
+          expect(params.get("name")).to.eq("NubrixAI");
           const config = params.get("config");
 
           expect(config).to.be.a("string");

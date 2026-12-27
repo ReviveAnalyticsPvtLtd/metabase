@@ -12,7 +12,7 @@ export function addAlertsButtonTests(
   { customComponent: AlertsButton }: { customComponent: ComponentType },
 ) {
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- test description
-  describe("alerts button with different Metabase version configurations", () => {
+  describe("alerts button with different NubrixAI version configurations", () => {
     beforeEach(() => {
       reinitialize();
     });

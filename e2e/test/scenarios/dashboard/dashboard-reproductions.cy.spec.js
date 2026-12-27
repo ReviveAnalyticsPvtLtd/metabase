@@ -1589,7 +1589,7 @@ describe("issue 42165", () => {
       H.getDashboardCard(0).findByText("fooBarQuestion").click();
 
       cy.wait("@dataset");
-      cy.title().should("eq", "fooBarQuestion · Metabase");
+      cy.title().should("eq", "fooBarQuestion · NubrixAI");
     });
   });
 });

@@ -824,7 +824,7 @@ describe("issue 40660", () => {
       cy.findAllByText("1018947080336").should("have.length", 3);
       cy.findByTestId("embed-frame").scrollTo("bottom");
 
-      cy.findByRole("link", { name: "Powered by Metabase" })
+      cy.findByRole("link", { name: "Powered by NubrixAI" })
         .scrollIntoView()
         .should("be.visible");
     });

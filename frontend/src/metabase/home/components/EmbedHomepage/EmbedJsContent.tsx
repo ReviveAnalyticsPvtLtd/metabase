@@ -44,7 +44,7 @@ export const EmbedJsContent = ({
       >{t`Modular embedding`}</Text>
       <Text mb="lg">
         {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- This string only shows for admins. */}
-        {t`A JavaScript library built on top of Metabase’s modular embedding SDK that lets you embed individual components (charts, dashboards, query builder) using plain JS — no React setup required. You get per-component controls like drill-through, parameters, downloads, theming.`}
+        {t`A JavaScript library built on top of NubrixAI’s modular embedding SDK that lets you embed individual components (charts, dashboards, query builder) using plain JS — no React setup required. You get per-component controls like drill-through, parameters, downloads, theming.`}
       </Text>
       {showImage && (
         <EmbedJsImage

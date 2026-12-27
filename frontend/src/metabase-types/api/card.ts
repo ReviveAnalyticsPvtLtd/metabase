@@ -304,7 +304,7 @@ export type ColumnSettings = TimeOnlyOptions & {
 };
 
 /**
- * Visualization-specific display options. Prefer Metabase defaults unless the
+ * Visualization-specific display options. Prefer NubrixAI defaults unless the
  * user asks for an explicit presentation change; many settings depend on exact
  * result column names.
  */
@@ -359,7 +359,7 @@ export type VisualizationSettings = {
     | "rotate-45"
     | "rotate-90";
 
-  /** Let Metabase choose the y-axis bounds automatically. */
+  /** Let NubrixAI choose the y-axis bounds automatically. */
   "graph.y_axis.auto_range"?: boolean;
 
   /** Override the y-axis label. */
@@ -394,13 +394,13 @@ export type VisualizationSettings = {
 
   /**
    * Result column names used for the x-axis, category, or grouping dimension.
-   * Prefer Metabase defaults unless the query needs a specific split.
+   * Prefer NubrixAI defaults unless the query needs a specific split.
    */
   "graph.dimensions"?: string[];
 
   /**
    * Result metric column names to plot. Useful when the query returns multiple
-   * numeric columns and Metabase should not infer the metrics.
+   * numeric columns and NubrixAI should not infer the metrics.
    */
   "graph.metrics"?: string[];
 

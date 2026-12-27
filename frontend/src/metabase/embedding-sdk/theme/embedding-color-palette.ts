@@ -71,7 +71,7 @@ export const SDK_MISSING_COLORS_FALLBACK: Partial<
 
 /**
  * These colors must never be changed.
- * For example, the blue Metabase brand color.
+ * For example, the blue NubrixAI brand color.
  **/
 export const SDK_UNCHANGEABLE_COLORS: ColorName[] = [
   "metabase-brand",

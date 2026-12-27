@@ -3,6 +3,7 @@ import { t } from "ttag";
 import _ from "underscore";
 import * as Yup from "yup";
 
+import { NavigationExperienceSwitcher } from "metabase/account/profile/components/NavigationExperienceSwitcher";
 import { ColorSchemeSelect } from "metabase/common/components/ColorScheme";
 import { CommunityLocalizationNotice } from "metabase/common/components/CommunityLocalizationNotice";
 import {
@@ -68,6 +69,7 @@ const UserProfileForm = ({
 
   return (
     <Box>
+      <NavigationExperienceSwitcher />
       <ColorSchemeSwitcher />
       <FormProvider
         initialValues={initialValues}

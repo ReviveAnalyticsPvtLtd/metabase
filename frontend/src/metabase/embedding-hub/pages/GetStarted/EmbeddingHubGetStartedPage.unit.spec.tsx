@@ -291,7 +291,7 @@ describe("EmbeddingHubGetStartedPage", () => {
       setup({ hasSimpleEmbedding: false });
 
       expect(
-        await screen.findByText("Start with the basics of Metabase embedding."),
+        await screen.findByText("Start with the basics of NubrixAI embedding."),
       ).toBeInTheDocument();
     });
   });
@@ -302,7 +302,7 @@ describe("EmbeddingHubGetStartedPage", () => {
 
       expect(
         await screen.findByText(
-          "Upgrade to Metabase Pro to configure advanced options.",
+          "Upgrade to NubrixAI Pro to configure advanced options.",
         ),
       ).toBeInTheDocument();
 
@@ -324,7 +324,7 @@ describe("EmbeddingHubGetStartedPage", () => {
 
       expect(
         screen.queryByText(
-          "Upgrade to Metabase Pro to configure advanced options.",
+          "Upgrade to NubrixAI Pro to configure advanced options.",
         ),
       ).not.toBeInTheDocument();
     });

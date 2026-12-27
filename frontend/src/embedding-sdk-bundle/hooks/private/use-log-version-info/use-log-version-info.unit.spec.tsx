@@ -43,7 +43,7 @@ describe("useLogVersionInfo", () => {
   });
 
   describe("SDK version compatibility", () => {
-    it("should show a message when the SDK version is not compatible with the Metabase version", async () => {
+    it("should show a message when the SDK version is not compatible with the NubrixAI version", async () => {
       await setup({
         sdkPackageVersion: "0.55.10",
         sdkBundleVersion: "v1.52.0",
@@ -58,7 +58,7 @@ describe("useLogVersionInfo", () => {
       ).toHaveLength(1);
     });
 
-    it("should not show a warning when the SDK version is compatible with the Metabase version", async () => {
+    it("should not show a warning when the SDK version is compatible with the NubrixAI version", async () => {
       await setup({
         sdkPackageVersion: "0.52.10",
         sdkBundleVersion: "v1.55.1",

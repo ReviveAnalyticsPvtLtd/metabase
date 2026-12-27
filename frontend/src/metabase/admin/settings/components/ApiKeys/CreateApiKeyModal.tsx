@@ -74,7 +74,7 @@ export const CreateApiKeyModal = ({ onClose }: { onClose: () => void }) => {
                 py="sm"
                 shadow="none"
               >
-                <Text c="text-secondary">{t`We don't version the Metabase API. We rarely change API endpoints, and almost never remove them, but if you write code that relies on the API, there's a chance you might have to update your code in the future.`}</Text>
+                <Text c="text-secondary">{t`We don't version the NubrixAI API. We rarely change API endpoints, and almost never remove them, but if you write code that relies on the API, there's a chance you might have to update your code in the future.`}</Text>
               </Paper>
               <FormErrorMessage />
               <Group justify="flex-end">

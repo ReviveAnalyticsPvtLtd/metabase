@@ -50,8 +50,8 @@ export function UpgradeModalInitial({
   const isTrial = flow === "trial";
   const title = isTrial
     ? t`Start your 14-day trial of Pro`
-    : // eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for Metabase Pro, only visible to admins
-      t`Upgrade to Metabase Pro`;
+    : // eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for NubrixAI Pro, only visible to admins
+      t`Upgrade to NubrixAI Pro`;
   const buttonText = isTrial ? t`Start your free trial` : t`Upgrade to Pro`;
   const proFeatures = [
     t`Whitelabeling`,
@@ -73,8 +73,8 @@ export function UpgradeModalInitial({
       >
         <Stack gap="lg">
           <Flex justify="space-between" align="center">
-            {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for Metabase Pro, only visible to admins */}
-            <Title order={4}>{t`Metabase Pro`}</Title>
+            {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for NubrixAI Pro, only visible to admins */}
+            <Title order={4}>{t`NubrixAI Pro`}</Title>
             <ExternalLink href="https://www.metabase.com/pricing">
               <Anchor component="span">{t`See all features`}</Anchor>
             </ExternalLink>

@@ -66,7 +66,7 @@ export type QuestionDashboardProps = {
 
 class Question {
   /**
-   * The plain object presentation of this question, equal to the format that Metabase REST API understands.
+   * The plain object presentation of this question, equal to the format that NubrixAI REST API understands.
    * It is called `card` for both historical reasons and to make a clear distinction to this class.
    */
   _card: Card;

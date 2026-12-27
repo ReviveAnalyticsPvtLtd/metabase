@@ -24,7 +24,7 @@ const APP_ROOT = () => dataAppHostAppRoot();
 
 /**
  * Drives the real `sync-resources` CLI against a live instance, so the copies are
- * checked against Metabase rather than a fake of its API. The unit suite covers
+ * checked against NubrixAI rather than a fake of its API. The unit suite covers
  * the decision logic; this covers the contract.
  */
 describe(
@@ -60,7 +60,7 @@ describe(
         });
       });
 
-    /** The models Metabase holds in the app's own collection. */
+    /** The models NubrixAI holds in the app's own collection. */
     const copiedModels = () =>
       cy.request(`/api/apps/${APP_SLUG}`).then(({ body: app }) => {
         expect(app.resource_collection_id, "resource collection").to.be.a(
@@ -96,7 +96,7 @@ describe(
         ),
       );
 
-    /** Syncs one declared action and hands back the copies Metabase now holds. */
+    /** Syncs one declared action and hands back the copies NubrixAI now holds. */
     const syncOneAction = () =>
       declareOneAction().then(({ modelId, action }) => {
         sync();
@@ -232,7 +232,7 @@ describe(
       });
     });
 
-    it("restores a copied model edited directly in Metabase", () => {
+    it("restores a copied model edited directly in NubrixAI", () => {
       syncOneAction().then(({ copiedModel }) => {
         cy.request("PUT", `/api/card/${copiedModel.id}`, {
           name: "Edited by hand",
@@ -248,7 +248,7 @@ describe(
       });
     });
 
-    it("restores a copied action edited directly in Metabase", () => {
+    it("restores a copied action edited directly in NubrixAI", () => {
       syncOneAction().then(({ copiedModel, copiedAction }) => {
         cy.request("PUT", `/api/action/${copiedAction.id}`, {
           name: "Edited by hand",
@@ -312,7 +312,7 @@ describe(
         });
       });
 
-      it("reports a copy that was deleted in Metabase without being re-synced", () => {
+      it("reports a copy that was deleted in NubrixAI without being re-synced", () => {
         syncOneAction().then(({ copiedAction }) => {
           joinAppGroup();
 
@@ -375,7 +375,7 @@ describe(
         });
       });
 
-      it("recreates the copied action but keeps its model when the action is deleted in Metabase", () => {
+      it("recreates the copied action but keeps its model when the action is deleted in NubrixAI", () => {
         syncOneAction().then(({ copiedModel, copiedAction }) => {
           cy.request("DELETE", `/api/action/${copiedAction.id}`);
           sync();
@@ -409,7 +409,7 @@ describe(
         });
       });
 
-      it("recreates the copied model after it is deleted in Metabase", () => {
+      it("recreates the copied model after it is deleted in NubrixAI", () => {
         syncOneAction().then(({ copiedModel }) => {
           cy.request("DELETE", `/api/card/${copiedModel.id}`);
           sync();

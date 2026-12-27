@@ -88,12 +88,12 @@ const getMetrics = (visualizationSettings: ComputedVisualizationSettings) => {
   return [];
 };
 
-// Turns the raw query result series into the per-series shape Metabot consumes.
+// Turns the raw query result series into the per-series shape Nubrix Bot consumes.
 //
 // For most charts that means `getVisualizationTransformed`. Row charts are the exception: their `transformSeries`
 // (RowChart.tsx) overrides `cols` to `[dimension, metric]` but leaves the original un-pivoted `rows` in place. The
 // resulting misaligned cols/rows makes the reduce below read a text dimension's values as the numeric metric and send
-// those strings to Metabot as `y_values`, crashing the analysis (BOT-1598).  So for row charts we call
+// those strings to Nubrix Bot as `y_values`, crashing the analysis (BOT-1598).  So for row charts we call
 // `transformCartesianSeries` instead. It pivots `rows` and `cols` together yielding a correctly aligned breakout
 // series whose `y_values` are guaranteed to be the metric.
 function transformSeries(rawSeries: RawSeries): RawSeries {

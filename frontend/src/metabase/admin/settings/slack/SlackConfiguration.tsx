@@ -30,7 +30,7 @@ export const SlackConfiguration = () => {
         <Box
           component="img"
           src={iconUrl}
-          alt="Metabot icon"
+          alt="Nubrix Bot icon"
           w={80}
           h={80}
           bdrs="xs"

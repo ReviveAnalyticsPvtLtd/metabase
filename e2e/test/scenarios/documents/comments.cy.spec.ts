@@ -1978,20 +1978,20 @@ function verifyEmail({
   cy.log("link to the comment");
   expect(
     document.querySelector(`a[href="${expected.commentHref}"]`),
-  ).to.contain.text("Open in Metabase");
+  ).to.contain.text("Open in NubrixAI");
 
   cy.log("link to the instance");
   expect(
     document.querySelector('a[href="http://localhost:4000"]'),
   ).to.contain.text("http://localhost:4000");
 
-  cy.log("Metabase company name");
+  cy.log("NubrixAI company name");
   const hasCompanyName = [...document.querySelectorAll("*")].some((element) => {
-    return element.textContent?.trim() === "Metabase, Inc.";
+    return element.textContent?.trim() === "NubrixAI, Inc.";
   });
   expect(hasCompanyName).to.be.true;
 
-  cy.log("Metabase company address");
+  cy.log("NubrixAI company address");
   const hasCompanyAddress = [...document.querySelectorAll("*")].some(
     (element) =>
       element.textContent?.trim() ===
@@ -1999,7 +1999,7 @@ function verifyEmail({
   );
   expect(hasCompanyAddress).to.be.true;
 
-  cy.log("Metabase website");
+  cy.log("NubrixAI website");
   expect(
     document.querySelector('a[href="https://www.metabase.com"]'),
   ).to.contain.text("www.metabase.com");

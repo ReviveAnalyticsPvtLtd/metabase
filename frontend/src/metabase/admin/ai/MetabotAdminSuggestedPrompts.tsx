@@ -84,13 +84,13 @@ export const MetabotPromptSuggestionPane = ({
       .with({ status: "generated" }, () => undefined)
       .with({ status: "no-library-content" }, () => {
         sendToast({
-          message: t`Add some models or metrics to this Metabot's collection to generate prompts.`,
+          message: t`Add some models or metrics to this Nubrix Bot's collection to generate prompts.`,
           icon: "info",
         });
       })
       .with({ status: "ai-produced-no-prompts" }, () => {
         sendToast({
-          message: t`Metabot couldn't come up with any prompts. Try again in a moment.`,
+          message: t`Nubrix Bot couldn't come up with any prompts. Try again in a moment.`,
           icon: "info",
         });
       })
@@ -116,8 +116,8 @@ export const MetabotPromptSuggestionPane = ({
         title={t`Prompt suggestions`}
         description={
           metabot.collection_id
-            ? t`When users open a new Metabot chat, we’ll show them a few suggested prompts based on popular models and metrics in the collection you chose.`
-            : t`When users open a new Metabot chat, we’ll show them a few suggested prompts based on popular models and metrics in your instance.`
+            ? t`When users open a new Nubrix Bot chat, we’ll show them a few suggested prompts based on popular models and metrics in the collection you chose.`
+            : t`When users open a new Nubrix Bot chat, we’ll show them a few suggested prompts based on popular models and metrics in your instance.`
         }
       />
       <Flex gap="lg" align="center">

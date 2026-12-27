@@ -18,7 +18,7 @@ export const createMockMetabotInfo = (
   opts?: Partial<MetabotInfo>,
 ): MetabotInfo => ({
   id: 1,
-  name: "Metabot",
+  name: "Nubrix Bot",
   entity_id: "metabot",
   description: "",
   use_verified_content: false,

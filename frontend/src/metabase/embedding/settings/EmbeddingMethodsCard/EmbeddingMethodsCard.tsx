@@ -37,19 +37,19 @@ export function EmbeddingMethodsCard() {
 
   const modularEmbedding: EmbeddingMethod = {
     title: t`Modular embedding and SDK for React`,
-    description: t`Embed the full power of Metabase into your application with modular embedding and the React SDK to build custom analytics experiences and programmatically manage dashboards and data.`,
+    description: t`Embed the full power of NubrixAI into your application with modular embedding and the React SDK to build custom analytics experiences and programmatically manage dashboards and data.`,
     settingKey: "enable-embedding-modular",
   };
 
   const guestEmbeds: EmbeddingMethod = {
     title: t`Enable embedding`,
-    description: t`Embed Metabase dashboards and questions into your application with modular embedding.`,
+    description: t`Embed NubrixAI dashboards and questions into your application with modular embedding.`,
     settingKey: "enable-embedding-modular",
   };
 
   const fullAppEmbedding: EmbeddingMethod = {
     title: t`Full-app embedding`,
-    description: t`A way to embed the entire Metabase app in an iframe. This involves hard trade-off and is generally not recommended unless you know exactly what you are doing.`,
+    description: t`A way to embed the entire NubrixAI app in an iframe. This involves hard trade-off and is generally not recommended unless you know exactly what you are doing.`,
     settingKey: "enable-embedding-interactive",
   };
 

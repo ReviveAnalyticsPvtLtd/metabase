@@ -68,7 +68,7 @@ describe("Static Embed Setup phase - EE, with token", () => {
         );
       });
 
-      it('should not render "Powered by Metabase" banner caption', async () => {
+      it('should not render "Powered by NubrixAI" banner caption', async () => {
         await setup({
           props: {
             resourceType,

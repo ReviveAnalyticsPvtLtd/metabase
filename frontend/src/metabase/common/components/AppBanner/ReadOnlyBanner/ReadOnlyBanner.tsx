@@ -10,7 +10,7 @@ export const ReadOnlyBanner = () => {
       body={
         <Text fw="bold" c="text-primary">
           {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- correct usage */}
-          {t`Metabase is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.`}
+          {t`NubrixAI is under maintenance and is operating in read-only mode. It should only take up to 30 minutes.`}
         </Text>
       }
       icon="info"

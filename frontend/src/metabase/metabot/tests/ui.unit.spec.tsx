@@ -82,7 +82,7 @@ describe("metabot > ui", () => {
     });
 
     expect(
-      await screen.findByText("To use Metabot, please", { exact: false }),
+      await screen.findByText("To use Nubrix Bot, please", { exact: false }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "connect to a model" }),
@@ -95,7 +95,7 @@ describe("metabot > ui", () => {
 
     expect(
       await screen.findByText(
-        "Ask your admin to connect to a model to use Metabot.",
+        "Ask your admin to connect to a model to use Nubrix Bot.",
       ),
     ).toBeInTheDocument();
   });
@@ -204,7 +204,7 @@ describe("metabot > ui", () => {
       .mockImplementation((message) => {
         if (
           message ===
-          "Metabot can not be opened while there is no signed in user"
+          "Nubrix Bot can not be opened while there is no signed in user"
         ) {
           return;
         }

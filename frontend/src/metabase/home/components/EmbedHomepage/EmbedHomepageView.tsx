@@ -100,10 +100,10 @@ export const EmbedHomepageView = (props: EmbedHomepageViewProps) => {
           <Stack gap="xxl">
             <Box>
               {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- only visible to admins */}
-              <Title order={2} mb="lg">{t`Embedding Metabase`}</Title>
+              <Title order={2} mb="lg">{t`Embedding NubrixAI`}</Title>
               <Text>
                 {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- only visible to admins */}
-                {t`Give your customers secure, multi-tenant access to their data with as much (or as little) interactivity and tools to explore data as you want, with as much customization as you need. Embed dashboards, charts—even Metabase's query editor—with iframes or as individual React components.`}
+                {t`Give your customers secure, multi-tenant access to their data with as much (or as little) interactivity and tools to explore data as you want, with as much customization as you need. Embed dashboards, charts—even NubrixAI's query editor—with iframes or as individual React components.`}
               </Text>
             </Box>
             {content}

@@ -17,7 +17,7 @@ export interface MetabaseQuestion {
  * add its key to the relevant family. Custom visualizations (`custom:...`) are the
  * exception and accept any settings.
  *
- * Omit `visualization` when Metabase should infer a display from the query.
+ * Omit `visualization` when NubrixAI should infer a display from the query.
  * Set `visualization` when the user or design asks for a specific chart type.
  * Only set `visualizationSettings` when a user or design asks for a specific
  * presentation detail, such as hiding an axis label, showing value labels,
@@ -215,7 +215,7 @@ interface MetabaseCardBase {
 
 /**
  * Ad-hoc card definition for SDK-rendered questions. Pass only `query` when
- * Metabase should infer a display from the query result. Add `visualization`
+ * NubrixAI should infer a display from the query result. Add `visualization`
  * when the user or design asks for a specific chart type. Add
  * `visualizationSettings` only for explicit setting-level presentation changes.
  *

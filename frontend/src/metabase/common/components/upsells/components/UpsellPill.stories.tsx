@@ -7,7 +7,7 @@ import { Box } from "metabase/ui";
 import { UpsellPillInner } from "./UpsellPill";
 
 const args = {
-  children: "Metabase Enterprise is so great",
+  children: "NubrixAI Enterprise is so great",
   link: "https://www.metabase.com",
   campaign: "enterprise",
   source: "enterprise-page-footer",

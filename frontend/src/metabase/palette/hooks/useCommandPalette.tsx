@@ -55,7 +55,7 @@ export const useCommandPalette = ({
   }));
   const trimmedQuery = searchQuery.trim();
 
-  // Used for finding objects across the Metabase instance
+  // Used for finding objects across the NubrixAI instance
   const [debouncedSearchText, setDebouncedSearchText] = useState(trimmedQuery);
 
   useDebounce(

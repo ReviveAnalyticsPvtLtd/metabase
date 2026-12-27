@@ -105,17 +105,17 @@ const ModularEmbeddingTooltipContent = () => (
   <>
     <Text fz="sm" lh="lg">
       {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Only admins, at the moment, should see this */}
-      {t`When using modular embedding, each end user must have their own Metabase account.`}
+      {t`When using modular embedding, each end user must have their own NubrixAI account.`}
     </Text>
 
     <Text fz="sm" lh="lg">
       {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Only admins, at the moment, should see this */}
-      {t`Sharing Metabase accounts is a security risk. Even if you filter data on the client side, each user could use their token to view any data visible to that shared user account.`}
+      {t`Sharing NubrixAI accounts is a security risk. Even if you filter data on the client side, each user could use their token to view any data visible to that shared user account.`}
     </Text>
 
     <Text fz="sm" lh="lg">
       {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Only admins, at the moment, should see this */}
-      {t`That, and we consider shared accounts to be unfair usage. Fair usage involves giving each end-user of the embedded analytics their own Metabase account.`}
+      {t`That, and we consider shared accounts to be unfair usage. Fair usage involves giving each end-user of the embedded analytics their own NubrixAI account.`}
     </Text>
   </>
 );

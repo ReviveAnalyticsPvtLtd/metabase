@@ -34,19 +34,19 @@ const setup = ({ href, children }: SetupProps) => {
 
 describe("MarkdownLink", () => {
   it("should render a link", () => {
-    setup({ href: "https://metabase.com", children: "Metabase Link" });
+    setup({ href: "https://metabase.com", children: "NubrixAI Link" });
     expect(
-      screen.getByRole("link", { name: "Metabase Link" }),
+      screen.getByRole("link", { name: "NubrixAI Link" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Metabase Link" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "NubrixAI Link" })).toHaveAttribute(
       "href",
       "https://metabase.com",
     );
   });
 
   it("should transform relative .md file links into external doc links", () => {
-    setup({ href: "../../another-file.md", children: "Metabase Link" });
-    expect(screen.getByRole("link", { name: "Metabase Link" })).toHaveAttribute(
+    setup({ href: "../../another-file.md", children: "NubrixAI Link" });
+    expect(screen.getByRole("link", { name: "NubrixAI Link" })).toHaveAttribute(
       "href",
       "https://www.metabase.com/docs/v0.1/databases/connections/../../another-file.html",
     );

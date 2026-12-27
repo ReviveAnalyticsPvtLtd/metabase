@@ -24,7 +24,7 @@ export type MetabaseEmbeddingColorKeyV2 = Exclude<
 >;
 
 /**
- * Version 2 theme configuration for embedded Metabase components.
+ * Version 2 theme configuration for embedded NubrixAI components.
  *
  * @category Theming
  */

@@ -42,7 +42,19 @@ export function SearchApp() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  usePageTitle(t`Search`);
+  const models = getFiltersFromLocation(location)[SearchFilterKeys.Type];
+  const pageTitle = useMemo(() => {
+    const types = Array.isArray(models) ? models : models ? [models] : [];
+    if (types.length === 1 && types[0] === "card") {
+      return t`Charts`;
+    }
+    if (types.length === 1 && types[0] === "dashboard") {
+      return t`Dashboards`;
+    }
+    return t`Search`;
+  }, [models]);
+
+  usePageTitle(pageTitle);
 
   const page = getPageFromLocation(location);
 
@@ -55,7 +67,6 @@ export function SearchApp() {
     () => getFiltersFromLocation(location),
     [location],
   );
-  const models = searchFilters[SearchFilterKeys.Type];
 
   // Unjustified type cast. FIXME
   const query = {
@@ -102,7 +113,11 @@ export function SearchApp() {
   return (
     <SearchMain direction="column" gap="2rem" m="auto" data-testid="search-app">
       <Text size="xl" fw={700}>
-        {jt`Results for "${searchText}"`}
+        {searchText.trim()
+          ? jt`Results for "${searchText}"`
+          : pageTitle === t`Search`
+            ? t`All results`
+            : pageTitle}
       </Text>
       <SearchBody justify="center">
         <SearchControls pb="xl">

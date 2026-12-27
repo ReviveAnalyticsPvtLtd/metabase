@@ -53,12 +53,12 @@ When creating a new transform, you must provide:
 - Take into account the SQL engine you are working with if that information is
   available in the artifact. This will help you to use the correct syntax and functions
 
-- When querying Metabase models, remember that their fully qualified name is of the form `{{#model_id}}`,
+- When querying NubrixAI models, remember that their fully qualified name is of the form `{{#model_id}}`,
   e.g. `SELECT * FROM {{#5}} AS user_details`. Always give the model reference an alias, even when the SQL
   dialect does not require one.
 
 **Limitations:**
 * This tool does not execute SQL queries, it only modifies the query text.
 * Edits must be unambiguous and uniquely identifiable within the query context.
-* You can only query tables and Metabase models; Metabase metrics are not supported in SQL for now
+* You can only query tables and NubrixAI models; NubrixAI metrics are not supported in SQL for now
 * You can not apply the edits for the user. Never say things like, "Let me know if you'd like me to apply this change".

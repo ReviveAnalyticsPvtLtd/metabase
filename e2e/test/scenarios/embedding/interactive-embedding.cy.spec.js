@@ -218,7 +218,7 @@ describe("scenarios > embedding > full app", () => {
       cy.button(/Filter/).should("not.exist");
     });
 
-    it("should send 'X-Metabase-Client' header for api requests", () => {
+    it("should send 'X-NubrixAI-Client' header for api requests", () => {
       H.visitFullAppEmbeddingUrl({
         url: "/question/" + ORDERS_QUESTION_ID,
         qs: { action_buttons: false },
@@ -1740,7 +1740,7 @@ describe("scenarios > embedding > full app", () => {
       const CSRF_TOKEN = "abcdefgh";
       cy.intercept("GET", "/api/user/current", (req) => {
         req.on("response", (res) => {
-          res.headers["X-Metabase-Anti-CSRF-Token"] = CSRF_TOKEN;
+          res.headers["X-NubrixAI-Anti-CSRF-Token"] = CSRF_TOKEN;
         });
       });
       cy.intercept("POST", "/api/dashboard/*/dashcard/*/card/*/query/csv").as(
@@ -1762,7 +1762,7 @@ describe("scenarios > embedding > full app", () => {
       });
     });
 
-    it("should send 'X-Metabase-Client' header for api requests", () => {
+    it("should send 'X-NubrixAI-Client' header for api requests", () => {
       H.visitFullAppEmbeddingUrl({ url: `/dashboard/${ORDERS_DASHBOARD_ID}` });
 
       cy.wait("@getDashboard").then(({ request }) => {

@@ -29,7 +29,7 @@ const noop: OnBeforeRequestHandler = async () => {};
 // static / public embedding) so the backend knows it's embedded.
 const setEmbeddedHeader: OnBeforeRequestHandler = async () => {
   if (isWithinIframe() && !isEmbeddingSdk()) {
-    return { headers: { "X-Metabase-Embedded": "true" } };
+    return { headers: { "X-NubrixAI-Embedded": "true" } };
   }
 };
 
@@ -41,19 +41,19 @@ const getDefaultPluginApi = () => ({
     overrideRequestsForPublicEmbeds: noop,
     rewriteEmbedPreviewUrl: noop,
     setEmbeddedHeader,
-    // Emit the embedding client headers (`X-Metabase-Client` / `-Version`). A
+    // Emit the embedding client headers (`X-NubrixAI-Client` / `-Version`). A
     // no-op slot: the embedding setup flow installs `setRequestClientHeaders`
     // here, closing over the active client (see `embedding-request-auth`).
     // Untouched in the normal app — keeping these embedding-only headers out of
     // the generic api client.
     setRequestClientHeaders: noop,
-    // Emit the embed-preview header (`X-Metabase-Embedded-Preview`). A no-op
+    // Emit the embed-preview header (`X-NubrixAI-Embedded-Preview`). A no-op
     // slot: the public and SDK embed flows install `setEmbedPreviewHeader` here,
     // which tags requests when running inside an embed preview (see
     // `embedding-request-auth`).
     setEmbedPreviewHeader: noop,
-    // Emit the embedding auth header (`X-Api-Key`, `X-Metabase-Session`, or
-    // `X-Metabase-Mcp-Ui-Auth`). A no-op slot: the embedding auth flow installs
+    // Emit the embedding auth header (`X-Api-Key`, `X-NubrixAI-Session`, or
+    // `X-NubrixAI-Mcp-Ui-Auth`). A no-op slot: the embedding auth flow installs
     // exactly one strategy here based on the auth method in use (see
     // `embedding-request-auth` and the MCP Apps entry point).
     setEmbeddingRequestAuthHeaders: noop,

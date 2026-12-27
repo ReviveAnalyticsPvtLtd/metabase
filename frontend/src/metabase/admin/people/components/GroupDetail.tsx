@@ -162,7 +162,7 @@ const GroupDescription = ({ group }: { group: Group }) => {
           {t`All users belong to the ${getGroupNameLocalized(
             group,
           )} group and can't be removed from it. Setting permissions for this group is a great way to
-        make sure you know what new Metabase users will be able to see.`}
+        make sure you know what new NubrixAI users will be able to see.`}
         </Text>
       </Box>
     );
@@ -172,11 +172,11 @@ const GroupDescription = ({ group }: { group: Group }) => {
     return (
       <Box maw="38rem" mb="lg">
         <Text>
-          {t`This is a special group whose members can see everything in the Metabase instance, and who can access and make changes to the
+          {t`This is a special group whose members can see everything in the NubrixAI instance, and who can access and make changes to the
         settings in the Admin Panel, including changing permissions! So, add people to this group with care.`}
         </Text>
         <Text>
-          {t`To make sure you don't get locked out of Metabase, there always has to be at least one user in this group.`}
+          {t`To make sure you don't get locked out of NubrixAI, there always has to be at least one user in this group.`}
         </Text>
       </Box>
     );

@@ -1,7 +1,8 @@
 import { forwardRef } from "react";
 
 import { useSetting } from "metabase/settings";
-import { Box, type BoxProps, Icon } from "metabase/ui";
+import { Box, type BoxProps } from "metabase/ui";
+import metabotMarkUrl from "assets/img/metabot-96x96.svg";
 
 export interface MetabotIconProps extends BoxProps {
   size?: number;
@@ -33,10 +34,19 @@ export const MetabotIcon = forwardRef<HTMLImageElement, MetabotIconProps>(
       );
     }
 
+    // ponytail: Nubrix Bot mark served from the static asset
+    // (resources frontend_client/app/assets/img/metabot-96x96.svg).
     return (
-      <Box component="span" display="inline-flex" {...rest}>
-        <Icon name="metabot" size={size} />
-      </Box>
+      <Box
+        component="img"
+        ref={ref}
+        src={metabotMarkUrl}
+        alt={metabotName}
+        w={size}
+        h={size}
+        style={{ objectFit: "contain" }}
+        {...rest}
+      />
     );
   },
 );

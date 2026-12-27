@@ -90,7 +90,7 @@ export const mockDataApp = <TestEnv = DataAppTestEnv>(
           // `text/plain`) would diverge from production, so keep it aligned.
           "content-type": "application/javascript",
           "X-Content-Type-Options": "nosniff",
-          "X-Metabase-Data-App-Allowed-Hosts": JSON.stringify(allowedHosts),
+          "X-NubrixAI-Data-App-Allowed-Hosts": JSON.stringify(allowedHosts),
         },
         body: prelude + bundleCode,
         ...(options.bundleDelayMs ? { delay: options.bundleDelayMs } : {}),

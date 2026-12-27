@@ -21,7 +21,7 @@ export interface ThemeProviderProps {
   children: ReactNode;
 
   /**
-   * Extend Metabase's theme overrides.
+   * Extend NubrixAI's theme overrides.
    * This is primarily used in the React embedding SDK
    * to allow SDK users to customize the theme.
    */

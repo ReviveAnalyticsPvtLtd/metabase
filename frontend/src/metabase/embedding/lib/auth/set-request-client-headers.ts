@@ -13,15 +13,15 @@ export const setRequestClientHeaders =
     const headers: Record<string, string> = {};
 
     if (requestClient.name) {
-      headers["X-Metabase-Client"] = requestClient.name;
+      headers["X-NubrixAI-Client"] = requestClient.name;
     }
 
     if (requestClient.version) {
-      headers["X-Metabase-Client-Version"] = requestClient.version;
+      headers["X-NubrixAI-Client-Version"] = requestClient.version;
     }
 
     if (requestClient.identifier) {
-      headers["X-Metabase-Client-Identifier"] = requestClient.identifier;
+      headers["X-NubrixAI-Client-Identifier"] = requestClient.identifier;
     }
 
     return { headers };

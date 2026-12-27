@@ -54,7 +54,7 @@ describe("metabot > errors", () => {
 
     await assertConversation([
       ["user", "Who is your favorite?"],
-      ["agent", METABOT_ERR_MSG.unauthenticated("Metabot")],
+      ["agent", METABOT_ERR_MSG.unauthenticated("Nubrix Bot")],
     ]);
     expect(await input()).toHaveTextContent("Who is your favorite?");
   });

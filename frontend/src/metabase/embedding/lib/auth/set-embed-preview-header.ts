@@ -13,6 +13,6 @@ export const isEmbedPreviewRequest = () => isEmbedPreview() || isDataAppDev();
  */
 export const setEmbedPreviewHeader: OnBeforeRequestHandler = async () => {
   if (isEmbedPreviewRequest()) {
-    return { headers: { "X-Metabase-Embedded-Preview": "true" } };
+    return { headers: { "X-NubrixAI-Embedded-Preview": "true" } };
   }
 };

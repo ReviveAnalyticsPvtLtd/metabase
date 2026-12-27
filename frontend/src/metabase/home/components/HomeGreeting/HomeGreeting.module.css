@@ -30,13 +30,7 @@
   font-size: 1.4rem;
   letter-spacing: -0.03em;
   margin-left: 0.75rem;
-  background: linear-gradient(
-    180deg,
-    var(--mb-color-text-primary) 20%,
-    color-mix(in srgb, var(--mb-color-text-primary) 50%, transparent) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--mb-color-text-primary);
 
   @media (--breakpoint-min-xl) {
     font-size: 1.75rem;

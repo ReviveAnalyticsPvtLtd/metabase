@@ -25,15 +25,15 @@ export const ELLIPSIS = "...";
 export const METABASE_DOCS_LABELS = {
   get section() {
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only shown when showMetabaseLinks is true; links to metabase.com docs.
-    return t`Metabase documentation`;
+    return t`NubrixAI documentation`;
   },
   searchLabel(searchTerm: string) {
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only shown when showMetabaseLinks is true; links to metabase.com docs.
-    return t`Search Metabase's docs for "${searchTerm}"`;
+    return t`Search NubrixAI's docs for "${searchTerm}"`;
   },
   get viewLabel() {
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- Only shown when showMetabaseLinks is true; links to metabase.com docs.
-    return t`View Metabase documentation`;
+    return t`View NubrixAI documentation`;
   },
 };
 

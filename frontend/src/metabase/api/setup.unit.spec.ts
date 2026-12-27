@@ -39,7 +39,7 @@ describe("setupApi", () => {
         last_name: "User",
       },
       prefs: {
-        site_name: "Metabase",
+        site_name: "NubrixAI",
         site_locale: "en",
       },
     };

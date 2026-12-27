@@ -70,10 +70,10 @@ describe("StoragePurchaseButton", () => {
     setup({ canPurchaseStorage: false });
 
     expect(
-      screen.queryByRole("button", { name: /Add Metabase Storage/ }),
+      screen.queryByRole("button", { name: /Add NubrixAI Storage/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /Add Metabase Storage/ }),
+      screen.queryByRole("link", { name: /Add NubrixAI Storage/ }),
     ).not.toBeInTheDocument();
     // An upsell nobody was shown must not be counted as viewed.
     expect(getUpsellEvents("upsell_viewed")).toHaveLength(0);
@@ -94,7 +94,7 @@ describe("StoragePurchaseButton", () => {
     const { openPurchaseModal } = setup();
 
     await userEvent.click(
-      screen.getByRole("button", { name: /Add Metabase Storage/ }),
+      screen.getByRole("button", { name: /Add NubrixAI Storage/ }),
     );
 
     expect(openPurchaseModal).toHaveBeenCalledTimes(1);
@@ -109,7 +109,7 @@ describe("StoragePurchaseButton", () => {
   it("links out to the store, and still reports the click, without a purchasable add-on", async () => {
     const { openPurchaseModal } = setup({ hasAddOn: false });
 
-    const link = screen.getByRole("link", { name: /Add Metabase Storage/ });
+    const link = screen.getByRole("link", { name: /Add NubrixAI Storage/ });
     const href = new URL(link.getAttribute("href") ?? "");
     expect(href.origin + href.pathname).toBe(`${STORE_URL}/account/storage`);
     expect(href.searchParams.get("utm_campaign")).toBe("storage");

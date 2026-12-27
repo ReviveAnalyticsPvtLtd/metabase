@@ -32,7 +32,7 @@ export function EmbeddingHubUpsellBanner({ title, campaign, location }: Props) {
       title={title}
       campaign={campaign}
       location={location}
-      buttonText={t`Try Metabase Pro`}
+      buttonText={t`Try NubrixAI Pro`}
       buttonLink={upgradeUrl}
       onClick={triggerUpsellFlow}
       large

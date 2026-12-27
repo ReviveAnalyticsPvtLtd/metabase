@@ -96,7 +96,7 @@ export const setup = ({
   const attachedDwhDatabase = hasAttachedDwhDatabase
     ? createMockDatabase({
         id: 2,
-        name: "Metabase Storage",
+        name: "NubrixAI Storage",
         is_attached_dwh: true,
         can_upload: dwhCanUpload,
       })

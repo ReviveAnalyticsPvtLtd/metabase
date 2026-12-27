@@ -8,7 +8,7 @@ export interface DefaultDisplayState {
 }
 
 /**
- * Captures the display that Metabase picked as the default for a query.
+ * Captures the display that NubrixAI picked as the default for a query.
  *
  * The default display comes from the SDK question lifecycle, which calls
  * `Lib.defaultDisplay` and applies other adjustments in the `Question` class.

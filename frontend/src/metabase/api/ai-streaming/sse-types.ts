@@ -1,6 +1,6 @@
 // Typed view of the AI SDK v5/v6 SSE wire protocol (UIMessageChunk), mirroring
 // the backend's `metabase.metabot.schema.v2/ui-message-chunk`. Outer chunk keys
-// are camelCase (spec-faithful); `data-*` payloads keep Metabase snake_case.
+// are camelCase (spec-faithful); `data-*` payloads keep NubrixAI snake_case.
 
 export type TokenUsage = {
   inputTokens: number;

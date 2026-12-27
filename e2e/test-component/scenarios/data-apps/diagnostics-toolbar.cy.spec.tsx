@@ -113,7 +113,7 @@ describe("scenarios > data-apps > dev diagnostics toolbar", () => {
         .findByRole("tab", { name: /^Queries/ })
         .click();
       devToolbarRoot()
-        .findByText("No Metabase calls captured.")
+        .findByText("No NubrixAI calls captured.")
         .should("be.visible");
 
       devToolbarRoot()
@@ -162,7 +162,7 @@ describe("scenarios > data-apps > dev diagnostics toolbar", () => {
       devToolbarRoot().findByText("plain error").should("not.exist");
     });
 
-    it("lists Metabase calls and filters the Queries tab to failures", () => {
+    it("lists NubrixAI calls and filters the Queries tab to failures", () => {
       serveDiagnosticsFeed([
         diagnosticEntry({
           eventId: 1,

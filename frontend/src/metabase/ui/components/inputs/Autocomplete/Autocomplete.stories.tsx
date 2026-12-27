@@ -75,7 +75,7 @@ const args = {
 
 const sampleArgs = {
   value: dataWithLabels[0].value,
-  description: "Determines how Metabase displays the field",
+  description: "Determines how NubrixAI displays the field",
   error: "required",
 };
 

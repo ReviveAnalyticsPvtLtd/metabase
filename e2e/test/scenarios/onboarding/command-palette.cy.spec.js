@@ -108,7 +108,7 @@ describe("command palette", () => {
         .should("contain.text", "Our analytics")
         .should("contain.text", "The best question");
 
-      cy.findByText('Search Metabase\'s docs for "Orders, Count"').should(
+      cy.findByText('Search NubrixAI\'s docs for "Orders, Count"').should(
         "exist",
       );
 
@@ -176,7 +176,7 @@ describe("command palette", () => {
 
     H.pressPageDown();
     H.commandPalette()
-      .findByRole("option", { name: 'Search Metabase\'s docs for "New"' })
+      .findByRole("option", { name: 'Search NubrixAI\'s docs for "New"' })
       .should("have.attr", "aria-selected", "true");
 
     H.pressPageUp();
@@ -191,7 +191,7 @@ describe("command palette", () => {
 
     H.pressEnd();
     H.commandPalette()
-      .findByRole("option", { name: 'Search Metabase\'s docs for "New"' })
+      .findByRole("option", { name: 'Search NubrixAI\'s docs for "New"' })
       .should("have.attr", "aria-selected", "true");
 
     H.pressHome();
@@ -394,7 +394,7 @@ describe("command palette", () => {
     cy.signOut();
     cy.visit("/");
 
-    cy.findByRole("heading", { name: "Sign in to Metabase" });
+    cy.findByRole("heading", { name: "Sign in to NubrixAI" });
 
     H.openCommandPalette();
     H.commandPalette().should("not.exist");

@@ -94,7 +94,7 @@ const getAllModeBaseCollectionId = (
 export type CollectionBrowserProps = {
   /**
    * The collection to show:
-   * - a number - the collection ID. You can find it in the URL of a collection in your Metabase instance. For `http://localhost:3000/collection/1-my-collection` the ID is `1`.
+   * - a number - the collection ID. You can find it in the URL of a collection in your NubrixAI instance. For `http://localhost:3000/collection/1-my-collection` the ID is `1`.
    * - an entity ID string, e.g. `"nT4gT_MOnU1uJ1zLsGaTV"`.
    * - `"personal"` - the user's personal collection.
    * - `"tenant"` - the user's tenant collection.

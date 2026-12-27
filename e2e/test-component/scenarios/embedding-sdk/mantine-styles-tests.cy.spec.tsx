@@ -65,7 +65,7 @@ describe("scenarios > embedding-sdk > mantine styles leakage", () => {
       "rgb(255, 0, 255)",
     );
 
-    cy.log("SDK elements should have the brand color from the Metabase theme");
+    cy.log("SDK elements should have the brand color from the NubrixAI theme");
 
     getSdkRoot().within(() => {
       cy.get("button")

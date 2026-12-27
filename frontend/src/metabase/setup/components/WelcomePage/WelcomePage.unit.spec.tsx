@@ -17,7 +17,7 @@ describe("WelcomePage", () => {
   it("should render before the timeout when the locale is loaded", async () => {
     setup();
 
-    expect(screen.queryByText("Welcome to Metabase")).not.toBeInTheDocument();
-    expect(await screen.findByText("Welcome to Metabase")).toBeInTheDocument();
+    expect(screen.queryByText("Welcome to NubrixAI")).not.toBeInTheDocument();
+    expect(await screen.findByText("Welcome to NubrixAI")).toBeInTheDocument();
   });
 });

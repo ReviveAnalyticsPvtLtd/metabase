@@ -186,7 +186,7 @@ export function MetabotSlackSetup() {
     <>
       <SettingsSection
         title={t`Natural language questions in Slack`}
-        description={t`Add a few more details to unlock the full power of Metabot in Slack.`}
+        description={t`Add a few more details to unlock the full power of Nubrix Bot in Slack.`}
       >
         <Stack gap="xl">
           {notification === "setup" && <MetabotSetupRequiredAlert />}
@@ -206,7 +206,7 @@ export function MetabotSlackSetup() {
                   name="slack-connect-enabled"
                   inputType="boolean"
                   value={isEnabled}
-                  switchLabel={t`Let people chat with Metabot`}
+                  switchLabel={t`Let people chat with Nubrix Bot`}
                   onChange={(next) =>
                     updateEnabledSetting({
                       key: "slack-connect-enabled",
@@ -243,8 +243,8 @@ export function MetabotSlackSetup() {
       <ConfirmModal
         opened={isOpened}
         onClose={handleClose}
-        title={t`Clear Metabot settings?`}
-        message={t`This will remove the configuration needed to power Metabot. People will no longer be able to chat with Metabot in Slack until you reconfigure these settings.`}
+        title={t`Clear Nubrix Bot settings?`}
+        message={t`This will remove the configuration needed to power Nubrix Bot. People will no longer be able to chat with Nubrix Bot in Slack until you reconfigure these settings.`}
         confirmButtonText={t`Clear settings`}
         onConfirm={handleRemove}
       />

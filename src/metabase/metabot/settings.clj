@@ -27,9 +27,9 @@
   :export?    true)
 
 (defsetting metabot-name
-  (deferred-tru "The display name for Metabot, shown throughout the Metabase UI.")
+  (deferred-tru "The display name for Nubrix Bot, shown throughout the NubrixAI UI.")
   :type       :string
-  :default    "Metabot"
+  :default    "Nubrix Bot"
   :visibility :public
   :encryption :no
   :export?    true

@@ -8,7 +8,7 @@ async function setup(opts: SetupOpts) {
 }
 
 describe("ExpressionEditorHelpText (EE without token)", () => {
-  describe("Metabase links", () => {
+  describe("NubrixAI links", () => {
     it("should show a help link when `show-metabase-links: true`", async () => {
       await setup({
         enclosingFunction: { name: "concat" },

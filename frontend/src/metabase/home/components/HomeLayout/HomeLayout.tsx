@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { t } from "ttag";
 
-import { LighthouseIllustration } from "metabase/common/components/LighthouseIllustration";
 import { useHasTokenFeature } from "metabase/common/hooks";
 import { getUser, getUserIsAdmin } from "metabase/current-user";
 import { useSelector } from "metabase/redux";
-import { getLandingPageIllustration } from "metabase/selectors/whitelabel";
 import { useSetting } from "metabase/settings";
 import { Box, Button, Icon, Tooltip } from "metabase/ui";
 
@@ -21,7 +19,6 @@ interface HomeLayoutProps {
 export const HomeLayout = ({ children }: HomeLayoutProps): ReactNode => {
   const [showModal, setShowModal] = useState(false);
   const isAdmin = useSelector(getUserIsAdmin);
-  const landingPageIllustration = useSelector(getLandingPageIllustration);
 
   const user = useSelector(getUser);
   const embeddingHomepage = useSetting("embedding-homepage");
@@ -48,27 +45,9 @@ export const HomeLayout = ({ children }: HomeLayoutProps): ReactNode => {
       mih="100%"
       bg="background_page-secondary"
       style={{
-        backgroundImage:
-          "radial-gradient(1200px 650px at 15% -10%, color-mix(in srgb, var(--mb-color-core-brand) 13%, transparent), transparent 70%), radial-gradient(800px 450px at 85% 15%, rgba(99, 102, 241, 0.07), transparent 60%), radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--mb-color-text-primary) 3.5%, transparent) 1px, transparent 0)",
-        backgroundSize: "100% 100%, 100% 100%, 28px 28px",
+        background: "var(--mb-color-background_page-secondary)",
       }}
     >
-      {landingPageIllustration &&
-        (landingPageIllustration.isDefault ? (
-          <LighthouseIllustration />
-        ) : (
-          <Box
-            data-testid="landing-page-illustration"
-            pos="absolute"
-            inset={0}
-            bgsz="100% auto"
-            bgr="no-repeat"
-            bgp="bottom"
-            style={{
-              backgroundImage: `url(${landingPageIllustration.src})`,
-            }}
-          />
-        ))}
       <HomeGreeting />
       {isAdmin && (
         <Tooltip label={t`Pick a dashboard to serve as the homepage`}>

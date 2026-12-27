@@ -126,7 +126,7 @@ describe("MetabotSlackSetup", () => {
   it("shows configured state with toggle, accordion, and Remove button", async () => {
     await setup(CONFIGURED);
     expect(
-      await screen.findByText("Let people chat with Metabot"),
+      await screen.findByText("Let people chat with Nubrix Bot"),
     ).toBeInTheDocument();
     expect(screen.getByText("View connection details")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("MetabotSlackSetup", () => {
       });
 
       expect(
-        await screen.findByText("Metabot needs more Slack permissions"),
+        await screen.findByText("Nubrix Bot needs more Slack permissions"),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: /Copy manifest/i }),
@@ -265,7 +265,7 @@ describe("MetabotSlackSetup", () => {
       await setup({ ...CONFIGURED, isEnabled: false });
 
       const toggle = await screen.findByRole("switch", {
-        name: "Let people chat with Metabot",
+        name: "Let people chat with Nubrix Bot",
       });
       expect(toggle).not.toBeChecked();
       await userEvent.click(toggle);
@@ -288,7 +288,7 @@ describe("MetabotSlackSetup", () => {
         await screen.findByRole("button", { name: "Remove" }),
       );
       expect(
-        await screen.findByText("Clear Metabot settings?"),
+        await screen.findByText("Clear Nubrix Bot settings?"),
       ).toBeInTheDocument();
 
       await userEvent.click(
@@ -316,7 +316,7 @@ describe("MetabotSlackSetup", () => {
 
       expect(await clientIdInput()).toBeInTheDocument();
       expect(
-        screen.queryByText("Let people chat with Metabot"),
+        screen.queryByText("Let people chat with Nubrix Bot"),
       ).not.toBeInTheDocument();
     });
 
@@ -324,10 +324,10 @@ describe("MetabotSlackSetup", () => {
       await setup({ ...CONFIGURED, appInfo: MISSING_SCOPES });
 
       expect(
-        await screen.findByText("Metabot needs more Slack permissions"),
+        await screen.findByText("Nubrix Bot needs more Slack permissions"),
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Let people chat with Metabot"),
+        screen.getByText("Let people chat with Nubrix Bot"),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Remove" }),

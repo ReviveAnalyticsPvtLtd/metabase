@@ -23,7 +23,7 @@ describe("RemoteSyncSettingsPage", () => {
     });
 
     expect(
-      screen.getByText(/Manage your Metabase content in Git/i),
+      screen.getByText(/Manage your NubrixAI content in Git/i),
     ).toBeInTheDocument();
   });
 });

@@ -87,7 +87,7 @@ describe("UpdatesSettingsPage", () => {
     expect(screen.getByText("Check for updates")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "You're running Metabase 1.53.8 which is the latest and greatest!",
+        "You're running NubrixAI 1.53.8 which is the latest and greatest!",
       ),
     ).toBeInTheDocument();
   });
@@ -107,7 +107,7 @@ describe("UpdatesSettingsPage", () => {
       versionTag: "v1.53.8",
     });
     expect(
-      await screen.findByText("Migrate to Metabase Cloud"),
+      await screen.findByText("Migrate to NubrixAI Cloud"),
     ).toBeInTheDocument();
   });
 
@@ -118,7 +118,7 @@ describe("UpdatesSettingsPage", () => {
       versionTag: "v1.53.8",
     });
     expect(
-      screen.queryByText("Migrate to Metabase Cloud"),
+      screen.queryByText("Migrate to NubrixAI Cloud"),
     ).not.toBeInTheDocument();
   });
 
@@ -128,7 +128,7 @@ describe("UpdatesSettingsPage", () => {
       versionTag: "v1.53.8",
     });
     expect(
-      screen.queryByText("Migrate to Metabase Cloud"),
+      screen.queryByText("Migrate to NubrixAI Cloud"),
     ).not.toBeInTheDocument();
   });
 });

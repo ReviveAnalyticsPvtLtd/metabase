@@ -347,7 +347,7 @@ export function buildDefaultMetabots(
     createMockMetabotInfo({
       id: FIXED_METABOT_IDS.EMBEDDED,
       entity_id: FIXED_METABOT_ENTITY_IDS.EMBEDDED,
-      name: "Embedded Metabot",
+      name: "Embedded Nubrix Bot",
       ...overrides.embedded,
     }),
   ];

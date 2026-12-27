@@ -24,7 +24,7 @@ export type PropertyValue = {
 };
 
 /**
- * The type of event being recorded. For example, then the Embedded Analytics JS is initialized, or when the Metabase configuration is updated.
+ * The type of event being recorded. For example, then the Embedded Analytics JS is initialized, or when the NubrixAI configuration is updated.
  */
 type EVENTS = "setup";
 

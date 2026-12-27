@@ -93,7 +93,7 @@ describe("FixSqlQueryButton", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("is visible when SQL generation access exists but Metabot is not configured", () => {
+  it("is visible when SQL generation access exists but Nubrix Bot is not configured", () => {
     setup({ canUseSqlGeneration: false, hasSqlGenerationAccess: true });
 
     expect(
@@ -101,7 +101,7 @@ describe("FixSqlQueryButton", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the not-configured toast instead of starting SQL fixing when Metabot is not configured", async () => {
+  it("shows the not-configured toast instead of starting SQL fixing when Nubrix Bot is not configured", async () => {
     setup({ canUseSqlGeneration: false, hasSqlGenerationAccess: true });
 
     await userEvent.click(
@@ -183,7 +183,7 @@ describe("FixSqlQueryButton", () => {
     expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
   });
 
-  it("falls back to the default Metabot error message when none is returned", async () => {
+  it("falls back to the default Nubrix Bot error message when none is returned", async () => {
     mockSubmitInput.mockResolvedValue({
       meta: { requestStatus: "fulfilled", requestId: "1" },
       payload: {

@@ -36,7 +36,7 @@ export const ExistingDatabaseHeader = ({
           )}
           <Text size="sm" c="text-secondary">
             {c(
-              "Date on which the database was added to Metabase (e.g. Added 3/4/2025)",
+              "Date on which the database was added to NubrixAI (e.g. Added 3/4/2025)",
             ).t`Added ${new Intl.DateTimeFormat(undefined, {
               year: "numeric",
               month: "long",

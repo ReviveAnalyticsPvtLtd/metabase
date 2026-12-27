@@ -39,7 +39,7 @@ export const USAGE_PROBLEM_MESSAGES = {
   EMBEDDING_SDK_NOT_ENABLED: `Embedding is not enabled for this instance. Please enable it in settings.`,
 
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- only shown in development.
-  DEVELOPMENT_MODE_CLOUD_INSTANCE: `This Metabase is in development mode intended exclusively for testing. Using this Metabase for everyday BI work or when embedding in production is considered unfair usage.`,
+  DEVELOPMENT_MODE_CLOUD_INSTANCE: `This NubrixAI is in development mode intended exclusively for testing. Using this NubrixAI for everyday BI work or when embedding in production is considered unfair usage.`,
   JWT_EXP_NULL: `The JWT token is missing the "exp" (expiration) claim. We will disallow tokens without "exp" in a future release. Please add "exp" to the token payload.`,
 } as const;
 
@@ -168,9 +168,9 @@ const toWarning = (type: SdkUsageProblemKey): SdkUsageProblem => ({
 const getTitle = () => {
   if (isEmbeddingEajs()) {
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- only shown in development or config error.
-    return "This embed is powered by Metabase";
+    return "This embed is powered by NubrixAI";
   }
 
   // eslint-disable-next-line metabase/no-literal-metabase-strings -- only shown in development or config error.
-  return "This embed is powered by the Metabase SDK.";
+  return "This embed is powered by the NubrixAI SDK.";
 };

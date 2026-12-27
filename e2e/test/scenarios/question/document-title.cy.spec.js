@@ -28,7 +28,7 @@ describe(
       );
 
       H.queryBuilderMain().should("contain", "Doing science...");
-      cy.title().should("eq", "Doing science... · Metabase");
+      cy.title().should("eq", "Doing science... · NubrixAI");
     });
   },
 );

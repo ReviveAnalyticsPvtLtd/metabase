@@ -459,7 +459,7 @@ describe("scenarios > embedding > sdk iframe embedding > custom elements api", (
       });
     });
 
-    it("should load the embedded Metabot component", () => {
+    it("should load the embedded Nubrix Bot component", () => {
       H.visitCustomHtmlPage(`
       ${H.getNewEmbedScriptTag()}
       ${H.getNewEmbedConfigurationScript()}
@@ -547,7 +547,7 @@ describe("scenarios > embedding > sdk iframe embedding > custom elements api", (
           `);
 
           H.getSimpleEmbedIframeContent().within(() => {
-            cy.log("Ask a Metabot to create a question");
+            cy.log("Ask a Nubrix Bot to create a question");
             // the question doesn't matter, we're stubbing the response
             cy.findByPlaceholderText("Ask AI a question...").type(
               "Show me something{enter}",

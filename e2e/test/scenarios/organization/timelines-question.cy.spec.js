@@ -804,7 +804,7 @@ describe("scenarios > organization > timelines > question", () => {
 
       cy.icon("calendar").click();
       // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
-      cy.findByText(/Events in Metabase/);
+      cy.findByText(/Events in NubrixAI/);
       // eslint-disable-next-line metabase/no-unscoped-text-selectors -- deprecated usage
       cy.findByText("Create event").should("not.exist");
     });

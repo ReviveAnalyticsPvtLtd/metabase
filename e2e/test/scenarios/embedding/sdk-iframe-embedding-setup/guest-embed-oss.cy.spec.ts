@@ -130,7 +130,7 @@ describe(
         getEmbedSidebar().within(() => {
           cy.findByLabelText("Guest").should("be.visible").should("be.checked");
 
-          ["Metabase account (SSO)", "Exploration", "Browser"].forEach(
+          ["NubrixAI account (SSO)", "Exploration", "Browser"].forEach(
             (label) => {
               cy.findByLabelText(label).should("be.disabled");
             },
@@ -243,7 +243,7 @@ describe(
         });
 
         cy.log(
-          'Embed preview requests should not have "X-Metabase-Client" header (EMB-945)',
+          'Embed preview requests should not have "X-NubrixAI-Client" header (EMB-945)',
         );
         cy.wait("@previewEmbed").then(({ request }) => {
           expect(request?.headers?.["x-metabase-embedded-preview"]).to.equal(

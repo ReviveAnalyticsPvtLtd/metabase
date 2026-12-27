@@ -7,7 +7,7 @@ import type { MetabaseFontFamily } from "./fonts";
 export type MetabaseThemePreset = "light" | "dark";
 
 /**
- * Theme configuration for embedded Metabase components.
+ * Theme configuration for embedded NubrixAI components.
  */
 export interface MetabaseTheme {
   /**
@@ -111,7 +111,7 @@ export interface MetabaseColors {
 export type MetabaseColor = keyof MetabaseColors;
 
 /**
- * Theme options for customizing specific Metabase
+ * Theme options for customizing specific NubrixAI
  * components and visualizations.
  *
  * @privateRemarks

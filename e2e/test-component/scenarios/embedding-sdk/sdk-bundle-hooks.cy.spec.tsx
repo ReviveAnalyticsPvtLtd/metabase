@@ -181,7 +181,7 @@ describe("scenarios > embedding-sdk > sdk-bundle public hooks", () => {
         </MetabaseProvider>,
       );
 
-      cy.findByTestId("app-name").should("have.text", "Metabase");
+      cy.findByTestId("app-name").should("have.text", "NubrixAI");
     });
 
     it("should render the application name when called outside MetabaseProvider", () => {
@@ -195,7 +195,7 @@ describe("scenarios > embedding-sdk > sdk-bundle public hooks", () => {
         </>,
       );
 
-      cy.findByTestId("app-name").should("have.text", "Metabase");
+      cy.findByTestId("app-name").should("have.text", "NubrixAI");
     });
 
     it("should render the application name when called without rendered SDK components", () => {
@@ -207,7 +207,7 @@ describe("scenarios > embedding-sdk > sdk-bundle public hooks", () => {
         </>,
       );
 
-      cy.findByTestId("app-name").should("have.text", "Metabase");
+      cy.findByTestId("app-name").should("have.text", "NubrixAI");
     });
   });
 

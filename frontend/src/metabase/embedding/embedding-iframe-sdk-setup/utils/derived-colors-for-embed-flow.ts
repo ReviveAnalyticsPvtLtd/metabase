@@ -13,7 +13,7 @@ import { EMBED_FLOW_DERIVED_COLORS_CONFIG } from "./dynamic-sdk-color-defaults";
 /**
  * These text colors should always be present, as they cannot be derived.
  *
- * If it is unset, we fallback to the Metabase color.
+ * If it is unset, we fallback to the NubrixAI color.
  **/
 const PRIMARY_COLORS = [
   "background",
@@ -132,7 +132,7 @@ const getSdkColorByName = (
     }
   }
 
-  // Fallback to the default Metabase color object.
+  // Fallback to the default NubrixAI color object.
   for (const appColorName of appColorNames) {
     const defaultColor = colors[appColorName];
 

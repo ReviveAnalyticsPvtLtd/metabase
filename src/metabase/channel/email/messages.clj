@@ -32,11 +32,11 @@
 (set! *warn-on-reflection* true)
 
 (defn app-name-trs
-  "Return the user configured application name, or Metabase translated
+  "Return the user configured application name, or NubrixAI translated
   via trs if a name isn't configured."
   []
   (or (appearance/application-name)
-      (trs "Metabase")))
+      (trs "NubrixAI")))
 
 (defn- logo-bundle
   "Get the logo bundle for the current application logo."
@@ -302,7 +302,7 @@
   (let [context (merge (common-context)
                        {:emailType    "notification"
                         :logoHeader   true
-                        :heading      (trs "We hope you''ve been enjoying Metabase.")
+                        :heading      (trs "We hope you''ve been enjoying NubrixAI.")
                         :callToAction (trs "Would you mind taking a quick 5 minute survey to tell us how it’s going?")
                         :link         "https://metabase.com/feedback/active"})
         email-msg {:subject      (trs "[{0}] Tell us how things are going." (app-name-trs))
@@ -329,7 +329,7 @@
                                       encoded-info (str "?context=" encoded-info))}
                        (when-not (premium-features/is-hosted?)
                          {:self-hosted (system/site-url)}))
-        message {:subject      "Metabase would love your take on something"
+        message {:subject      "NubrixAI would love your take on something"
                  :recipients   [email]
                  :message-type :html
                  :message      (channel.template/render "creator_sentiment_email" context)}]

@@ -155,8 +155,8 @@
 (def ^String mb-app-id-string
   "A formatted version string including the word 'Metabase' appropriate for passing along
    with database connections so admins can identify them as Metabase ones.
-   Looks something like `Metabase v0.25.0.RC1`."
-  (str "Metabase " (mb-version-info :tag)))
+   Looks something like `NubrixAI v0.25.0.RC1`."
+  (str "NubrixAI " (mb-version-info :tag)))
 
 (defn major-version
   "Detect major version from a version string.

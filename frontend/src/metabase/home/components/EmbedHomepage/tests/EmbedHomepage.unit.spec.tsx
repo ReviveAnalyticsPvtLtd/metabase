@@ -209,16 +209,16 @@ describe("EmbedHomepage (OSS)", () => {
 
     expect(
       screen.getByText(
-        "Give your customers the full power of Metabase in your own app, with SSO, advanced permissions, customization, and more.",
+        "Give your customers the full power of NubrixAI in your own app, with SSO, advanced permissions, customization, and more.",
       ),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: "Try Metabase Pro" }),
+      screen.getByRole("link", { name: "Try NubrixAI Pro" }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("link", { name: "Try Metabase Pro" }),
+      screen.getByRole("link", { name: "Try NubrixAI Pro" }),
     ).toHaveAttribute(
       "href",
       "https://www.metabase.com/upgrade?utm_source=product&utm_medium=upsell&utm_campaign=advanced-embeds&utm_content=embedding-homepage&source_plan=oss",

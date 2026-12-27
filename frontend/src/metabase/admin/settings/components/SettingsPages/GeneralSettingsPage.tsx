@@ -87,7 +87,7 @@ export function GeneralSettingsPage() {
       {isReactSdkFeatureAvailable && isHosted && (
         <SettingsSection title={t`Version pinning`}>
           <Text c="text-secondary" lh="lg" mb="sm">
-            {t`Metabase Cloud instances are automatically upgraded to new releases. SDK packages are strictly compatible with specific version of Metabase. You can request to pin your Metabase to a major version and upgrade your Metabase and SDK dependency in a coordinated fashion.`}
+            {t`NubrixAI Cloud instances are automatically upgraded to new releases. SDK packages are strictly compatible with specific version of NubrixAI. You can request to pin your NubrixAI to a major version and upgrade your NubrixAI and SDK dependency in a coordinated fashion.`}
           </Text>
 
           <ExternalLink href="mailto:help@metabase.com">

@@ -120,7 +120,7 @@ export const navigateToEntitySelectionStep = (
   };
 
   if (preselectSso || !isQuestionOrDashboardExperience) {
-    ensureAuthMode("Metabase account (SSO)");
+    ensureAuthMode("NubrixAI account (SSO)");
   } else if (preselectGuest) {
     ensureAuthMode("Guest");
   }
@@ -129,7 +129,7 @@ export const navigateToEntitySelectionStep = (
     .with("chart", () => "Chart")
     .with("exploration", () => "Exploration")
     .with("browser", () => "Browser")
-    .with("metabot", () => "Metabot")
+    .with("metabot", () => "Nubrix Bot")
     .otherwise(() => undefined);
 
   if (labelByExperience) {

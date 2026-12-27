@@ -208,7 +208,7 @@ describe(
         H.openQuestionsSidebar();
 
         /**
-         * Metabase sorts all questions in the sidebar alphabetically.
+         * NubrixAI sorts all questions in the sidebar alphabetically.
          * It makes sense to sort them out here as well in order to avoid
          * Cypress "jumping" up and down while clicking on them.
          * It will go in order from top to the bottom, which scrolls the

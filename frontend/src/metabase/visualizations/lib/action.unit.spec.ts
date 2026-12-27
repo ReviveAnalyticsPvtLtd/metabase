@@ -55,19 +55,19 @@ describe("performAction", () => {
       name: "without subpath with trailing slash",
     },
     {
-      sitePath: "http://localhost/Metabase",
+      sitePath: "http://localhost/NubrixAI",
       name: "with subpath without trailing slash",
     },
     {
-      sitePath: "http://localhost/Metabase/",
+      sitePath: "http://localhost/NubrixAI/",
       name: "with subpath with trailing slash",
     },
     {
-      sitePath: "http://localhost/Metabase/path",
+      sitePath: "http://localhost/NubrixAI/path",
       name: "with 2 levels deep subpath without trailing slash",
     },
     {
-      sitePath: "http://localhost/Metabase/path/",
+      sitePath: "http://localhost/NubrixAI/path/",
       name: "with 2 levels deep subpath with trailing slash",
     },
   ])(`when site URL is $name`, ({ sitePath }) => {

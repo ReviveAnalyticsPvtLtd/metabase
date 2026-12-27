@@ -44,7 +44,7 @@ describe("setup (EE build, but no token)", () => {
     await setupEnterprise();
     await skipWelcomeScreen();
     expectSectionToHaveLabel("What should we call you?", "1");
-    expectSectionToHaveLabel("What will you use Metabase for?", "2");
+    expectSectionToHaveLabel("What will you use NubrixAI for?", "2");
     expectSectionToHaveLabel("Add your data", "3");
     expectSectionToHaveLabel("Activate your commercial license", "4");
     expectSectionToHaveLabel("Usage data preferences", "5");
@@ -182,17 +182,17 @@ describe("setup (EE build, but no token)", () => {
       await userEvent.click(screen.getByText("Continue with sample data"));
       await startAiConfigStep();
       await userEvent.click(
-        await screen.findByRole("button", { name: "Metabase AI service" }),
+        await screen.findByRole("button", { name: "NubrixAI AI service" }),
       );
 
       expect(
         await screen.findByText(
-          /The simplest way to get started with AI in Metabase/,
+          /The simplest way to get started with AI in NubrixAI/,
         ),
       ).toBeInTheDocument();
       expect(
         await screen.findByRole("checkbox", {
-          name: /I agree with the Metabase AI Service/i,
+          name: /I agree with the NubrixAI AI Service/i,
         }),
       ).toBeInTheDocument();
       expect(

@@ -54,8 +54,8 @@ export const StoragePurchaseButton = ({ location }: { location: string }) => {
 
   return (
     <Button variant="default" leftSection={<UpsellGem />} {...props}>
-      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for Metabase Storage, only visible to admins */}
-      {t`Add Metabase Storage`}
+      {/* eslint-disable-next-line metabase/no-literal-metabase-strings -- Upsell for NubrixAI Storage, only visible to admins */}
+      {t`Add NubrixAI Storage`}
     </Button>
   );
 };

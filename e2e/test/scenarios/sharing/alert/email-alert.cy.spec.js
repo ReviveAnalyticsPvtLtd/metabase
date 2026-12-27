@@ -194,7 +194,7 @@ describe("scenarios > alert > email_alert", { tags: "@external" }, () => {
       sendTestAlertForQuestion(questionName);
       cy.findAllByRole("link")
         .filter(":contains(Made with)")
-        .should("contain", "Metabase")
+        .should("contain", "NubrixAI")
         .and(
           "have.attr",
           "href",
@@ -207,7 +207,7 @@ describe("scenarios > alert > email_alert", { tags: "@external" }, () => {
       sendTestAlertForQuestion(questionName);
       cy.findAllByRole("link")
         .filter(":contains(Made with)")
-        .should("contain", "Metabase")
+        .should("contain", "NubrixAI")
         .and(
           "have.attr",
           "href",

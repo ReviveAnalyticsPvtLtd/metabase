@@ -32,7 +32,7 @@ export function LdapAuthCard() {
     <AuthCard
       type="ldap"
       name={t`LDAP`}
-      description={t`Allows users within your LDAP directory to log in to Metabase with their LDAP credentials, and allows automatic mapping of LDAP groups to Metabase groups.`}
+      description={t`Allows users within your LDAP directory to log in to NubrixAI with their LDAP credentials, and allows automatic mapping of LDAP groups to NubrixAI groups.`}
       isEnabled={!!isEnabled}
       onChange={(newValue) =>
         updateSetting({

@@ -1,11 +1,7 @@
-import {
-  createMockDashboardState,
-  createMockState,
-  createMockStoreDashboard,
-} from "__support__/state";
-import { act, renderHookWithProviders, waitFor } from "__support__/ui";
+import { createMockDashboardState, createMockState } from "__support__/state";
+import { act, renderHookWithProviders } from "__support__/ui";
 import { getReportCrossFilters } from "metabase/dashboard/click-behavior/report-cross-filter";
-import { dashboardReducers } from "metabase/dashboard/reducers";
+import dashboardReducer from "metabase/dashboard/reducers";
 import type { ClickObject } from "metabase/visualizations/types";
 import { PULSE_PARAM_EMPTY } from "metabase-lib/v1/parameters/utils/parameter-values";
 import {
@@ -59,18 +55,18 @@ function clickWithLinkTo(
 }
 
 describe("useClickBehaviorData", () => {
-  it("applies and clears a report cross-filter through the dashboard store", async () => {
+  it("applies and clears a report cross-filter through the dashboard store", () => {
     const column = createMockColumn({ name: "CATEGORY" });
     const parameter = createMockParameter({ id: "category" });
     const { result, store } = renderHookWithProviders(
       () => useClickBehaviorData({ dashcardId: DASHCARD_ID }),
       {
-        customReducers: { dashboard: dashboardReducers },
+        customReducers: { dashboard: dashboardReducer },
         storeInitialState: createMockState({
           dashboard: createMockDashboardState({
             dashboardId: 1,
             dashboards: {
-              1: createMockStoreDashboard({
+              1: createMockDashboard({
                 id: 1,
                 parameters: [parameter],
                 auto_apply_filters: true,
@@ -105,20 +101,12 @@ describe("useClickBehaviorData", () => {
       result.current
         .getExtraDataForClick(clicked)
         .setReportCrossFilters(clicked);
-    expect(getReportCrossFilters(clicked)).toEqual([
-      { parameterId: "category", value: "Gadget" },
-    ]);
+    expect(getReportCrossFilters(clicked)).toEqual([{parameterId: "category", value: "Gadget"}]);
     act(apply);
-    await waitFor(() =>
-      expect(store.getState().dashboard.parameterValues.category).toBe(
-        "Gadget",
-      ),
-    );
+    expect(store.getState().dashboard.parameterValues.category).toBe("Gadget");
     act(apply);
-    await waitFor(() =>
-      expect(store.getState().dashboard.parameterValues.category).toBe(
-        PULSE_PARAM_EMPTY,
-      ),
+    expect(store.getState().dashboard.parameterValues.category).toBe(
+      PULSE_PARAM_EMPTY,
     );
   });
 

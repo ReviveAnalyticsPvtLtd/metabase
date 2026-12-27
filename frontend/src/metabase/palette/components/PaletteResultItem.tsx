@@ -109,7 +109,7 @@ export const PaletteResultItem = ({ item, active }: PaletteResultItemProps) => {
       return (
         <Box
           component={
-            // This is needed to make external links work when Metabase is
+            // This is needed to make external links work when NubrixAI is
             // hosted on a subpath
             ExternalLink
           }

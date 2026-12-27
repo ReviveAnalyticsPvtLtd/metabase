@@ -31,12 +31,12 @@ describe("usePageTitle hooks", () => {
     });
 
     it("should stack titles with separator", async () => {
-      renderHook(() => usePageTitle("Metabase", { titleIndex: 0 }));
+      renderHook(() => usePageTitle("NubrixAI", { titleIndex: 0 }));
       renderHook(() => usePageTitle("Admin", { titleIndex: 0 }));
       renderHook(() => usePageTitle("Databases", { titleIndex: 1 }));
 
       await waitFor(() => {
-        expect(document.title).toBe("Databases · Admin · Metabase");
+        expect(document.title).toBe("Databases · Admin · NubrixAI");
       });
     });
 
@@ -159,7 +159,7 @@ describe("usePageTitle hooks", () => {
 
     it("should respect titleIndex option", async () => {
       const { unmount: unmount1 } = renderHook(() =>
-        usePageTitle("Metabase", { titleIndex: 0 }),
+        usePageTitle("NubrixAI", { titleIndex: 0 }),
       );
 
       const { unmount: unmount2 } = renderHook(() =>
@@ -171,7 +171,7 @@ describe("usePageTitle hooks", () => {
       );
 
       await waitFor(() => {
-        expect(document.title).toBe("02:00 Dashboard · Metabase");
+        expect(document.title).toBe("02:00 Dashboard · NubrixAI");
       });
 
       unmount2();

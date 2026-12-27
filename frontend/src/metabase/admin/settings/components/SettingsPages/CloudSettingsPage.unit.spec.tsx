@@ -31,7 +31,7 @@ describe("CloudSettingsPage", () => {
     await setup({ hosting: false });
 
     expect(
-      await screen.findByText("Migrate to Metabase Cloud"),
+      await screen.findByText("Migrate to NubrixAI Cloud"),
     ).toBeInTheDocument();
   });
 
@@ -39,7 +39,7 @@ describe("CloudSettingsPage", () => {
     await setup({ hosting: true });
 
     expect(
-      await screen.findByText("Go to the Metabase Store"),
+      await screen.findByText("Go to the NubrixAI Store"),
     ).toBeInTheDocument();
   });
 });

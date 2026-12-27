@@ -137,7 +137,7 @@ describe("CloudPanel", () => {
 
     await expectErrorState();
     expect(
-      screen.queryByRole("heading", { name: "Migrate to Metabase Cloud" }),
+      screen.queryByRole("heading", { name: "Migrate to NubrixAI Cloud" }),
     ).not.toBeInTheDocument();
 
     await userEvent.click(
@@ -239,23 +239,23 @@ const ERROR_RESPONSE: CloudMigration = {
 
 const expectInitState = async () => {
   expect(
-    await screen.findByRole("heading", { name: "Migrate to Metabase Cloud" }),
+    await screen.findByRole("heading", { name: "Migrate to NubrixAI Cloud" }),
   ).toBeInTheDocument();
 };
 
 const expectStartConfirmationModal = async () => {
   expect(
-    await screen.findByText(/Get started with Metabase Cloud/),
+    await screen.findByText(/Get started with NubrixAI Cloud/),
   ).toBeInTheDocument();
 };
 
 const expectProgressState = async (storeUrl: string) => {
   expect(
-    await screen.findByText("Migrating to Metabase Cloud…"),
+    await screen.findByText("Migrating to NubrixAI Cloud…"),
   ).toBeInTheDocument();
 
   // expect to have correct store link for this exact migration
-  const storeLink = screen.getByRole("link", { name: /Metabase Store/ });
+  const storeLink = screen.getByRole("link", { name: /NubrixAI Store/ });
   expect(storeLink).toBeInTheDocument();
   expect(storeLink).toHaveAttribute("href", storeUrl);
 };
@@ -265,7 +265,7 @@ const expectSuccessState = async (storeUrl: string) => {
     await screen.findByText("The snapshot has been uploaded to the Cloud"),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("link", { name: /Go to Metabase Store/ }),
+    screen.getByRole("link", { name: /Go to NubrixAI Store/ }),
   ).toHaveAttribute("href", storeUrl);
 };
 
@@ -275,7 +275,7 @@ const expectCancelConfirmationModal = async () => {
 
 const expectErrorState = async () => {
   expect(
-    await screen.findByText(`Migration to Metabase Cloud failed`),
+    await screen.findByText(`Migration to NubrixAI Cloud failed`),
   ).toBeInTheDocument();
 };
 

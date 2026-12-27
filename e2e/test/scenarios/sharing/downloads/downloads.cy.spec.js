@@ -492,8 +492,8 @@ describe("scenarios > dashboard > download pdf", () => {
       .should("contain", "Downloading")
       .and("contain", `Dashboard for saving pdf dashboard - ${date}`);
 
-    cy.log("We're adding a 'Metabase-' prefix for non-whitelabelled instances");
-    cy.verifyDownload(`Metabase - saving pdf dashboard - ${date}.pdf`);
+    cy.log("We're adding a 'NubrixAI-' prefix for non-whitelabelled instances");
+    cy.verifyDownload(`NubrixAI - saving pdf dashboard - ${date}.pdf`);
   });
 });
 

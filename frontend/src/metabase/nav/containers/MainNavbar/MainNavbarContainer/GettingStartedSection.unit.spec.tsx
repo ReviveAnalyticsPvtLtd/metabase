@@ -56,7 +56,7 @@ describe("GettingStartedSection", () => {
 
   it("should render the onboarding link", () => {
     setup();
-    expect(screen.getByText("How to use Metabase")).toBeInTheDocument();
+    expect(screen.getByText("How to use NubrixAI")).toBeInTheDocument();
   });
 
   it("should render the 'Add data' button", () => {

@@ -17,7 +17,7 @@ export const isDbModifiable = (
 /**
  * Message explaining why a non-modifiable database cannot be edited. Only
  * meaningful when [[isDbModifiable]] returns false for the same database.
- * The cloud-managed message names Metabase Cloud literally (not the
+ * The cloud-managed message names NubrixAI Cloud literally (not the
  * whitelabeled name) so admins can tell platform-managed databases apart from
  * ones managed by their own whitelabeled instance.
  */
@@ -26,8 +26,8 @@ export const getDbNotModifiableMessage = (
 ) => {
   return database?.is_sample
     ? t`The sample database cannot be edited.`
-    : // eslint-disable-next-line metabase/no-literal-metabase-strings -- admin-only: must name Metabase Cloud to distinguish it from a whitelabeled instance
-      t`This database is managed by Metabase Cloud and cannot be modified.`;
+    : // eslint-disable-next-line metabase/no-literal-metabase-strings -- admin-only: must name NubrixAI Cloud to distinguish it from a whitelabeled instance
+      t`This database is managed by NubrixAI Cloud and cannot be modified.`;
 };
 
 export const hasActionsEnabled = (database: Pick<Database, "settings">) => {

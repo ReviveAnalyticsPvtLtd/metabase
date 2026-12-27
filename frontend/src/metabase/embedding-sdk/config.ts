@@ -36,19 +36,19 @@ export const EMBEDDING_SDK_CONFIG: InternalSdkConfig = {
 
   /**
    * Whether the data app runs in the local development flow. Reported to the
-   * backend via the X-Metabase-Embedded-Preview header, so its traffic is
+   * backend via the X-NubrixAI-Embedded-Preview header, so its traffic is
    * recorded as the "data-app-preview" embedding client.
    **/
   isDataAppDev: false,
 
   /**
-   * Which X-Metabase-Client header to use for requests to the Metabase instance?
+   * Which X-NubrixAI-Client header to use for requests to the NubrixAI instance?
    */
   metabaseClientRequestHeader: "embedding-sdk-react",
 
   /**
-   * Which X-Metabase-Client-Identifier header to use for requests to the
-   * Metabase instance? Identifies the concrete client, e.g. a data app name.
+   * Which X-NubrixAI-Client-Identifier header to use for requests to the
+   * NubrixAI instance? Identifies the concrete client, e.g. a data app name.
    */
   metabaseClientRequestIdentifier: undefined,
 

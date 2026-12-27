@@ -105,7 +105,7 @@ describe("scenarios > embedding > embedding hub > get started", () => {
 
       cy.findByTestId("embedding-hub-main").within(() => {
         cy.findByRole("heading", {
-          name: "Get started with Metabase Embedding",
+          name: "Get started with NubrixAI Embedding",
         }).should("be.visible");
 
         assertStepOrder(PRO_STEP_ORDER);
@@ -199,7 +199,7 @@ describe("scenarios > embedding > embedding hub > get started", () => {
           "the upsell banner is what stands in for the Fine-tune subtitle",
         );
         cy.findByText(
-          "Upgrade to Metabase Pro to configure advanced options.",
+          "Upgrade to NubrixAI Pro to configure advanced options.",
         ).should("be.visible");
 
         cy.log("a feature-locked step is inert, with no link to follow");
@@ -330,12 +330,12 @@ describe("scenarios > embedding > embedding hub > security", () => {
 
       cy.findByTestId("embedding-hub-main").within(() => {
         cy.findByText(
-          "Upgrade to Metabase Pro to access the SDK for React and more advanced options.",
+          "Upgrade to NubrixAI Pro to access the SDK for React and more advanced options.",
         ).should("be.visible");
         // OSS leaves PLUGIN_ADMIN_SETTINGS.useUpsellFlow without a trigger, so
         // UpsellCta renders the store link; paid builds get a button that
         // opens the in-app flow instead.
-        cy.findByRole("link", { name: "Try Metabase Pro" }).should(
+        cy.findByRole("link", { name: "Try NubrixAI Pro" }).should(
           "be.visible",
         );
 
@@ -363,7 +363,7 @@ describe("scenarios > embedding > embedding hub > security", () => {
 
       cy.findByTestId("embedding-hub-main").within(() => {
         // Starter is below Pro too -- SDK access is still gated.
-        cy.findByRole("button", { name: "Try Metabase Pro" }).should(
+        cy.findByRole("button", { name: "Try NubrixAI Pro" }).should(
           "be.visible",
         );
 

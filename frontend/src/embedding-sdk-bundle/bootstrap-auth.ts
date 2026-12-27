@@ -186,7 +186,7 @@ async function performFullAuthFlow(config: {
   const authHeaders = {
     ...headers,
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- header name
-    "X-Metabase-Session": session.id,
+    "X-NubrixAI-Session": session.id,
   };
 
   const [user, siteSettings] = await Promise.all([
@@ -214,13 +214,13 @@ async function performFullAuthFlow(config: {
 function getSdkRequestHeaders(hash?: string): Record<string, string> {
   return {
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- header name
-    "X-Metabase-Client": "embedding-sdk-react",
+    "X-NubrixAI-Client": "embedding-sdk-react",
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- header name
-    "X-Metabase-Client-Version":
+    "X-NubrixAI-Client-Version":
       getWindow()?.METABASE_EMBEDDING_SDK_PACKAGE_BUILD_INFO?.version ??
       "unknown",
     // eslint-disable-next-line metabase/no-literal-metabase-strings -- header name
-    ...(hash && { "X-Metabase-SDK-JWT-Hash": hash }),
+    ...(hash && { "X-NubrixAI-SDK-JWT-Hash": hash }),
   };
 }
 

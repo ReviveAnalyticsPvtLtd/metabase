@@ -37,7 +37,7 @@ const stripUndefinedKeys = <T>(x: T): unknown =>
     : x;
 
 /**
- * Transforms a public-facing Metabase theme configuration
+ * Transforms a public-facing NubrixAI theme configuration
  * into a Mantine theme override for internal use.
  */
 export function getEmbeddingThemeOverride(

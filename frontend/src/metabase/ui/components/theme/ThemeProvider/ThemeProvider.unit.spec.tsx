@@ -45,7 +45,7 @@ describe.skip("ThemeProvider", () => {
 
     const textCss = window.getComputedStyle(screen.getByText("Text"));
 
-    // Metabase theme overrides should still be preserved.
+    // NubrixAI theme overrides should still be preserved.
     expect(textCss.getPropertyValue("font-size")).toBe(OVERRIDES.fontSizes!.xl);
 
     // Theme overrides from the user should be applied.

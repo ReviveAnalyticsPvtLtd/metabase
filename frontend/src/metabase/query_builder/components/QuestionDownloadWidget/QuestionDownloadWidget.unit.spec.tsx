@@ -136,7 +136,7 @@ describe("QuestionDownloadWidget", () => {
 
       await userEvent.click(screen.getByLabelText(`.${format}`));
       expect(
-        screen.getByText("E.g. September 6, 2024 or $187.50, like in Metabase"),
+        screen.getByText("E.g. September 6, 2024 or $187.50, like in NubrixAI"),
       ).toBeInTheDocument();
       expect(
         screen.queryByLabelText("Keep the data pivoted"),

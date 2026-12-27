@@ -169,13 +169,13 @@ describe("AISettingsPage", () => {
     await setup({ isConfigured: false, enableEmbedding: true });
 
     expect(screen.getByText("Connect to an AI provider")).toBeInTheDocument();
-    expect(screen.getByText("Metabot settings")).toBeInTheDocument();
-    expect(screen.getByText("Enable Metabot")).toBeInTheDocument();
+    expect(screen.getByText("Nubrix Bot settings")).toBeInTheDocument();
+    expect(screen.getByText("Enable Nubrix Bot")).toBeInTheDocument();
     expect(screen.queryByText("MCP server")).not.toBeInTheDocument();
     expect(screen.queryByText("Agent API")).not.toBeInTheDocument();
 
     expect(
-      screen.getByText("Enable Metabot", {
+      screen.getByText("Enable Nubrix Bot", {
         selector: '[aria-disabled="true"] *',
       }),
     ).toBeInTheDocument();
@@ -202,11 +202,11 @@ describe("AISettingsPage", () => {
     expect(
       screen.queryByText("Connect to an AI provider"),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText("Metabot settings")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nubrix Bot settings")).not.toBeInTheDocument();
     expect(screen.getByText("Disable all AI features")).toBeInTheDocument();
   });
 
-  it("keeps MCP settings enabled when Metabot is not configured", async () => {
+  it("keeps MCP settings enabled when Nubrix Bot is not configured", async () => {
     await setup({ page: "mcp", isConfigured: false });
 
     expect(screen.getByRole("switch", { name: "MCP server" })).toBeEnabled();
@@ -233,7 +233,7 @@ describe("AISettingsPage", () => {
     expect(
       screen.getByRole("tab", { name: "Embedded", selected: true }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Enable Embedded Metabot")).toBeInTheDocument();
+    expect(screen.getByText("Enable Embedded Nubrix Bot")).toBeInTheDocument();
   });
 
   it("reflects the persisted use_verified_content state from the API", async () => {

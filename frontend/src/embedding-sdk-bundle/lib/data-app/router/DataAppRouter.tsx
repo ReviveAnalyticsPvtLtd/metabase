@@ -14,7 +14,7 @@ const escapeRegExp = (str: string): string =>
   str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Captures everything from the start of `pathname` up to and including the
-// data-app `:name` segment. Tolerates a Metabase subpath install
+// data-app `:name` segment. Tolerates a NubrixAI subpath install
 // (`/mb/embed/apps/sales/…`) by allowing arbitrary characters before
 // the `DATA_APP_EMBED_PREFIX` literal. In root installs (no subpath) the
 // pre-segment is empty and the match becomes `${DATA_APP_EMBED_PREFIX}/<name>`.
@@ -23,7 +23,7 @@ const DATA_APP_BASENAME_RE = new RegExp(
 );
 
 /**
- * Returns the iframe URL's data-app prefix — including any Metabase
+ * Returns the iframe URL's data-app prefix — including any NubrixAI
  * subpath install root — so consumers can strip it before exposing the
  * sub-path to the bundle. Returns `""` for non-iframe contexts (the dev
  * preview).

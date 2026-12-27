@@ -47,7 +47,7 @@ export function initializeInteractiveEmbedding(dispatch: Dispatch) {
 
 /**
  * The location synced from the parent frame is the iframe's `window.location`,
- * whose `pathname` already includes the sub-path Metabase is mounted under
+ * whose `pathname` already includes the sub-path NubrixAI is mounted under
  * (the react-router basename, e.g. `/metabase`). Because `push` re-prepends the
  * basename, pushing the raw pathname would double the sub-path
  * (`/metabase/metabase/...`) and 404 — once per back/forward navigation. Strip

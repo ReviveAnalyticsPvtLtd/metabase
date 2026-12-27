@@ -42,7 +42,7 @@ describe("scenarios > embedding > smoke tests", { tags: "@OSS" }, () => {
       cy.visit("/embedding/security");
 
       mainPage().within(() => {
-        cy.findByRole("link", { name: "Try Metabase Pro" })
+        cy.findByRole("link", { name: "Try NubrixAI Pro" })
           .should("have.attr", "href")
           .and(
             "eq",
@@ -59,7 +59,7 @@ describe("scenarios > embedding > smoke tests", { tags: "@OSS" }, () => {
 
       H.embedModalContent().within(() => {
         cy.findByLabelText("Guest").should("be.checked");
-        cy.findByLabelText("Metabase account (SSO)").should("be.disabled");
+        cy.findByLabelText("NubrixAI account (SSO)").should("be.disabled");
       });
     });
   });
@@ -135,7 +135,7 @@ describe("scenarios > embedding > smoke tests", { tags: "@OSS" }, () => {
         });
 
         cy.findByRole("contentinfo").within(() => {
-          cy.findByRole("link", { name: "Powered by Metabase" })
+          cy.findByRole("link", { name: "Powered by NubrixAI" })
             .should("have.attr", "href")
             .and("contain", "https://www.metabase.com?");
         });

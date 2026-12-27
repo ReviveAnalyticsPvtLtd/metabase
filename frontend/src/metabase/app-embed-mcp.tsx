@@ -1,5 +1,5 @@
 // Must run before any dynamic import(): sets webpack's runtime publicPath so
-// on-demand chunks (leaflet, echarts) resolve to the Metabase instance.
+// on-demand chunks (leaflet, echarts) resolve to the NubrixAI instance.
 import "./app-embed-mcp-public-path";
 
 import { createRoot } from "react-dom/client";

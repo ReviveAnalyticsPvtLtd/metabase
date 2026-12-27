@@ -43,8 +43,8 @@ export async function fetchMcpBootstrap({
   const response = await fetch(`${instanceUrl}/api/embed-mcp/bootstrap`, {
     method: "GET",
     headers: {
-      "X-Metabase-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
-      "X-Metabase-Mcp-Ui-Auth": uiCredential,
+      "X-NubrixAI-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
+      "X-NubrixAI-Mcp-Ui-Auth": uiCredential,
       "Mcp-Session-Id": mcpSessionId,
     },
   });
@@ -66,7 +66,7 @@ export async function fetchMcpBootstrap({
  * that the iframe threads into the agent message so `render_drill_through`
  * can fetch the payload without the LLM ever seeing it.
  *
- * We cannot use RTK Query here as we are not in Metabase's React tree.
+ * We cannot use RTK Query here as we are not in NubrixAI's React tree.
  */
 export async function storeDrillQuery({
   instanceUrl,
@@ -78,8 +78,8 @@ export async function storeDrillQuery({
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Metabase-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
-      "X-Metabase-Mcp-Ui-Auth": uiCredential,
+      "X-NubrixAI-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
+      "X-NubrixAI-Mcp-Ui-Auth": uiCredential,
       "Mcp-Session-Id": mcpSessionId,
     },
     body: JSON.stringify({ encodedQuery }),
@@ -115,7 +115,7 @@ type FetchQueryByHandleResponse = {
  * on the MCP UI request surface, so a handle on its own is not a bearer
  * credential.
  *
- * We cannot use RTK Query here as we are not in Metabase's React tree.
+ * We cannot use RTK Query here as we are not in NubrixAI's React tree.
  */
 export async function fetchQueryByHandle({
   instanceUrl,
@@ -127,8 +127,8 @@ export async function fetchQueryByHandle({
     `${instanceUrl}/api/embed-mcp/queries/${encodeURIComponent(queryHandle)}`,
     {
       headers: {
-        "X-Metabase-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
-        "X-Metabase-Mcp-Ui-Auth": uiCredential,
+        "X-NubrixAI-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
+        "X-NubrixAI-Mcp-Ui-Auth": uiCredential,
         "Mcp-Session-Id": mcpSessionId,
       },
     },
@@ -158,8 +158,8 @@ export async function submitMcpFeedback({
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Metabase-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
-      "X-Metabase-Mcp-Ui-Auth": uiCredential,
+      "X-NubrixAI-Client": EMBEDDING_SDK_CONFIG.metabaseClientRequestHeader,
+      "X-NubrixAI-Mcp-Ui-Auth": uiCredential,
       "Mcp-Session-Id": mcpSessionId,
     },
     body: JSON.stringify(payload),

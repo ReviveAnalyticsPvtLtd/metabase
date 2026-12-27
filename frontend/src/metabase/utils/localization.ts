@@ -34,7 +34,7 @@ export async function loadLocalization(
           },
           translations: {
             // eslint-disable-next-line metabase/no-literal-metabase-strings -- Not a user facing string
-            "": { Metabase: { msgid: "Metabase", msgstr: ["Metabase"] } },
+            "": { NubrixAI: { msgid: "NubrixAI", msgstr: ["NubrixAI"] } },
           },
         };
   setLocalization(translationsObject);

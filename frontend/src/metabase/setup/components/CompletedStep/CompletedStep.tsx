@@ -48,9 +48,9 @@ export const CompletedStep = (): JSX.Element | null => {
         <StepBody>
           <Flex align="center" justify="space-between" gap="xl">
             <Box>
-              <Text fw="bold">{t`Want to use AI in Metabase?`}</Text>
+              <Text fw="bold">{t`Want to use AI in NubrixAI?`}</Text>
               <Text c="text-secondary">
-                {t`Connect an AI provider to use AI explorations, SQL generation and Metabot.`}
+                {t`Connect an AI provider to use AI explorations, SQL generation and Nubrix Bot.`}
               </Text>
             </Box>
             <Button
@@ -75,7 +75,7 @@ export const CompletedStep = (): JSX.Element | null => {
           size="lg"
           onClick={handleGoToMetabase}
         >
-          {t`Take me to Metabase`}
+          {t`Take me to NubrixAI`}
         </Button>
       </StepFooter>
     </StepRoot>

@@ -39,7 +39,7 @@ const askConversation = (field: string, value: unknown) =>
   );
 
 describe("MetabotAsk", () => {
-  it("shows the greeting and closes the global Metabot sidebar", async () => {
+  it("shows the greeting and closes the global Nubrix Bot sidebar", async () => {
     const { store } = setupMetabotAsk({
       promptSuggestions: [{ prompt: "Show me all orders" }],
     });

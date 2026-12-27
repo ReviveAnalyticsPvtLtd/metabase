@@ -29,7 +29,7 @@ describe("use-sdk-iframe-embed-event-bus", () => {
       ).toBe(false);
     });
 
-    describe("Metabase at subpath", () => {
+    describe("NubrixAI at subpath", () => {
       it("returns true for same host with same subpaths", () => {
         expect(
           isMetabaseInstance(

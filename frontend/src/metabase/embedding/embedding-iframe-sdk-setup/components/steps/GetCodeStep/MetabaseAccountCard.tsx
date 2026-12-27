@@ -43,7 +43,7 @@ export const MetabaseAccountCard = () => {
         <Text size="lg" fw="bold">
           {
             // eslint-disable-next-line metabase/no-literal-metabase-strings -- Public Facing string
-            t`Metabase account`
+            t`NubrixAI account`
           }
         </Text>
 

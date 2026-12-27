@@ -7,7 +7,7 @@ describe("scenarios > embedding > themes > upsell", () => {
       cy.signInAsAdmin();
     });
 
-    it("shows the upsell with Metabase Pro copy and an external upgrade link", () => {
+    it("shows the upsell with NubrixAI Pro copy and an external upgrade link", () => {
       cy.visit("/embedding/appearance");
 
       cy.log("nav label has an upsell gem");
@@ -18,7 +18,7 @@ describe("scenarios > embedding > themes > upsell", () => {
 
       H.main().within(() => {
         cy.log("upsell copy matches the Figma");
-        cy.findByText("Metabase Pro").should("be.visible");
+        cy.findByText("NubrixAI Pro").should("be.visible");
         cy.findByRole("heading", { name: "Create custom themes" }).should(
           "be.visible",
         );
@@ -46,7 +46,7 @@ describe("scenarios > embedding > themes > upsell", () => {
       H.activateToken("starter");
     });
 
-    it("shows the Upgrade to Pro CTA when the current admin is not a Metabase Store Admin", () => {
+    it("shows the Upgrade to Pro CTA when the current admin is not a NubrixAI Store Admin", () => {
       cy.log(
         "keep the trial check deterministic — no trial, so CTA stays 'Upgrade to Pro'",
       );
@@ -63,7 +63,7 @@ describe("scenarios > embedding > themes > upsell", () => {
         .should("exist");
 
       H.main().within(() => {
-        cy.findByText("Metabase Pro").should("be.visible");
+        cy.findByText("NubrixAI Pro").should("be.visible");
         cy.findByRole("heading", { name: "Create custom themes" }).should(
           "be.visible",
         );
@@ -80,7 +80,7 @@ describe("scenarios > embedding > themes > upsell", () => {
       });
     });
 
-    it("shows the Upgrade to Pro CTA when the current admin is a Metabase Store Admin", () => {
+    it("shows the Upgrade to Pro CTA when the current admin is a NubrixAI Store Admin", () => {
       cy.log(
         "inject the current admin into token-status.store-users so isStoreUser becomes true",
       );
@@ -104,13 +104,13 @@ describe("scenarios > embedding > themes > upsell", () => {
       cy.visit("/embedding/appearance");
 
       H.main().within(() => {
-        cy.findByText("Metabase Pro").should("be.visible");
+        cy.findByText("NubrixAI Pro").should("be.visible");
         cy.findByRole("heading", { name: "Create custom themes" }).should(
           "be.visible",
         );
 
         cy.log("contact-admin fallback is not rendered");
-        cy.findByText(/Please ask a Metabase Store Admin/).should("not.exist");
+        cy.findByText(/Please ask a NubrixAI Store Admin/).should("not.exist");
 
         cy.log("no trial → no trial line");
         cy.findByText(/14 day trial/).should("not.exist");
@@ -146,7 +146,7 @@ describe("scenarios > embedding > themes > upsell", () => {
       cy.visit("/embedding/appearance");
 
       H.main().within(() => {
-        cy.findByText("Metabase Pro").should("be.visible");
+        cy.findByText("NubrixAI Pro").should("be.visible");
         cy.findByRole("heading", { name: "Create custom themes" }).should(
           "be.visible",
         );
@@ -181,7 +181,7 @@ describe("scenarios > embedding > themes > upsell", () => {
 
       H.main().within(() => {
         cy.log("upsell copy is absent");
-        cy.findByText("Metabase Pro").should("not.exist");
+        cy.findByText("NubrixAI Pro").should("not.exist");
         cy.findByRole("heading", { name: "Create custom themes" }).should(
           "not.exist",
         );

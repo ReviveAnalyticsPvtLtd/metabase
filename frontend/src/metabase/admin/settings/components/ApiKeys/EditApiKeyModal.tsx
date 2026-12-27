@@ -77,7 +77,7 @@ const RegenerateKeyModal = ({
               py="sm"
               shadow="none"
             >
-              <Text c="text-secondary">{t`Metabase will replace the existing API key with a new key. You won't be able to recover the old key.`}</Text>
+              <Text c="text-secondary">{t`NubrixAI will replace the existing API key with a new key. You won't be able to recover the old key.`}</Text>
             </Paper>
             <FormErrorMessage />
             <Group justify="flex-end">

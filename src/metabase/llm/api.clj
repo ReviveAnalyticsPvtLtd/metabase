@@ -9,7 +9,8 @@
    [metabase.api.routes.common :refer [+auth]]
    [metabase.api.util.handlers :as handlers]
    [metabase.driver :as driver]
-   [metabase.llm.anthropic :as llm.anthropic]
+   [metabase.metabot.self :as metabot.self]
+   [metabase.metabot.settings :as metabot.settings]
    [metabase.llm.api.provider]
    [metabase.llm.context :as llm.context]
    [metabase.llm.db :as llm.db]
@@ -161,7 +162,7 @@
   "Generate SQL from a natural language prompt.
 
    Requires:
-   - LLM to be configured (Anthropic API key set in admin settings)
+   - LLM to be configured (an AI provider connection set in admin settings)
    - At least one table reference (explicit @mention or implicit from source_sql)
    - A database_id parameter
 
@@ -177,8 +178,8 @@
                            [:model :string]
                            [:id pos-int?]]]]]
    request]
-  (when-not (llm.settings/llm-anthropic-api-key)
-    (throw (ex-info (tru "LLM SQL generation is not configured. Please set an Anthropic API key in admin settings.")
+  (when-not (metabot.settings/llm-metabot-configured?)
+    (throw (ex-info (tru "LLM SQL generation is not configured. Please configure an AI provider in admin settings.")
                     {:status-code 403})))
   (when-let [limit-msg (metabot/check-usage-limits!)]
     (throw (ex-info limit-msg {:status-code 429})))
@@ -215,28 +216,24 @@
                                                          :source-sql           source_sql})
               start-timer          (u/start-timer)]
           (try
-            (let [{:keys [result usage duration-ms]} (llm.anthropic/chat-completion
-                                                      {:system   system-prompt
-                                                       :messages [{:role "user" :content prompt}]})]
-              (analytics/track-token-usage!
-               {:snowplow            true
-                :prometheus          true
-                :user-id             api/*current-user-id*
-                :request-id          (analytics/uuid->ai-service-hex-uuid (random-uuid))
-                :model-id            (:model usage)
-                :prompt-tokens       (:prompt usage)
-                :completion-tokens   (:completion usage)
-                :total-tokens        (+ (:prompt usage) (:completion usage))
-                :estimated-costs-usd 0.0
-                :duration-ms         (some-> duration-ms long)
-                ;; for some reason, :source convention is snake_case and :tag is (mostly) kebab
-                :source              "oss_metabot"
-                :tag                 "oss-sqlgen"})
-              (metabot/log-ai-usage!
-               {:source             "sql-gen"
-                :model              (:model usage)
-                :prompt-tokens      (:prompt usage)
-                :completion-tokens  (:completion usage)})
+            ;; ponytail: runs on the configured MetaBot provider (Copilot via a
+            ;; vLLM-compatible base URL) instead of hardcoded Anthropic. Token
+            ;; usage is reported by metabot.self via the tracking opts below.
+            (let [model-ref  (metabot.settings/llm-mini-model)
+                  result     (metabot.self/call-llm-structured
+                              model-ref
+                              [{:role "system" :content system-prompt}
+                               {:role "user" :content prompt}]
+                              {:type       "object"
+                               :properties {:sql         {:type "string"}
+                                            :explanation {:type "string"}}
+                               :required   ["sql"]}
+                              nil
+                              (llm.settings/llm-max-tokens)
+                              {:request-id (str (random-uuid))
+                               ;; for some reason, :source convention is snake_case and :tag is (mostly) kebab
+                               :source     "oss_metabot"
+                               :tag        "oss-sqlgen"})]
               (track-sqlgen-event!
                {:duration-ms (u/since-ms start-timer)
                 :result "success"

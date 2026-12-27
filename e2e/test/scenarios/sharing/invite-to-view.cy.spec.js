@@ -95,7 +95,7 @@ describe("scenarios > sharing > invite someone to view", () => {
         expect(email.subject).to.contain("invited to view the dashboard");
         expect(email.html).to.contain(`/dashboard/${ORDERS_DASHBOARD_ID}`);
         expect(email.html).to.contain(
-          "wants to share a Metabase dashboard with you",
+          "wants to share a NubrixAI dashboard with you",
         );
       });
     });

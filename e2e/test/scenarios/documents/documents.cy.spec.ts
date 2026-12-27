@@ -222,7 +222,7 @@ describe("documents", () => {
     cy.visit("/");
 
     H.newButton("Document").click();
-    cy.title().should("eq", "New document · Metabase");
+    cy.title().should("eq", "New document · NubrixAI");
 
     cy.findByRole("textbox", { name: "Document Title" })
       .should("be.focused")
@@ -238,7 +238,7 @@ describe("documents", () => {
 
     // We should not show a loading state in between creating a document and viewing the created document.
     cy.location("pathname").should("eq", "/document/1");
-    cy.title().should("eq", "Test Document · Metabase");
+    cy.title().should("eq", "Test Document · NubrixAI");
 
     H.expectUnstructuredSnowplowEvent({ event: "document_created" });
     cy.wrap(getDocumentStub).should("not.have.been.called");
@@ -399,7 +399,7 @@ describe("documents", () => {
   it("should handle navigating from /new to /new gracefully", () => {
     cy.visit("/");
     H.newButton("Document").click();
-    cy.title().should("eq", "New document · Metabase");
+    cy.title().should("eq", "New document · NubrixAI");
     H.documentContent().click();
 
     H.documentSaveButton().should("not.exist");

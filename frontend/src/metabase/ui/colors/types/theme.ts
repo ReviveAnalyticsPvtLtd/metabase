@@ -1,7 +1,7 @@
 import type { MetabaseAccentColorKey, MetabaseColorKey } from "./color-keys";
 
 /**
- * A complete Metabase theme definition.
+ * A complete NubrixAI theme definition.
  *
  * - `colors` contains all color keys
  * - `chartColors` contains chart color definitions
@@ -53,7 +53,7 @@ export const DERIVED_COLOR_KEYS = [
 export type DerivedColorKey = (typeof DERIVED_COLOR_KEYS)[number];
 
 /**
- * Metabase color keys without colors that are automatically derived.
+ * NubrixAI color keys without colors that are automatically derived.
  * Accents are transformed from `chartColors`, DerivedColorKey are derived in `deriveFullMetabaseTheme`
  */
 type MetabaseRequiredThemeColorKey = Exclude<
