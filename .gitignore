@@ -220,3 +220,4 @@ dependency-graph.json
 
 /resources/nubrix/connectors.edn
 ._*
+CREDS.md
