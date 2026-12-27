@@ -395,7 +395,14 @@ export interface OpsAssistantResponse {
 
 export type ConnectorTypeId = "database" | "mcp" | "rest";
 
-export type ConnectorStatus = "available" | "connected" | "placeholder";
+export type ConnectorStatus =
+  | "available"
+  | "connected"
+  | "placeholder"
+  | "template"
+  | "saved"
+  | "disabled"
+  | "error";
 
 export interface ConnectorType {
   id: ConnectorTypeId;
@@ -412,15 +419,31 @@ export interface DatabaseGateway {
   status: "connected";
 }
 
+export interface ProbeResult {
+  ok: boolean;
+  reachable?: boolean;
+  status?: number;
+  error?: string;
+  skipped?: boolean;
+  message?: string;
+  body_snippet?: string;
+  probed_at?: string;
+}
+
 export interface McpServer {
   id: string;
   name: string;
   category: string;
   transport: "streamable_http" | "stdio";
-  status: "placeholder";
+  status: ConnectorStatus;
   auth: string;
   summary: string;
   tools: string[];
+  url?: string;
+  enabled?: boolean;
+  has_token?: boolean;
+  kind?: "harness" | "saved" | "template";
+  last_probe?: ProbeResult;
 }
 
 export interface RestApiConnector {
@@ -428,9 +451,51 @@ export interface RestApiConnector {
   name: string;
   category: string;
   auth: string;
-  status: "placeholder";
+  status: ConnectorStatus;
   summary: string;
   sample_path: string;
+  url?: string;
+  method?: "GET" | "POST";
+  enabled?: boolean;
+  has_api_key?: boolean;
+  last_probe?: ProbeResult;
+}
+
+export interface HarnessEndpoint {
+  method: string;
+  path: string;
+  summary: string;
+}
+
+export interface AgentHarness {
+  ai_features_enabled: boolean;
+  mcp: {
+    id: string;
+    name: string;
+    enabled: boolean;
+    status: ConnectorStatus;
+    url: string;
+    aliases: string[];
+    auth: string;
+    summary: string;
+    tools: string[];
+    transport: string;
+  };
+  agent_api: {
+    id: string;
+    name: string;
+    enabled: boolean;
+    status: ConnectorStatus;
+    base_url: string;
+    ping_url: string;
+    auth: string;
+    summary: string;
+    endpoints: HarnessEndpoint[];
+  };
+}
+
+export interface HarnessClientConfig {
+  mcpServers: Record<string, { url: string; headers?: Record<string, string> }>;
 }
 
 export interface ConnectionsResponse {
@@ -438,10 +503,26 @@ export interface ConnectionsResponse {
   mcp_servers: McpServer[];
   rest_apis: RestApiConnector[];
   connector_types: ConnectorType[];
+  agent_harness?: AgentHarness;
+  harness_config?: HarnessClientConfig;
   disclosures: OperationsDisclosures & {
     connector_placeholder?: boolean;
     external_calls_disabled?: boolean;
+    secrets_redacted?: boolean;
   };
+}
+
+export interface SavedConnectorResponse {
+  connector: McpServer | RestApiConnector;
+}
+
+export interface ProbeResponse {
+  probe: ProbeResult;
+}
+
+export interface HarnessTestResponse {
+  agent_harness: AgentHarness;
+  agent_api_probe: ProbeResult;
 }
 
 export interface DetectedColumn {

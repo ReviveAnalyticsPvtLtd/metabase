@@ -27,6 +27,7 @@
 /.babel_cache
 /.env*
 !/.env.example
+/resources/nubrix/connectors.edn
 /.envrc
 /.workmux.yaml
 /.lein-env

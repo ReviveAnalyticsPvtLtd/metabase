@@ -7,6 +7,7 @@
    [metabase.api.common :as api]
    [metabase.api.macros :as api.macros]
    [metabase.models.interface :as mi]
+   [metabase.operations.connectors :as connectors]
    [metabase.query-processor :as qp]
    [metabase.request.core :as request]
    [metabase.util.log :as log]
@@ -1078,39 +1079,29 @@
 ;; Enterprise connector catalog: database gateway, MCP, REST API auto-detect
 ;; ---------------------------------------------------------------------------
 
-(def ^:private mcp-catalog
-  "Tool-agnostic MCP connector catalog. `status` reflects what this build can actually do."
-  [{:id "mcp-slack" :name "Slack" :category "Messaging" :transport "streamable_http"
-    :status "placeholder" :auth "oauth2"
-    :summary "Post approvals and exception alerts to a channel."
-    :tools ["slack.post_message" "slack.list_channels"]}
-   {:id "mcp-github" :name "GitHub" :category "Developer" :transport "streamable_http"
-    :status "placeholder" :auth "pat"
-    :summary "Read issues, pull requests and repository metadata."
-    :tools ["github.search_issues" "github.get_pull_request"]}
-   {:id "mcp-postgres" :name "PostgreSQL (MCP)" :category "Database" :transport "stdio"
-    :status "placeholder" :auth "connection_string"
-    :summary "Query a PostgreSQL warehouse through an MCP server."
-    :tools ["postgres.list_tables" "postgres.run_query"]}
-   {:id "mcp-filesystem" :name "Filesystem" :category "Documents" :transport "stdio"
-    :status "placeholder" :auth "none"
-    :summary "Read approved local folders for document context."
-    :tools ["fs.list_directory" "fs.read_file"]}])
+(def ^:private mcp-templates
+  "Enterprise MCP catalog from the architecture call, plus the two internal tools.
+  A row stays a template until an admin saves a real customer URL."
+  (into [{:id "mcp-slack" :name "Slack" :category "Messaging" :transport "streamable_http"
+          :status "template" :auth "bearer" :enabled false
+          :summary "Post approvals and exception alerts to a channel."
+          :tools ["slack.post_message" "slack.list_channels"]}
+         {:id "mcp-github" :name "GitHub" :category "Developer" :transport "streamable_http"
+          :status "template" :auth "bearer" :enabled false
+          :summary "Read issues, pull requests and repository metadata."
+          :tools ["github.search_issues" "github.get_pull_request"]}]
+        connectors/enterprise-mcp-catalog))
 
-(def ^:private rest-catalog
-  "Legacy REST API connectors. Schema is inferred from a sample response payload."
+(def ^:private rest-templates
+  "Starter REST connectors. Schema detection still runs locally from a pasted sample."
   [{:id "rest-erp" :name "ERP orders API" :category "ERP" :auth "api_key_header"
-    :status "placeholder"
+    :status "template" :enabled false
     :summary "Pull open sales orders from a legacy ERP endpoint."
     :sample_path "/api/v1/orders"}
    {:id "rest-wms" :name "WMS inventory API" :category "Warehouse" :auth "bearer"
-    :status "placeholder"
+    :status "template" :enabled false
     :summary "Sync on-hand stock from a warehouse management system."
-    :sample_path "/api/v1/inventory"}
-   {:id "rest-crm" :name "CRM accounts API" :category "CRM" :auth "basic"
-    :status "placeholder"
-    :summary "Read customer accounts and contacts."
-    :sample_path "/api/v1/accounts"}])
+    :sample_path "/api/v1/inventory"}])
 
 (defn- pg-column-type
   "Infer a PostgreSQL column type from a JSON value. Nested objects/arrays become jsonb."
@@ -1197,16 +1188,25 @@
                                                 columns))
                          "\n);")})))
 
+(defn- merge-templates
+  [templates saved id-key]
+  (let [saved-ids (set (map id-key saved))]
+    (vec (concat saved (remove #(contains? saved-ids (id-key %)) templates)))))
+
 #_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
 (api.macros/defendpoint :get "/connections"
-  "Connector catalog: database gateways (real Metabase databases), MCP servers, REST APIs."
+  "Data admin connector catalog: database gateways, this instance's MCP and Agent API, and saved external connectors."
   [_route-params _query-params _req]
   (check-operations-access!)
   (let [dbs (try
               (t2/select :model/Database :is_audit false)
               (catch Exception e
                 (log/warn e "Unable to list databases for connector catalog")
-                []))]
+                []))
+        catalog (connectors/public-catalog)
+        harness (:agent_harness catalog)
+        mcp-status (get-in harness [:mcp :status])
+        rest-saved (:rest_apis catalog)]
     {:database_gateways (mapv (fn [db]
                                 {:id        (:id db)
                                  :name      (:name db)
@@ -1214,17 +1214,107 @@
                                  :is_sample (:is_sample db)
                                  :status    "connected"})
                               dbs)
-     :mcp_servers       mcp-catalog
-     :rest_apis         rest-catalog
+     :agent_harness     harness
+     :harness_config    (:harness_config catalog)
+     :mcp_servers       (merge-templates mcp-templates (:mcp_servers catalog) :id)
+     :rest_apis         (merge-templates rest-templates rest-saved :id)
      :connector_types   [{:id "database" :name "Database gateway" :status "available"
                           :summary "Query databases already registered in Metabase."}
-                         {:id "mcp" :name "MCP server" :status "placeholder"
-                          :summary "Connect tools that expose an MCP endpoint; the LLM reads any JSON shape natively."}
-                         {:id "rest" :name "REST API" :status "placeholder"
-                          :summary "Legacy tools without MCP: auto-detect fields and types from a sample payload."}]
+                         {:id "mcp" :name "MCP server"
+                          :status (if (= "available" mcp-status) "available" "placeholder")
+                          :summary "This instance's MCP server, plus external MCP endpoints the agent harness can call."}
+                         {:id "rest" :name "REST API"
+                          :status (if (seq rest-saved) "available" "placeholder")
+                          :summary "Legacy tools without MCP: save an endpoint, probe it, and infer columns from a sample payload."}]
      :disclosures       (assoc standard-disclosures
-                               :connector_placeholder true
-                               :external_calls_disabled true)}))
+                               :connector_placeholder false
+                               :external_calls_disabled false
+                               :secrets_redacted true)}))
+
+(def ^:private mcp-save-schema
+  [:map {:closed true}
+   [:id {:optional true} [:maybe :string]]
+   [:name :string]
+   [:url :string]
+   [:token {:optional true} [:maybe :string]]
+   [:category {:optional true} [:maybe :string]]
+   [:summary {:optional true} [:maybe :string]]
+   [:tools {:optional true} [:maybe [:sequential :string]]]
+   [:enabled {:optional true} [:maybe :boolean]]])
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/mcp"
+  "Save an external MCP server. A blank token keeps the previously stored secret."
+  [_route-params _query-params body :- mcp-save-schema _req]
+  (check-operations-access!)
+  (connectors/save-mcp! body))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :delete "/connections/mcp/:id"
+  "Remove a saved MCP connector. The built-in harness endpoint is not stored here."
+  [{:keys [id]} :- [:map {:closed true} [:id :string]] _query-params _body _req]
+  (check-operations-access!)
+  (connectors/remove-connector! :mcp id))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/mcp/test"
+  "POST an MCP initialize request. A 401/403 still counts as reachable."
+  [_route-params _query-params
+   body :- [:map {:closed true}
+            [:id {:optional true} [:maybe :string]]
+            [:url {:optional true} [:maybe :string]]
+            [:token {:optional true} [:maybe :string]]]
+   _req]
+  (check-operations-access!)
+  (connectors/test-mcp! body))
+
+(def ^:private rest-save-schema
+  [:map {:closed true}
+   [:id {:optional true} [:maybe :string]]
+   [:name :string]
+   [:url :string]
+   [:method {:optional true} [:maybe :string]]
+   [:auth {:optional true} [:maybe :string]]
+   [:api_key {:optional true} [:maybe :string]]
+   [:category {:optional true} [:maybe :string]]
+   [:summary {:optional true} [:maybe :string]]
+   [:sample_path {:optional true} [:maybe :string]]
+   [:enabled {:optional true} [:maybe :boolean]]])
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/rest"
+  "Save a REST API connector. A blank API key keeps the previously stored secret."
+  [_route-params _query-params body :- rest-save-schema _req]
+  (check-operations-access!)
+  (connectors/save-rest! body))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :delete "/connections/rest/:id"
+  "Remove a saved REST connector."
+  [{:keys [id]} :- [:map {:closed true} [:id :string]] _query-params _body _req]
+  (check-operations-access!)
+  (connectors/remove-connector! :rest id))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/rest/test"
+  "Issue a GET or POST against a saved or unsaved REST URL. No response body is persisted."
+  [_route-params _query-params
+   body :- [:map {:closed true}
+            [:id {:optional true} [:maybe :string]]
+            [:url {:optional true} [:maybe :string]]
+            [:method {:optional true} [:maybe :string]]
+            [:auth {:optional true} [:maybe :string]]
+            [:api_key {:optional true} [:maybe :string]]]
+   _req]
+  (check-operations-access!)
+  (connectors/test-rest! body))
+
+#_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
+(api.macros/defendpoint :post "/connections/harness/test"
+  "Report this instance's MCP and Agent API paths, and probe Agent API ping when site-url is reachable."
+  [_route-params _query-params _body _req]
+  (check-operations-access!)
+  (connectors/test-harness!))
 
 #_{:clj-kondo/ignore [:metabase/validate-defendpoint-has-response-schema]}
 (api.macros/defendpoint :post "/connections/rest/detect-schema"

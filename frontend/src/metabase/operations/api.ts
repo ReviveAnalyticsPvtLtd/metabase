@@ -1,6 +1,7 @@
 import type {
   ConnectionsResponse,
   DetectSchemaResponse,
+  HarnessTestResponse,
   InventoryListResponse,
   OpsAssistantResponse,
   OperationsRunSummary,
@@ -10,6 +11,8 @@ import type {
   OrderDetailResponse,
   OrderOverrideResponse,
   OrdersListResponse,
+  ProbeResponse,
+  SavedConnectorResponse,
   ScenarioRunResponse,
   ScenariosCompareResponse,
 } from "./types";
@@ -216,6 +219,103 @@ export async function askOpsAssistant(payload: {
 
 export function fetchConnections(): Promise<ConnectionsResponse> {
   return fetchJson<ConnectionsResponse>("/api/operations/connections");
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body ?? {}),
+  });
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const errBody = await response.json();
+      if (errBody?.message) {
+        message = String(errBody.message);
+      } else if (errBody?.error) {
+        message = String(errBody.error);
+      }
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+  return response.json() as Promise<T>;
+}
+
+async function deleteJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+  return response.json() as Promise<T>;
+}
+
+export function saveMcpConnector(body: {
+  id?: string;
+  name: string;
+  url: string;
+  token?: string;
+  category?: string;
+  summary?: string;
+  tools?: string[];
+  enabled?: boolean;
+}): Promise<SavedConnectorResponse> {
+  return postJson<SavedConnectorResponse>("/api/operations/connections/mcp", body);
+}
+
+export function deleteMcpConnector(id: string): Promise<{ ok: boolean }> {
+  return deleteJson(`/api/operations/connections/mcp/${encodeURIComponent(id)}`);
+}
+
+export function testMcpConnector(body: {
+  id?: string;
+  url?: string;
+  token?: string;
+}): Promise<ProbeResponse> {
+  return postJson<ProbeResponse>("/api/operations/connections/mcp/test", body);
+}
+
+export function saveRestConnector(body: {
+  id?: string;
+  name: string;
+  url: string;
+  method?: string;
+  auth?: string;
+  api_key?: string;
+  category?: string;
+  summary?: string;
+  sample_path?: string;
+  enabled?: boolean;
+}): Promise<SavedConnectorResponse> {
+  return postJson<SavedConnectorResponse>("/api/operations/connections/rest", body);
+}
+
+export function deleteRestConnector(id: string): Promise<{ ok: boolean }> {
+  return deleteJson(`/api/operations/connections/rest/${encodeURIComponent(id)}`);
+}
+
+export function testRestConnector(body: {
+  id?: string;
+  url?: string;
+  method?: string;
+  auth?: string;
+  api_key?: string;
+}): Promise<ProbeResponse> {
+  return postJson<ProbeResponse>("/api/operations/connections/rest/test", body);
+}
+
+export function testAgentHarness(): Promise<HarnessTestResponse> {
+  return postJson<HarnessTestResponse>("/api/operations/connections/harness/test", {});
 }
 
 export async function detectRestSchema(

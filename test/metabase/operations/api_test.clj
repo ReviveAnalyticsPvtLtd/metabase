@@ -1,7 +1,9 @@
 (ns metabase.operations.api-test
   (:require
+   [clojure.java.io :as io]
    [clojure.test :refer [deftest is testing]]
-   [metabase.operations.api :as operations.api]))
+   [metabase.operations.api :as operations.api]
+   [metabase.operations.connectors :as connectors]))
 
 (defn- detect [payload]
   (#'operations.api/detect-schema payload))
@@ -42,3 +44,40 @@
     (is (false? (:nullable (get by-path "id")))))
   (is (thrown? clojure.lang.ExceptionInfo (detect [])))
   (is (thrown? clojure.lang.ExceptionInfo (detect "not-an-object"))))
+
+(deftest connector-store-redacts-secrets-and-rejects-bad-urls-test
+  (let [file (#'connectors/store-file)
+        previous (when (.exists file) (slurp file))]
+    (try
+      (let [saved (connectors/save-mcp! {:name "Warehouse MCP"
+                                         :url "https://mcp.example.test/mcp"
+                                         :token "super-secret"
+                                         :tools ["list_tables"]})
+            id (get-in saved [:connector :id])
+            catalog (connectors/public-catalog)]
+        (is (string? id))
+        (is (true? (get-in saved [:connector :has_token])))
+        (is (nil? (get-in saved [:connector :token])))
+        (is (some #(= id (:id %)) (:mcp_servers catalog)))
+        (is (every? #(nil? (:token %)) (:mcp_servers catalog)))
+        (connectors/remove-connector! :mcp id))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"http\(s\)"
+                            (connectors/save-rest! {:name "Bad" :url "file:///etc/passwd"})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"not found"
+                            (connectors/remove-connector! :rest "missing-connector")))
+      (finally
+        (if previous
+          (spit file previous)
+          (when (.exists file) (.delete file)))
+        (reset! connectors/store nil)))))
+
+(deftest harness-exposes-local-mcp-and-agent-api-test
+  (let [info (connectors/harness)]
+    (is (contains? #{true false} (:ai_features_enabled info)))
+    (is (re-find #"/api/metabase-mcp$" (get-in info [:mcp :url])))
+    (is (re-find #"/api/agent$" (get-in info [:agent_api :base_url])))
+    (is (seq (get-in info [:agent_api :endpoints])))))
+
+(deftest rest-probe-refuses-non-http-urls-test
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"http\(s\)"
+                        (connectors/test-rest! {:url "ftp://files.example/orders"}))))

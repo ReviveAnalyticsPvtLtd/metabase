@@ -436,9 +436,40 @@ describe("MicroStar Operations Workspace", () => {
       ],
       connector_types: [
         { id: "database", name: "Database gateway", status: "available", summary: "Query databases already registered in Metabase." },
-        { id: "mcp", name: "MCP server", status: "placeholder", summary: "Connect tools that expose an MCP endpoint." },
+        { id: "mcp", name: "MCP server", status: "available", summary: "Connect tools that expose an MCP endpoint." },
         { id: "rest", name: "REST API", status: "placeholder", summary: "Auto-detect fields and types from a sample payload." },
       ],
+      harness_config: {
+        mcpServers: {
+          "harness-mcp": { url: "http://localhost:3000/api/metabase-mcp" },
+        },
+      },
+      agent_harness: {
+        ai_features_enabled: true,
+        mcp: {
+          id: "harness-mcp",
+          name: "NubrixAI MCP server",
+          enabled: true,
+          status: "available",
+          url: "http://localhost:3000/api/metabase-mcp",
+          aliases: ["http://localhost:3000/api/mcp"],
+          auth: "session_or_oauth",
+          summary: "Streamable HTTP MCP endpoint.",
+          tools: ["tools/list"],
+          transport: "streamable_http",
+        },
+        agent_api: {
+          id: "harness-agent-api",
+          name: "NubrixAI Agent API",
+          enabled: true,
+          status: "available",
+          base_url: "http://localhost:3000/api/agent",
+          ping_url: "http://localhost:3000/api/agent/v1/ping",
+          auth: "session_or_jwt",
+          summary: "Headless Agent API.",
+          endpoints: [{ method: "GET", path: "/api/agent/v1/ping", summary: "Health check" }],
+        },
+      },
       disclosures: MOCK_DISCLOSURES,
     });
     const detectSpy = jest.spyOn(api, "detectRestSchema").mockResolvedValue({
@@ -458,6 +489,9 @@ describe("MicroStar Operations Workspace", () => {
     fireEvent.click(screen.getByRole("tab", { name: "MCP servers" }));
     expect(await screen.findByText("Slack")).toBeInTheDocument();
     expect(screen.getByText("slack.post_message")).toBeInTheDocument();
+    expect(screen.getByTestId("agent-harness")).toBeInTheDocument();
+    expect(screen.getByText("http://localhost:3000/api/metabase-mcp")).toBeInTheDocument();
+    expect(screen.getByTestId("harness-config")).toHaveTextContent("harness-mcp");
 
     fireEvent.click(screen.getByRole("tab", { name: "REST APIs" }));
     expect(await screen.findByText("ERP orders API")).toBeInTheDocument();
